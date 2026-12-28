@@ -467,7 +467,7 @@ const ON = ['is_active', 'ظاهر في التطبيق', 'bool'], SORT = ['sort_
 // [اسم الخانة، العنوان، النوع، لازم تتكتب، الاختيارات]
 const SECTIONS = {
   providers: { t:'الأنشطة والخدمات', one:'نشاط', name:'name', pic:'cover_url', sub:r=>[r.category_name, r.specialty, r.phone], f:[
-    ['name','اسم النشاط',,1], ['category_id','القسم','category',1], ['specialty','التخصص',,1], PHONE, WA, AREA, ['address','العنوان'], ['working_hours','مواعيد العمل'],
+    ['name','اسم النشاط (الاسم فقط، من دون وصف الخدمة)',,1], ['category_id','القسم','category',1], ['specialty','التخصص',,1], PHONE, WA, AREA, ['address','العنوان'], ['working_hours','مواعيد العمل'],
     ['price_or_badge','سعر أو عبارة مميزة'], ['opened_on','تاريخ الافتتاح (تظهر عبارة «جديد بالبلد» لمدة شهرين منه)','date'], ['facebook_url','صفحة فيسبوك','url'], ['place','المكان على الخريطة (الصق الإحداثيات أو رابط خرائط جوجل الكامل)','place'],
     ['description','الوصف','long'], ['cover_url','صورة الغلاف','image'], ['logo_url','الصورة الشخصية','image'],
     ['menu_sections','قائمة الطعام أو الأسعار (للمدرس: المادة، ثم الصف والمواعيد والسعر)','menu'], ['has_delivery','تتوفر خدمة التوصيل','bool'],
@@ -541,7 +541,7 @@ const LOOK = {
   categories: ['grid', r => r.group_name, [['pages', 'الأنشطة', r => num((data.providers || []).filter(p => p.category_id === r.id).length)], ['sort_order', 'الترتيب', 'num']]],
   provider_reviews: ['star', r => r.comment, [['provider_id', 'النشاط', r => ((data.providers || []).find(p => p.id === r.provider_id) || {}).name], ['rating', 'التقييم', r => r.rating + ' من 5'], ['created_at', 'أُضيف', 'ago']]],
   complaints: ['flag', r => r.details, [['category', 'النوع'], ['street', 'المكان'], ['created_at', 'وصلت', 'ago']]],
-  profiles: ['user', r => r.email && r.email.replace(USERS, ''), [['phone', 'الهاتف', 'ltr'], ['area', 'المنطقة'], ['created_at', 'انضم', 'ago']]],
+  profiles: ['user', r => r.email && r.email.replace(USERS, ''), [['phone', 'الهاتف', 'ltr'], ['gender', 'النوع', r => SEX[r.gender] || 'لم يُحدَّد'], ['area', 'المنطقة'], ['created_at', 'انضم', 'ago']]],
 };
 const HUE = {providers: 'h1', offers: 'h3', jobs: 'h5', town_events: 'h4', town_news: 'h5', stories: 'h3', market_listings: 'h2', banners: 'h4', town_notifications: 'h3', microbus_lines: 'h2', train_schedules: 'h5', town_contacts: 'h2', categories: 'h1', provider_reviews: 'h4', complaints: 'h3', profiles: 'h1'};
 const chip = (k, name) => el('span', { className: 'chip ' + (HUE[k] || k) }, ic(name || LOOK[k][0]));
@@ -630,6 +630,13 @@ async function ban(r) {
   if (!r.is_banned && !await ask(`هل تريد إيقاف حساب «${r.full_name || 'بدون اسم'}»؟`, 'لن يستطيع صاحبه النشر حتى تعيد تفعيله.', 'إيقاف الحساب')) return;
   const { error } = await db.rpc('admin_manage_user', { p_user_id: r.id, p_is_banned: !r.is_banned });
   toast(error ? 'تعذّر إتمام الطلب' : r.is_banned ? 'أُعيد تفعيل الحساب' : 'تم إيقاف الحساب'); load('profiles');
+}
+// النوع يحدده صاحبه مرة واحدة، وتصحيحه من هنا وحده
+const SEX = { m: 'ذكر', f: 'أنثى' };
+async function setSex(r, g) {
+  if (!await ask(`هل تريد جعل نوع «${r.full_name || 'بدون اسم'}» ${SEX[g]}؟`, 'تتغير معه الوجوه الجاهزة وطريقة مخاطبة المساعد له.', 'حفظ', '')) return;
+  const { error } = await db.rpc('admin_set_gender', { p_user: r.id, p_gender: g });
+  toast(error ? 'تعذّر الحفظ' : 'تم حفظ النوع'); load('profiles');
 }
 const verify = r => save('providers', r.id, { is_verified: !r.is_verified }, r.is_verified ? 'سُحبت نجمة التوثيق' : 'مُنحت نجمة التوثيق');
 
@@ -778,6 +785,7 @@ function acts(k, r, wide) {
   if (!s.noEdit) more.push(['تعديل', 'edit', () => go(`#/c/${k}/${r.id}`)]);
   if (k === 'providers' && team && r.status === 'approved') more.push([r.is_verified ? 'سحب نجمة التوثيق' : 'منح نجمة التوثيق', 'seal', () => verify(r)]);
   if (!s.noAdd) more.push(['إنشاء نسخة', 'plus', () => go(`#/c/${k}/new/${r.id}`)]);
+  if (k === 'profiles' && admin) for (const g of ['m', 'f']) if (r.gender !== g) more.push([(r.gender ? 'تغيير النوع إلى ' : 'تحديد النوع: ') + SEX[g], 'user', () => setSex(r, g)]);
   if (k === 'profiles' && r.role !== 'admin') { if (team) more.push([team.some(m => m.user_id === r.id) ? 'تعديل الصلاحيات' : 'ضم إلى الفريق', 'team', () => memberForm(r)]); more.push([r.is_banned ? 'إعادة تفعيل الحساب' : 'إيقاف الحساب', 'ban', () => ban(r), r.is_banned ? '' : 'bad']); }
   if (!s.noDelete) more.push(['حذف', 'trash', () => drop(k, [r]), 'bad']);
   if (more.length) out.push(icon('more', 'خيارات أخرى', e => pop(e.currentTarget, more)));

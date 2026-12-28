@@ -360,6 +360,10 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}input[type=num
 .gstep{display:flex;gap:12px;margin:14px 0}.gstep>b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);font-size:14px}.gstep>div{flex:1;min-width:0}.gstep p{margin:2px 0 10px}
 .qr{background:#fff;border-radius:20px;padding:12px;width:196px;margin:0 auto 10px}.qr img{display:block;width:100%}
 .gstep details{font-size:13px}.gstep summary{cursor:pointer}.gstep code{display:block;overflow-wrap:anywhere;padding:8px 0;font-size:14px;text-align:left}
+.orline{display:flex;align-items:center;gap:12px;margin:2px 0;color:var(--muted);font-size:13px}.orline:before,.orline:after{content:'';flex:1;height:1px;background:var(--soft2)}
+.codes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:14px 0}.codes code{background:var(--field);border-radius:14px;padding:11px;text-align:center;font-size:16px;letter-spacing:.06em}
+.guard h2{margin:0 0 4px}.guardbox label{display:grid;gap:6px;font-size:14px}.guardbox .passbox{margin-top:0}
+.guard .item small{white-space:normal;overflow:visible;line-height:1.6}.codes code{font-family:inherit}
 </style>
 </head>
 <body>
@@ -369,6 +373,7 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}input[type=num
   <label for="pass">كلمة المرور<span class="passbox in-ic" data-ic="lock"><input id="pass" type="password" dir="ltr" autocomplete="current-password" required><button type="button" id="see" class="btn ghost" data-ic="eye" title="إظهار كلمة المرور" aria-label="إظهار كلمة المرور"></button></span></label>
   <p id="loginError" class="note" role="alert" style="margin:0" hidden></p>
   <button class="btn main" id="enter">دخول</button>
+  <button type="button" class="btn ghost" id="forgot">نسيت كلمة المرور؟</button>
   <button type="button" class="btn" id="peek">عرض المحتوى بدون تعديل</button>
 </form></div>
 <div id="app" hidden>
@@ -1369,13 +1374,78 @@ async function secondStep(session) {
     }, () => end(true), t => bad.textContent = t);
     const form = el('form', { id: 'codeForm', on: { submit(e) { e.preventDefault(); } } },
       el('div', { className: 'brand' }, el('img', { src: 'icon.png', alt: '' }), el('h1', {}, 'التحقق بخطوتين'), el('p', { className: 'hint' }, 'افتح تطبيق الرموز على هاتفك، واكتب الأرقام الستة الظاهرة أمام «دليل كفر سعد البلد».')),
-      pill, bad, el('button', { type: 'button', className: 'btn ghost', on: { async click() { await db.auth.signOut({ scope: 'local' }); end(false); } } }, 'الدخول بحساب آخر'));
+      pill, bad, el('button', { type: 'button', className: 'btn', on: { click() { byCode(form, end); } } }, 'لا أستطيع الوصول إلى هاتفي'),
+      el('button', { type: 'button', className: 'btn ghost', on: { async click() { await db.auth.signOut({ scope: 'local' }); end(false); } } }, 'الدخول بحساب آخر'));
     $('loginForm').hidden = true; $('login').append(form); pill.start();
   });
 }
+// ــــ الاسترجاع: رموز محفوظة، أو حساب Google الذي سجّله المدير ــــ
+const brand = (title, text) => el('div', { className: 'brand' }, el('img', { src: 'icon.png', alt: '' }), el('h1', {}, title), text && el('p', { className: 'hint' }, text));
+const codeField = () => el('input', { dir: 'ltr', autocomplete: 'off', autocapitalize: 'characters', spellcheck: false, required: true, placeholder: 'XXXX-XXXX-XXXX', maxLength: 20 });
+const passField = () => { const i = el('input', { type: 'password', dir: 'ltr', autocomplete: 'new-password', required: true, minLength: 10 }), b = btn('', 'eye', () => { const on = i.type === 'password'; i.type = on ? 'text' : 'password'; b.replaceChildren(ic(on ? 'hide' : 'eye')); b.title = on ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'; b.setAttribute('aria-label', b.title); }, 'ghost', { title: 'إظهار كلمة المرور', 'aria-label': 'إظهار كلمة المرور' }); return { input: i, box: el('span', { className: 'passbox' }, i, b) }; };
+const recoverError = (d, error) => error ? 'تعذّر الاتصال بالخادم. حاول مجددًا.' : d === 'short' ? 'كلمة المرور من 10 أحرف على الأقل.' : '';
+// ضاع الهاتف: رمز استرجاع بدل رمز الهاتف
+function byCode(form, end) {
+  const code = codeField(), bad = el('p', { className: 'otp-say', role: 'alert' }), go = el('button', { className: 'btn main' }, 'دخول');
+  const f = el('form', { id: 'codeForm', on: { async submit(e) {
+    e.preventDefault(); go.disabled = true; bad.textContent = '';
+    const { data: d, error } = await db.rpc('admin_recovery_use', { p_code: code.value }); go.disabled = false;
+    if (error || d !== 'ok') { bad.textContent = recoverError(d, error) || 'الرمز غير صحيح أو سبق استخدامه.'; return; }
+    f.remove(); end(true); location.hash = '#/security'; toast('أُزيل الهاتف القديم. فعّل التحقق على هاتفك الجديد');
+  } } }, brand('الدخول برمز استرجاع', 'اكتب أحد الرموز التي حفظتها. يُستخدم كل رمز مرة واحدة، ويُزال به الهاتف القديم من حسابك.'), code, bad, go,
+    btn('العودة إلى رمز الهاتف', '', () => { f.remove(); form.hidden = false; }, 'ghost'));
+  form.hidden = true; $('login').append(f); code.focus();
+}
+function forgot() {
+  const user = el('input', { dir: 'ltr', autocomplete: 'username', autocapitalize: 'none', spellcheck: false, required: true, value: $('email').value }), code = codeField(), pass = passField(), bad = el('p', { className: 'otp-say', role: 'alert' }), go = el('button', { className: 'btn main' }, 'حفظ كلمة المرور الجديدة');
+  const back = () => { f.remove(); $('loginForm').hidden = false; };
+  const f = el('form', { on: { async submit(e) {
+    e.preventDefault(); go.disabled = true; bad.textContent = '';
+    const { data: d, error } = await db.rpc('admin_reset_password', { p_username: user.value, p_code: code.value, p_password: pass.input.value }); go.disabled = false;
+    if (error || d !== 'ok') { bad.textContent = recoverError(d, error) || 'اسم المستخدم أو رمز الاسترجاع غير صحيح.'; return; }
+    $('email').value = user.value; back(); $('pass').focus(); toast('حُفظت كلمة المرور الجديدة. سجّل الدخول بها');
+  } } }, brand('استعادة كلمة المرور', 'لحساب المدير فقط.'),
+    btn('المتابعة بحساب Google', '', async () => { const { error } = await db.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname + '?reset=1', queryParams: { prompt: 'select_account' } } }); if (error) bad.textContent = 'تعذّر فتح صفحة Google. حاول مجددًا.'; }),
+    el('p', { className: 'orline' }, 'أو برمز استرجاع'), el('label', {}, 'اسم المستخدم', user), el('label', {}, 'رمز الاسترجاع', code), el('label', {}, 'كلمة المرور الجديدة', pass.box), bad, go, btn('العودة إلى الدخول', '', back, 'ghost'));
+  $('loginForm').hidden = true; $('login').append(f);
+}
+// العودة من Google: كلمة مرور جديدة، ثم خروج من هذا الحساب والدخول بحساب المدير
+function afterGoogle(session) {
+  const leave = async t => { await db.auth.signOut({ scope: 'local' }); history.replaceState(null, '', location.pathname); f.remove(); $('loginForm').hidden = false; if (t) toast(t); };
+  const pass = passField(), bad = el('p', { className: 'otp-say', role: 'alert' }), go = el('button', { className: 'btn main' }, 'حفظ كلمة المرور الجديدة');
+  const f = el('form', { on: { async submit(e) {
+    e.preventDefault(); go.disabled = true; bad.textContent = '';
+    const { data: d, error } = await db.rpc('admin_reset_by_google', { p_password: pass.input.value }); go.disabled = false;
+    if (error || d !== 'ok') { bad.textContent = recoverError(d, error) || 'هذا الحساب ليس حساب الاسترجاع المسجّل، أو مضى على الدخول ربع ساعة.'; return; }
+    leave('حُفظت كلمة المرور الجديدة. سجّل الدخول بها');
+  } } }, brand('كلمة مرور جديدة', session.user.email), el('label', {}, 'كلمة المرور الجديدة', pass.box), bad, go, btn('إلغاء', '', () => leave(), 'ghost'));
+  $('loginForm').hidden = true; $('login').append(f); pass.input.focus();
+}
+// تظهر الرموز هنا مرة واحدة فقط، ولا تُحفظ إلا بصمتها
+async function makeCodes(have) {
+  if (have && !await ask('هل تريد إنشاء رموز جديدة؟', 'ستتوقف الرموز السابقة كلها عن العمل.', 'إنشاء')) return;
+  const { data: codes, error } = await db.rpc('admin_recovery_make'); if (error || !codes) return toast('تعذّر إنشاء الرموز. حاول مجددًا');
+  const text = 'رموز استرجاع لوحة تحكم دليل كفر سعد البلد\r\nيُستخدم كل رمز مرة واحدة\r\n\r\n' + codes.join('\r\n');
+  const d = modal(el('h2', {}, 'رموز الاسترجاع'), el('p', { className: 'hint' }, 'احفظها الآن في مكان آمن بعيدًا عن هاتفك، فلن تظهر مرة أخرى. يُستخدم كل رمز مرة واحدة.'),
+    el('div', { className: 'codes', dir: 'ltr' }, ...codes.map(c => el('code', {}, c))),
+    el('div', { className: 'bar' }, btn('حفظ في ملف', 'download', () => { const a = el('a', { href: URL.createObjectURL(new Blob(['\ufeff' + text], { type: 'text/plain' })), download: 'رموز-الاسترجاع.txt' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5e3); }, 'main'), btn('نسخ', '', () => navigator.clipboard.writeText(text).then(() => toast('نُسخت الرموز'))), btn('حفظتُها', 'check', () => d.close())));
+  d.classList.add('guardbox'); d.addEventListener('close', drawSecurity);
+}
+function setRecoveryEmail(now) {
+  const input = el('input', { type: 'email', dir: 'ltr', value: now || '', placeholder: 'name@gmail.com' }), bad = el('p', { className: 'otp-say', role: 'alert' });
+  const d = modal(el('h2', {}, 'بريد الاسترجاع'), el('p', { className: 'hint' }, 'اكتب بريد حساب Google الذي تملكه. إذا نسيت كلمة المرور تدخل به فتختار كلمة جديدة. راجعه حرفًا حرفًا، فمن يملكه يستطيع تغيير كلمة المرور.'), input, bad,
+    el('div', { className: 'bar' }, btn('حفظ', 'check', async () => { const v = input.value.trim(); if (v && !input.checkValidity()) { bad.textContent = 'اكتب بريدًا صحيحًا.'; return; } const { error } = await db.rpc('admin_recovery_email', { p_email: v }); if (error) { bad.textContent = 'تعذّر الحفظ. حاول مجددًا.'; return; } d.close(); toast(v ? 'حُفظ بريد الاسترجاع' : 'أُلغي بريد الاسترجاع'); drawSecurity(); }, 'main'), btn('رجوع', '', () => d.close())));
+  d.classList.add('guardbox'); input.focus();
+}
+function setPassword() {
+  const pass = passField(), bad = el('p', { className: 'otp-say', role: 'alert' });
+  const d = modal(el('h2', {}, 'تغيير كلمة المرور'), el('label', {}, 'كلمة المرور الجديدة', pass.box), bad,
+    el('div', { className: 'bar' }, btn('حفظ', 'check', async () => { if (pass.input.value.length < 10) { bad.textContent = 'كلمة المرور من 10 أحرف على الأقل.'; return; } const { error } = await db.auth.updateUser({ password: pass.input.value }); if (error) { bad.textContent = /different/i.test(error.message) ? 'اختر كلمة مختلفة عن الحالية.' : /weak/i.test(error.code || '') ? 'كلمة المرور سهلة التخمين. اختر كلمة أقوى.' : 'تعذّر الحفظ. سجّل الخروج ثم الدخول وحاول مجددًا.'; return; } d.close(); toast('تغيّرت كلمة المرور'); }, 'main'), btn('رجوع', '', () => d.close())));
+  d.classList.add('guardbox'); pass.input.focus();
+}
 async function drawSecurity() {
   const title = head('حماية الحساب', 'رمز يتغير كل نصف دقيقة على هاتفك، يُطلب مع كلمة المرور عند الدخول من اللوحة أو التطبيق.');
-  bones(); const list = await factorsNow(); if (now()[0] !== 'security') return;
+  bones(); const [list, { data: spare }] = await Promise.all([factorsNow(), db.rpc('admin_recovery_state')]); if (now()[0] !== 'security') return;
   if (!list) return $('main').replaceChildren(title, note('تعذّر تحميل حالة الحماية. اضغط زر التحديث أعلى الصفحة.'));
   const remove = async f => {
     if (!await ask('هل تريد إزالة هذا الهاتف؟', list.length > 1 ? 'لن تُقبل رموزه بعد الآن، ويبقى الهاتف الآخر.' : 'سيعود الدخول بكلمة المرور وحدها، ومن يعرفها يستطيع التحكم في التطبيق كله.', 'إزالة')) return;
@@ -1386,7 +1456,12 @@ async function drawSecurity() {
     el('div', { className: 'item' }, chip(on ? 'h2' : 'h3', on ? 'check' : 'warn'), el('div', {}, el('b', {}, on ? 'التحقق بخطوتين مفعّل' : 'التحقق بخطوتين غير مفعّل'), el('small', {}, on ? 'لا تكفي كلمة المرور وحدها للدخول إلى حساب المدير.' : 'من يعرف كلمة المرور يستطيع الآن التحكم في كل شيء.'))),
     ...list.map((f, i) => el('div', { className: 'item' }, chip('h1', 'device'), el('div', {}, el('b', {}, f.friendly_name || 'هاتف ' + num(i + 1)), el('small', {}, 'أُضيف في ' + day(f.created_at))), btn('إزالة', 'trash', () => remove(f), 'small'))),
     on && list.length < 2 && note('أضف هاتفًا ثانيًا احتياطيًا، حتى لا يتوقف دخولك إذا ضاع الأول.'),
-    el('div', { className: 'bar' }, btn(on ? 'إضافة هاتف آخر' : 'تفعيل التحقق بخطوتين', on ? 'plus' : 'lock', () => addPhone(list.length), 'main'))));
+    el('div', { className: 'bar' }, btn(on ? 'إضافة هاتف آخر' : 'تفعيل التحقق بخطوتين', on ? 'plus' : 'lock', () => addPhone(list.length), 'main'))),
+    spare && el('section', { className: 'card pad guard' },
+      el('h2', {}, 'إذا فقدت الدخول'), el('p', { className: 'hint' }, 'جهّز الطريقين الآن، حتى تعود إلى حسابك إذا ضاع الهاتف أو نُسيت كلمة المرور.'),
+      el('div', { className: 'item' }, chip(spare.left ? 'h2' : 'h3', 'lock'), el('div', {}, el('b', {}, 'رموز الاسترجاع'), el('small', {}, spare.left ? 'المتبقي ' + num(spare.left) + ' من ' + num(8) + '. تنفع عند ضياع الهاتف أو نسيان كلمة المرور.' : 'لم تُنشأ بعد. تنفع عند ضياع الهاتف أو نسيان كلمة المرور.')), btn(spare.left ? 'رموز جديدة' : 'إنشاء', '', () => makeCodes(spare.left), spare.left ? 'small' : 'small main')),
+      el('div', { className: 'item' }, chip(spare.email ? 'h2' : 'h3', 'user'), el('div', {}, el('b', {}, 'بريد الاسترجاع'), el('small', { dir: 'auto' }, spare.email || 'لم يُسجَّل بعد. حساب Google يستعيد كلمة المرور.')), btn(spare.email ? 'تغيير' : 'تسجيل', '', () => setRecoveryEmail(spare.email), spare.email ? 'small' : 'small main')),
+      el('div', { className: 'item' }, chip('h1', 'lock'), el('div', {}, el('b', {}, 'كلمة المرور'), el('small', {}, 'غيّرها إذا شككت في أن غيرك يعرفها.')), btn('تغيير', '', setPassword, 'small'))));
 }
 async function addPhone(have) {
   // محاولات سابقة لم تكتمل
@@ -1430,6 +1505,7 @@ $('loginForm').addEventListener('submit', async e => {
   if (error) { $('loginError').textContent = /invalid/i.test(error.message) ? 'اسم المستخدم أو كلمة المرور غير صحيحة.' : 'تعذّر تسجيل الدخول. تحقق من الاتصال وحاول مجددًا.'; $('loginError').hidden = false; return; }
   $('pass').value = ''; if (await secondStep(d.session)) enter(d.session);
 });
+$('forgot').addEventListener('click', forgot);
 $('peek').addEventListener('click', () => enter(null));
 $('refresh').addEventListener('click', () => load());
 $('find').addEventListener('click', palette);
@@ -1445,7 +1521,7 @@ addEventListener('keydown', e => {
 // بعد غياب خمس دقائق تُحدَّث البيانات تلقائيًا
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ready && !editing && Date.now() - loadedAt > 3e5) load(); });
 if (!db) { $('loginError').textContent = 'تحتاج اللوحة إلى اتصال بالإنترنت. تحقق من الاتصال ثم أعد فتحها.'; $('loginError').hidden = false; }
-else db.auth.getSession().then(({ data: d }) => { if (d.session) secondStep(d.session).then(ok => ok && enter(d.session)); });
+else db.auth.getSession().then(({ data: d }) => { if (new URLSearchParams(location.search).has('reset')) { if (d.session) afterGoogle(d.session); else { history.replaceState(null, '', location.pathname); forgot(); toast('لم يكتمل الدخول بحساب Google'); } return; } if (d.session) secondStep(d.session).then(ok => ok && enter(d.session)); });
 </script>
 </body>
 </html>

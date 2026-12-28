@@ -537,8 +537,8 @@ function edit(k, r, how) {
   dlg.replaceChildren(form); dlg.showModal();
 }
 
-// اسم المستخدم حساب بريده الداخلي على daleel.local
-const USERS = '@daleel.local';
+// اسم المستخدم حساب بريده الداخلي على daleel.kafrsaad
+const USERS = '@daleel.kafrsaad';
 const loginEmail = v => { v = v.trim().toLowerCase(); return v.includes('@') ? v : v + USERS; };
 function enter(session) {
   admin = session?.user?.app_metadata?.role === 'admin';

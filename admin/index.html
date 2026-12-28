@@ -317,12 +317,16 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}input[type=num
 @media(max-width:700px){.tools{grid-template-columns:1fr;padding:14px}.tools .narrow{width:auto}.wrap{padding:0 6px 8px}.wrap table{border-spacing:0}tbody tr{border-radius:20px;margin-bottom:4px;transition:background .32s}tbody tr+tr{box-shadow:none}tbody tr:hover td,tbody tr.sel td{background:none}tbody tr:hover{background:color-mix(in srgb,var(--hover) 62%,transparent)}tbody tr.sel{background:color-mix(in srgb,var(--accent-soft) 72%,transparent)}
 .savebar .acts{position:static;box-shadow:none;background:none;padding:0;width:auto}.head>.acts{flex:1 1 auto}.dock{width:100%;bottom:12px}.dock .btn{flex:1;min-width:0}.dock p{display:none}main{padding-bottom:40px}.guard .row{grid-template-columns:minmax(0,1fr) auto}.guard .row .eye{grid-column:1/-1}.bulk{bottom:16px}}
 /* الإعدادات: البطاقتان بارتفاع واحد */
-.cols.even{align-items:stretch}.cols.even>.card{display:flex;flex-direction:column}.cols.even>.card .tog{flex:1;align-items:center}
+.cols.even{align-items:start}
 .tools .under,.tools .under .tabs{min-width:0;max-width:100%}
 @media(min-width:941px) and (max-width:1000px){td.who{min-width:140px}}
 @media(max-width:700px){.tools{grid-template-columns:minmax(0,1fr)}.head:has(>.acts):not(:has(>.acts .btn:not(.icon))){flex-wrap:nowrap;align-items:flex-start}.head:not(:has(>.acts .btn:not(.icon)))>.acts{flex:none;width:auto;min-width:0}}
 .side nav a:hover:not([aria-current=page]){background:color-mix(in srgb,var(--hover) 48%,transparent)}
 @media(max-width:700px){.savebar.head:has(>.acts){flex-wrap:wrap!important}.savebar.head>div:first-child{flex:1 1 100%;min-width:0}}
+
+.lib.named{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}.lib.named>button,.lib.named>a{aspect-ratio:auto;display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:0 0 9px;border-radius:20px;overflow:hidden;background:var(--soft);color:inherit;text-decoration:none;text-align:center;font:inherit}.lib.named img{aspect-ratio:4/3;height:auto;object-fit:cover;object-position:20% 20%}.lib.named span{font-size:13px;font-weight:700;padding:3px 8px 0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.lib.named small{font-size:11.5px;opacity:.72;padding:0 6px}
+.card.pad,.stack{align-content:start}.card.pad>.tog{height:auto;align-self:start}
+.card.pad>.hint+.btn{margin-top:12px}
 </style>
 </head>
 <body>
@@ -546,7 +550,7 @@ const SEC = {
   'أحدث الإضافات': ['h1', 'clock'], 'أكبر أقسام الدليل': ['h2', 'grid'], 'يحتاج إلى إكمال': ['h4', 'list'], 'الأكثر مشاهدة': ['h3', 'trend'],
   'البيانات الأساسية': ['h1', 'card'], 'التواصل': ['h2', 'call'], 'المكان والمواعيد': ['h5', 'pin'], 'التفاصيل': ['h3', 'text'], 'عند الضغط على الإعلان': ['h2', 'link'], 'قائمة الطعام أو الأسعار': ['h4', 'coins'],
   'النشر': ['h1', 'sliders'], 'الصور': ['h3', 'image'], 'الصورة': ['h3', 'image'], 'المعاينة': ['h5', 'device'], 'معلومات': ['h2', 'info'],
-  'الأعضاء': ['h1', 'team'], 'إضافة عضو': ['h2', 'user'], 'ما فعله الفريق': ['h5', 'clock'], 'ما يحتاج إلى موافقتك': ['h1', 'list'], 'التعليقات والحسابات': ['h2', 'chat'], 'نجمة التوثيق والعروض المباشرة': ['h4', 'seal'],
+  'الأعضاء': ['h1', 'team'], 'إضافة عضو': ['h2', 'user'], 'ما فعله الفريق': ['h5', 'clock'], 'ما يحتاج إلى موافقتك': ['h1', 'list'], 'التعليقات والحسابات': ['h2', 'chat'], 'الصور المحفوظة': ['h5', 'images'], 'نجمة التوثيق والعروض المباشرة': ['h4', 'seal'],
 };
 const h2 = (t, m = SEC[t] || (/^الكلمات الممنوعة/.test(t) && ['h3', 'ban'])) => m ? el('h2', { className: 'sec' }, el('span', { className: 'chip ' + m[0] }, ic(m[1])), t) : el('h2', {}, t);
 const GROUPS = [['المحتوى', ['providers', 'offers', 'market_listings', 'jobs', 'town_events', 'town_news', 'stories', 'banners']], ['خدمات البلد', ['town_notifications', 'microbus_lines', 'train_schedules', 'town_contacts', 'categories']], ['الأهالي', ['provider_reviews', 'complaints', 'profiles']]];
@@ -605,6 +609,7 @@ async function load(only) {
   })()); loadedAt = Date.now(); }
   await Promise.all(jobs);
   if (mine === turn) $('refresh').classList.remove('busy');
+  if (!only && admin && !ready) tidy().catch(() => {});
   const first = !only && !ready; if (!only) ready = true;
   editing && dirty ? drawNav() : draw(); if (first) enter$();
 }
@@ -797,16 +802,42 @@ function place(text) {
   return lat > 22 && lat < 32 && lng > 25 && lng < 36 ? { lat, lng } : null;
 }
 // تُصغَّر الصورة قبل الرفع ليبقى التطبيق سريعًا.
-async function upload(file, folder) {
+// اسم الملف يدل على صاحبه: اسمه بحروف لاتينية، ونوع الصورة، ووقت رفعها
+const LATIN = { ا: 'a', ب: 'b', ت: 't', ث: 'th', ج: 'g', ح: 'h', خ: 'kh', د: 'd', ذ: 'z', ر: 'r', ز: 'z', س: 's', ش: 'sh', ص: 's', ض: 'd', ط: 't', ظ: 'z', ع: 'a', غ: 'gh', ف: 'f', ق: 'q', ك: 'k', ل: 'l', م: 'm', ن: 'n', ه: 'h', ة: 'h', و: 'w', ؤ: 'w', ي: 'y', ى: 'y', ئ: 'y', أ: 'a', إ: 'a', آ: 'a' };
+const fileName = (owner, kind) => `${[...latin(String(owner || '')).toLowerCase()].map(c => LATIN[c] ?? c).join('').replace(/[\u0621\u0640\u064b-\u065f\u0670]/g, '').replace(/[^a-z0-9]+/g, '-').slice(0, 40).replace(/^-+|-+$/g, '') || 'admin'}_${kind}_${new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().replace(/[-:.Z]/g, '').replace('T', '-')}`;
+async function upload(file, folder, owner, kind = 'photo') {
   const bmp = await createImageBitmap(file), k = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
   const c = el('canvas', { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
   const blob = await new Promise(r => c.toBlob(r, 'image/webp', .84));
-  const path = `${folder}/admin_${Date.now()}.webp`;
+  const path = `${folder}/${fileName(owner, kind)}.webp`;
   const { error } = await db.storage.from('daleel-media').upload(path, blob, { contentType: 'image/webp', cacheControl: '31536000' });
   if (error) throw error;
   return db.storage.from('daleel-media').getPublicUrl(path).data.publicUrl;
 }
+
+// ــــ مخزن الصور ــــ
+const STORE = 'https://eqpczgghnmlpceeldmot.supabase.co/storage/v1/object/public/daleel-media/';
+// صور مشتركة: ملف واحد لكل الصفحات، ولا يُحفظ عند الاختيار إلا رابطه
+const COVERS = { clinics: 'العيادات والتمريض', pharmacies: 'الصيدليات والبصريات', labs: 'معامل التحاليل', teachers: 'التعليم', supermarkets: 'البقالة والأسواق', restaurants: 'المطاعم والمأكولات', sweets_cafes: 'الحلويات والمقاهي', craftsmen: 'الحرفيون', furniture: 'الأثاث والمفروشات', transport: 'النقل والتوصيل', cars: 'صيانة السيارات', mobiles_tech: 'الهواتف والتقنية', lawyers_offices: 'المحامون والمكاتب', engineering: 'الهندسة والبناء', beauty_barber: 'الحلاقة والتجميل', fashion_gifts: 'الملابس والهدايا', weddings: 'الأفراح والمناسبات', sports: 'الرياضة', quran: 'القرآن الكريم' };
+const PEOPLE = { male_general: 'رجل', female_general: 'سيدة', doctor_male: 'طبيب', doctor_female: 'طبيبة', pharmacist_lab: 'صيدلي', teacher_male: 'معلم', teacher_female: 'معلمة', lawyer: 'محامٍ', craftsman_male: 'حرفي', driver_delivery: 'سائق', chef_food: 'طاهٍ', merchant_shop: 'تاجر' };
+const READY = [...Object.entries(COVERS).map(([k, t]) => [`${STORE}standard/covers/cover_${k}.webp`, t]), ...Object.entries(PEOPLE).map(([k, t]) => [`${STORE}standard/avatar_${k}.webp`, t])];
+const isReady = u => /\/standard\/(covers\/|avatar_|cover_universal)/.test(u || '');
+// ما انتهى وقته أو حلّت محله صورة جديدة يُحذف من الخادم
+async function tidy() {
+  const { data: old, error } = await db.rpc('media_unused');
+  if (!error && old && old.length) await db.storage.from('daleel-media').remove(old);
+}
+async function mediaList() {
+  const out = [];
+  for (let from = 0; ; from += 1000) {
+    const { data: rows, error } = await db.rpc('media_list').range(from, from + 999);
+    if (error || !rows) return null; out.push(...rows); if (rows.length < 1000) return out;
+  }
+}
+const weigh = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' ميجابايت' : Math.max(1, Math.round(b / 1024)) + ' كيلوبايت';
+const STORED = { portraits: 'صورة شخصية', shops: 'صورة نشاط', covers: 'غلاف جاهز', emotions: 'وجه جاهز', standard: 'صورة جاهزة', avatars: 'صورة حساب', stories: 'قصة', market: 'سوق', offers: 'عرض', events: 'مناسبة', news: 'خبر', banners: 'إعلان', providers: 'صورة نشاط' };
+const placeOf = p => { const [a, b, c] = p.split('/'); return STORED[a === 'standard' ? c ? b : a : a] || 'صورة'; };
 
 const menuOf = m => (m && !Array.isArray(m) ? [m] : m || []).filter(x => x && Array.isArray(x.items));
 function menuDiff(a, b) {
@@ -870,10 +901,11 @@ const touch = () => { dirty = true; document.querySelector('.dock')?.classList.a
 function picture(id, old, label) {
   let file = null, src = safe(old), link = '', url = '';
   const input = el('input', { id, type: 'file', accept: 'image/*' }), box = el('div'), drop = el('div', { className: 'drop' });
-  const library = () => btn('من الصور السابقة', 'images', () => pictures(u => { set(null); url = src = u; paint(); box.dispatchEvent(new Event('input', { bubbles: true })); }), 'small');
+  const take = u => { set(null); url = src = u; paint(); box.dispatchEvent(new Event('input', { bubbles: true })); };
+  const library = () => [btn('من الصور الجاهزة', 'spark', () => pictures(take, true), 'small'), btn('من الصور السابقة', 'images', () => pictures(take), 'small')];
   const paint = () => {
     drop.replaceChildren(src ? el('img', { src, alt: label }) : el('div', { className: 'ask' }, ic('upload'), el('b', {}, 'اضغط لاختيار صورة'), el('small', {}, 'أو اسحبها إلى هنا')), input);
-    box.replaceChildren(drop, src ? el('div', { className: 'picacts', style: 'margin-top:8px' }, btn('تغيير الصورة', 'upload', () => input.click(), 'small'), library(), btn('إزالة', 'trash', () => { input.value = ''; set(null); }, 'small')) : el('div', { className: 'picacts', style: 'margin-top:8px' }, library()));
+    box.replaceChildren(drop, src ? el('div', { className: 'picacts', style: 'margin-top:8px' }, btn('تغيير الصورة', 'upload', () => input.click(), 'small'), ...library(), btn('إزالة', 'trash', () => { input.value = ''; set(null); }, 'small')) : el('div', { className: 'picacts', style: 'margin-top:8px' }, ...library()));
   };
   const set = f => { if (f && !f.type.startsWith('image/')) return toast('يُرجى اختيار ملف صورة'); if (link) URL.revokeObjectURL(link); file = f; link = f ? URL.createObjectURL(f) : ''; src = link; url = ''; paint(); box.dispatchEvent(new Event('input', { bubbles: true })); };
   input.addEventListener('input', e => e.stopPropagation()); input.addEventListener('change', () => input.files[0] && set(input.files[0]));
@@ -881,16 +913,30 @@ function picture(id, old, label) {
   paint(); box.file = () => file; box.url = () => url; box.src = () => src; box.gone = () => !src; return box;
 }
 // كل صورة مستخدمة في الدليل، لاستعمالها من جديد دون رفعها مرة أخرى
-function pictures(pick) {
-  const seen = new Map(); for (const [k, s] of Object.entries(SECTIONS)) for (const r of data[k] || []) for (const key of new Set([s.pic, 'logo_url'])) if (key && safe(r[key]) && !seen.has(r[key])) seen.set(r[key], r[s.name] || '');
-  let n = 48; const grid = el('div', { className: 'lib' }), more = el('div', { className: 'bar' }), search = el('input', { type: 'search', placeholder: 'ابحث باسم النشاط أو المنشور', 'aria-label': 'بحث في الصور' });
+function pictures(pick, ready) {
+  const seen = new Map(ready ? READY : []); if (!ready) for (const [k, s] of Object.entries(SECTIONS)) for (const r of data[k] || []) for (const key of new Set([s.pic, 'logo_url'])) if (key && safe(r[key]) && !isReady(r[key]) && !seen.has(r[key])) seen.set(r[key], r[s.name] || '');
+  let n = 48; const grid = el('div', { className: 'lib' }), more = el('div', { className: 'bar' }), search = el('input', { type: 'search', placeholder: ready ? 'ابحث باسم القسم أو الشخصية' : 'ابحث باسم النشاط أو المنشور', 'aria-label': 'بحث في الصور' });
   const paint = () => {
     const q = plainText(search.value).trim(), hits = [...seen].filter(([, t]) => plainText(t).includes(q));
-    grid.replaceChildren(...(hits.length ? hits.slice(0, n).map(([u, t]) => el('button', { type: 'button', title: t, 'aria-label': 'صورة ' + t, on: { click() { d.close(); pick(u); } } }, el('img', { src: u, alt: '', loading: 'lazy', on: { error(e) { e.target.parentNode.remove(); } } }))) : [el('p', { className: 'hint' }, 'لا توجد صور مطابقة.')]));
+    grid.replaceChildren(...(hits.length ? hits.slice(0, n).map(([u, t]) => el('button', { type: 'button', title: t, 'aria-label': 'صورة ' + t, on: { click() { d.close(); pick(u); } } }, el('img', { src: u, alt: '', loading: 'lazy', on: { error(e) { e.target.parentNode.remove(); } } }), ready && el('span', {}, t))) : [el('p', { className: 'hint' }, 'لا توجد صور مطابقة.')]));
     more.replaceChildren(...(hits.length > n ? [btn('عرض المزيد', '', () => { n += 48; paint(); })] : []), btn('رجوع', '', () => d.close()));
   };
   search.addEventListener('input', () => { n = 48; paint(); });
-  const d = modal(h2('الصور السابقة'), el('div', { className: 'searchbox', style: 'margin-top:14px' }, ic('search'), search), grid, more); d.classList.add('big'); paint();
+  if (ready) { n = 99; grid.classList.add('named'); }
+  const d = modal(h2(ready ? 'الصور الجاهزة' : 'الصور السابقة'), el('div', { className: 'searchbox', style: 'margin-top:14px' }, ic('search'), search), grid, more); d.classList.add('big'); paint();
+}
+// كل صورة محفوظة، ومن صاحبها، وكم تشغل
+async function storeroom() {
+  const grid = el('div', { className: 'lib named' }), search = el('input', { type: 'search', placeholder: 'ابحث باسم صاحب الصورة', 'aria-label': 'ابحث باسم صاحب الصورة' }), more = el('div', { className: 'bar' });
+  let n = 48, rows = null;
+  const paint = () => {
+    const q = plainText(search.value).trim(), named = new Map(READY), hits = (rows || []).map(r => ({ ...r, who: r.owner || named.get(STORE + r.path) || placeOf(r.path) })).filter(r => plainText(r.who + ' ' + placeOf(r.path)).includes(q));
+    grid.replaceChildren(...(!rows ? [el('p', { className: 'hint' }, 'تعذّر تحميل الصور. تحقق من الاتصال وحاول مجددًا.')] : hits.length ? hits.slice(0, n).map(r => el('a', { href: STORE + r.path, target: '_blank', rel: 'noopener', title: r.path }, el('img', { src: STORE + r.path, alt: '', loading: 'lazy' }), el('span', {}, r.who), el('small', {}, `${placeOf(r.path)} · ${weigh(r.bytes)}`))) : [el('p', { className: 'hint' }, 'لا توجد صور مطابقة.')]));
+    more.replaceChildren(...(hits.length > n ? [btn('عرض المزيد', '', () => { n += 48; paint(); })] : []), btn('رجوع', '', () => d.close()));
+  };
+  grid.append(el('p', { className: 'hint' }, 'جارٍ تحميل الصور…')); search.addEventListener('input', () => { n = 48; paint(); });
+  const d = modal(h2('الصور المحفوظة وأصحابها'), el('div', { className: 'searchbox', style: 'margin-top:14px' }, ic('search'), search), grid, more); d.classList.add('big');
+  rows = await mediaList(); paint();
 }
 // معاينة: كيف يبدو المنشور تقريبًا في التطبيق أثناء الكتابة
 const PREVIEW = { providers: ['specialty', '', 'price_or_badge', 'working_hours'], offers: ['provider_name', 'new_price', 'discount_badge', 'description', 'old_price'], market_listings: ['seller_name', 'price', 'category', 'description'], town_events: ['date_label', '', 'type', 'location'], town_news: ['date_label', '', 'category', 'summary'], stories: ['author_name', '', 'badge', 'body'], banners: ['subtitle', '', 'badge', ''] };
@@ -938,7 +984,7 @@ function editor(k, r, { back = '#/c/' + k, how, fresh } = {}) {
     (type === 'image' ? parts.pics : type === 'menu' ? parts.menu : type === 'bool' || ASIDE.includes(key) ? parts.aside : parts.main[partOf(k, key, type)] ||= []).push(box);
     const fill = async out => {
       if (type === 'menu') { const m = input.read(); if (fresh ? m.length : JSON.stringify(m) !== first) out[key] = m; return; }
-      if (type === 'image') { if (input.file()) out[key] = () => upload(input.file(), { town_events: 'events', town_news: 'news', market_listings: 'market' }[k] || k); else if (input.url()) out[key] = input.url(); else if (input.gone() ? old : fresh && old) out[key] = input.gone() ? null : old; return; }
+      if (type === 'image') { if (input.file()) out[key] = () => upload(input.file(), { town_events: 'events', town_news: 'news', market_listings: 'market' }[k] || k, $('f_' + s.name)?.value, key === 'logo_url' ? 'logo' : key === s.pic && k === 'providers' ? 'cover' : 'photo'); else if (input.url()) out[key] = input.url(); else if (input.gone() ? old : fresh && old) out[key] = input.gone() ? null : old; return; }
       const v = type === 'bool' ? input.checked : input.value.trim();
       if (need && v === '') throw Error('هذه الخانة مطلوبة');
       if (type === 'place') { if (!v) { if (r && placed(r)) [out.lat, out.lng] = NOWHERE; } else { const p = place(v); if (!p) throw Error('لم نتعرف على المكان. الصق رابط خرائط جوجل الكامل أو الإحداثيات، على أن يكون المكان داخل مصر.'); Object.assign(out, p); } }
@@ -1131,12 +1177,17 @@ function drawSettings() {
     if (done.includes(false)) return toast('تعذّر حفظ بعض التعديلات. تحقق من الاتصال وحاول مجددًا.');
     dirty = false; form.querySelector('.dock').classList.remove('dirty'); toast('تم حفظ الإعدادات');
   };
+  const room = el('p', { className: 'hint' }, 'جارٍ حساب المساحة…');
+  mediaList().then(r => { room.textContent = r ? `${r.length} صورة، بحجم ${weigh(r.reduce((a, x) => a + x.bytes, 0))}. تُحذف صور القصص بعد انتهائها، والصور القديمة بعد استبدالها، تلقائيًا.` : 'تعذّر حساب المساحة الآن.'; });
   const form = el('form', { id: 'editor', on: { submit, input: touch } }, head('الإعدادات', 'غيّر ما تشاء، ثم احفظ كل التعديلات مرة واحدة.'), el('div', { className: 'cols even' },
-    el('section', { className: 'card pad' }, h2('ما يحتاج إلى موافقتك'), el('p', { className: 'hint' }, 'تحتاج الأنشطة إلى موافقتك دائمًا. أوقف أي مفتاح لينشر أصحابه مباشرة.'), [...POSTS.slice(1), 'daily_prices'].map(k => tog(k === 'daily_prices' ? 'أسعار البقالة والخضار اليومية' : SECTIONS[k].t, '', settings[k] !== false, on => ({ ...next, [k]: on }), k === 'daily_prices' ? 'h2' : HUE[k], k === 'daily_prices' ? 'coins' : LOOK[k][0]))),
-    el('div', { className: 'stack' }, el('section', { className: 'card pad' }, h2('التعليقات والحسابات'), tog('السماح بكتابة التعليقات', 'عند الإيقاف يبقى التقييم بالنجوم متاحًا، وتبقى التعليقات السابقة ظاهرة.', settings.comments_off !== true, on => ({ ...next, comments_off: !on }), 'h2', 'chat'),
-      tog('النشر بحساب جوجل فقط للحسابات الجديدة', 'فعّله بعد تشغيل الدخول بحساب جوجل. الحسابات السابقة لا تتأثر به.', !!settings.google_only_since, on => { const v = { ...next }; delete v.google_only_since; if (on) v.google_only_since = settings.google_only_since || new Date().toISOString(); return v; }, 'h5', 'google')),
+    el('div', { className: 'stack' }, el('section', { className: 'card pad' }, h2('ما يحتاج إلى موافقتك'), el('p', { className: 'hint' }, 'تحتاج الأنشطة إلى موافقتك دائمًا. أوقف أي مفتاح لينشر أصحابه مباشرة.'), [...POSTS.slice(1), 'daily_prices'].map(k => tog(k === 'daily_prices' ? 'أسعار البقالة والخضار اليومية' : SECTIONS[k].t, '', settings[k] !== false, on => ({ ...next, [k]: on }), k === 'daily_prices' ? 'h2' : HUE[k], k === 'daily_prices' ? 'coins' : LOOK[k][0]))),
+      el('section', { className: 'card pad' }, h2('التعليقات والحسابات'), tog('السماح بكتابة التعليقات', 'عند الإيقاف يبقى التقييم بالنجوم متاحًا، وتبقى التعليقات السابقة ظاهرة.', settings.comments_off !== true, on => ({ ...next, comments_off: !on }), 'h2', 'chat'),
+      tog('النشر بحساب جوجل فقط للحسابات الجديدة', 'فعّله بعد تشغيل الدخول بحساب جوجل. الحسابات السابقة لا تتأثر به.', !!settings.google_only_since, on => { const v = { ...next }; delete v.google_only_since; if (on) v.google_only_since = settings.google_only_since || new Date().toISOString(); return v; }, 'h5', 'google'),
+      tog('السماح بالصور الشخصية من الهاتف', 'عند الإيقاف يختار المستخدمون من الوجوه الجاهزة فقط. لا يشمل ذلك صور الأنشطة.', settings.photos_off !== true, on => ({ ...next, photos_off: !on }), 'h3', 'user'))),
+    el('div', { className: 'stack' },
       el('section', { className: 'card pad' }, h2('نجمة التوثيق والعروض المباشرة'), el('p', { className: 'hint' }, 'تحصل الصفحة على النجمة منك، أو تلقائيًا عند بلوغ التقييمات والقلوب معًا. وتظهر عروض الصفحة الموثّقة مباشرة عند بلوغ عدد المنشورات أو القلوب.'),
-        el('div', { className: 'form' }, n('stars', 'النجمة: عدد تقييمات 5 نجوم', 150, 'star'), n('likes', 'النجمة: عدد القلوب', 100, 'heart'), n('posts', 'العرض المباشر: عدد المنشورات', 10, 'offer'), n('post_likes', 'العرض المباشر: أو عدد القلوب', 50, 'heart'))))), guard,
+        el('div', { className: 'form' }, n('stars', 'النجمة: عدد تقييمات 5 نجوم', 150, 'star'), n('likes', 'النجمة: عدد القلوب', 100, 'heart'), n('posts', 'العرض المباشر: عدد المنشورات', 10, 'offer'), n('post_likes', 'العرض المباشر: أو عدد القلوب', 50, 'heart'))),
+      el('section', { className: 'card pad' }, h2('الصور المحفوظة'), room, btn('عرض الصور وأصحابها', 'images', storeroom)))), guard,
     dock('تراجع', () => { dirty = false; draw(); }, true));
   $('main').replaceChildren(form); paint();
 }

@@ -1,0 +1,23 @@
+@font-face{font-family:"El Messiri";src:url(ElMessiri-Bold.1fe9dc0e.ttf);font-weight:100 900;font-display:swap}@font-face{font-family:"El Messiri";src:url(SidraPro-Letters.abb3c796.ttf);font-weight:100 900;font-display:swap;unicode-range:U+41-5A,U+61-7A,U+C0-D6,U+D8-F6,U+F8-24F}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1b2b);--soft:light-dark(#f1effd,#28253b);--ink:light-dark(#1f1b3d,#eceaf6);--quiet:light-dark(#57527a,#b9b4d3);--brand:light-dark(#5a4fd8,#aca5f7);--field:light-dark(#5a4fd8,#39338c)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 "El Messiri",Tahoma,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,.name,.button{font-family:"El Messiri",Tahoma,sans-serif;font-weight:700;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,52px);line-height:1.3}
+h2{font-size:clamp(25px,3vw,34px);line-height:1.4}
+h3{font-size:20px;line-height:1.5}
+p{margin:0}
+a{color:var(--brand);text-underline-offset:4px}
+a:focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:8px}
+.band{padding-block:clamp(40px,6vw,84px);padding-inline:max(5vw,18px)}
+.in{max-width:1160px;margin-inline:auto}
+.field{background:var(--field);color:#fff}
+.field a{color:#fff}
+.soft{background:var(--soft)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.name{display:flex;align-items:center;gap:12px;font-size:21px;text-decoration:none}
+.name img{width:46px;height:46px;display:block}
+.top>a:last-child{padding-block:10px}
+footer{padding:28px max(5vw,18px);color:var(--quiet);font-size:15px}
+footer .in{display:flex;gap:10px 28px;flex-wrap:wrap;justify-content:space-between}

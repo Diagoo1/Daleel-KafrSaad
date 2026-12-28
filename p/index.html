@@ -11,8 +11,8 @@
 body{min-height:100svh;display:flex;flex-direction:column}
 main{flex:1;width:min(100% - 32px,460px);margin:22px auto;text-align:center}
 .shop{background:light-dark(#fff,#28253b);border-radius:28px;overflow:hidden;box-shadow:0 14px 44px rgba(40,30,110,.12);padding-bottom:22px}
-.cover{height:190px;background:linear-gradient(160deg,#6b60e6,#5a4fd8);display:block;width:100%;object-fit:cover}
-.face{width:92px;height:92px;border-radius:28px;object-fit:cover;margin:-46px auto 0;display:block;background:#ebe9fd;position:relative}
+.cover{height:260px;background:linear-gradient(160deg,#6b60e6,#5a4fd8);position:relative;overflow:hidden}.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.cover .soft{object-fit:cover;filter:blur(20px);transform:scale(1.15)}
+.face{width:92px;height:92px;border-radius:28px;object-fit:contain;margin:-46px auto 0;display:block;background:#ebe9fd;position:relative}
 .shop h1{font-size:25px;margin:14px 18px 2px}
 .shop p{margin:4px 22px;font-size:15px;color:var(--quiet)}
 .acts{display:flex;gap:10px;margin:18px 18px 0}
@@ -27,7 +27,7 @@ main{flex:1;width:min(100% - 32px,460px);margin:22px auto;text-align:center}
 <main>
 <p id="wait" role="status">جارٍ فتح الصفحة</p>
 <article class="shop" id="shop" hidden>
-<img class="cover" id="cover" alt=""><img class="face" id="face" alt="" hidden>
+<div class="cover" id="cover"></div><img class="face" id="face" alt="" hidden>
 <h1 id="name"></h1><p id="what"></p><p id="where"></p><p id="hours"></p>
 <div class="acts"><a class="call" id="call">اتصال</a><a class="wa" id="wa" rel="noopener">واتساب</a></div>
 <a class="open" id="open">فتح في التطبيق</a>
@@ -49,8 +49,10 @@ main{flex:1;width:min(100% - 32px,460px);margin:22px auto;text-align:center}
   const put = (i, t) => { $(i).textContent = t || ''; $(i).hidden = !t; }, pic = u => /^https:\/\//.test(u || '');
   document.title = p.name + '، دليل كفر سعد البلد';
   put('name', p.name); put('what', p.specialty || p.category_name); put('where', p.address); put('hours', p.working_hours);
-  if (pic(p.cover_url)) $('cover').src = p.cover_url;
-  $('cover').onerror = e => e.target.removeAttribute('src');
+  // الصورة كاملة، وخلفها نسخة ضبابية منها تملأ الفراغ
+  if (pic(p.cover_url)) for (const c of ['soft', '']) {
+    const i = new Image(); i.className = c; i.alt = ''; i.onerror = () => i.remove(); i.src = p.cover_url; $('cover').append(i);
+  }
   if (pic(p.logo_url)) { $('face').src = p.logo_url; $('face').hidden = false; $('face').onerror = e => { e.target.hidden = true; }; }
   const digits = t => String(t || '').replace(/\D/g, ''), tel = digits(p.phone), wa = digits(p.whatsapp || p.phone);
   $('call').hidden = !tel; $('call').href = 'tel:' + tel;

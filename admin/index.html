@@ -2,123 +2,262 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>لوحة تحكم دليل كفر سعد البلد</title>
 <link rel="icon" href="icon.png">
+<link rel="preload" href="ElMessiri-Bold.ttf" as="font" type="font/ttf" crossorigin>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('daleel-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{document.documentElement.dataset.theme='light'}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <style>
-  @font-face { font-family: Messiri; src: url(ElMessiri-Bold.ttf); font-weight:100 900; font-display:block; }@font-face{font-family:Messiri;src:url(SidraPro-Letters.ttf);font-weight:100 900;font-display:swap;unicode-range:U+41-5A,U+61-7A,U+C0-D6,U+D8-F6,U+F8-24F}@font-face{font-family:"Sidra Pro";src:url(SidraPro-Letters.ttf);font-weight:100 900;font-display:swap}
-  :root { color-scheme:light dark; --bg:#f4f5fa; --card:#fff; --soft:#eef0f8; --text:#1c1f2e; --muted:#666c82; --accent:#5b4fd6; --accent-soft:#e6e3fb; --good:#0b7a49; --good-soft:#dcf3e7; --warn:#8a5a00; --warn-soft:#fdf0d3; --bad:#b3263a; --bad-soft:#fbe3e6; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#1b1d27; --card:#262936; --soft:#313544; --text:#eceef6; --muted:#a5abc0; --accent:#b9b1ff; --accent-soft:#3a3663; --good:#7fe0b0; --good-soft:#1f4436; --warn:#f4cf86; --warn-soft:#4a3c1d; --bad:#ffa9b4; --bad-soft:#50272f; } }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.7 Messiri,"Sidra Pro", Tahoma, sans-serif; }
-  h1,h2,h3 { margin:0; line-height:1.4; }
-  [hidden] { display:none !important; }
-  button, input, select, textarea { font:inherit; color:inherit; }
-  button { cursor:pointer; border:0; border-radius:12px; min-height:42px; padding:8px 16px; background:var(--soft); font-weight:600; }
-  button:hover { filter:brightness(.97); } button:disabled { opacity:.5; cursor:default; }
-  button.main { background:var(--accent-soft); color:var(--accent); }
-  button.bad { background:var(--bad-soft); color:var(--bad); }
-  button.good { background:var(--good-soft); color:var(--good); }
-  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
-  input, select, textarea { width:100%; border:0; border-radius:12px; background:var(--soft); padding:10px 12px; min-height:42px; }
-  textarea { min-height:90px; resize:vertical; }
-  header { display:flex; gap:12px; align-items:center; padding:16px 22px; background:var(--card); flex-wrap:wrap; }
-  header img { width:44px; height:44px; border-radius:12px; }
-  header h1 { font-size:20px; flex:1; min-width:180px; }
-  .shell { display:grid; grid-template-columns:230px 1fr; gap:20px; padding:20px 22px; max-width:1500px; margin:auto; }
-  nav { display:flex; flex-direction:column; gap:4px; align-self:start; position:sticky; top:16px; }
-  nav button { text-align:start; background:transparent; display:flex; justify-content:space-between; }
-  nav button[aria-current=true] { background:var(--accent-soft); color:var(--accent); }
-  nav small { font-weight:600; opacity:.75; }
-  .card { background:var(--card); border-radius:20px; padding:20px; }
-  .login { max-width:440px; margin:7vh auto; display:grid; gap:14px; }
-  .login label, .form label { display:grid; gap:5px; font-weight:600; font-size:14px; }
-  .bar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:14px 0; }
-  .bar input { flex:1; min-width:200px; } .bar select { width:auto; }
-  .hint { color:var(--muted); margin:4px 0 0; }
-  .note { background:var(--warn-soft); color:var(--warn); border-radius:14px; padding:12px 16px; margin-bottom:14px; }
-  .row { display:grid; grid-template-columns:64px 1fr auto; gap:14px; align-items:center; padding:12px 0; }
-  .row + .row { border-top:1px solid var(--soft); }
-  .row.plain { grid-template-columns:1fr auto; }
-  .pic { width:64px; height:64px; border-radius:14px; background:var(--soft); object-fit:cover; display:block; }
-  .row b { display:block; overflow-wrap:anywhere; } .row p { margin:0; color:var(--muted); font-size:13.5px; overflow-wrap:anywhere; }
-  .acts { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
-  .acts button { min-height:38px; padding:6px 13px; font-size:14px; }
-  .tag { display:inline-block; border-radius:9px; padding:1px 9px; font-size:12.5px; font-weight:600; margin-inline-start:6px; }
-  .tag.good { background:var(--good-soft); color:var(--good); } .tag.warn { background:var(--warn-soft); color:var(--warn); } .tag.off { background:var(--soft); color:var(--muted); }
-  .empty { text-align:center; color:var(--muted); padding:36px 0; }
-  dialog { border:0; border-radius:22px; background:var(--card); color:var(--text); width:min(760px, 94vw); max-height:92vh; padding:22px; }
-  dialog::backdrop { background:rgba(20,22,35,.5); }
-  .form { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px; margin:16px 0; }
-  .wide { grid-column:1/-1; }
-  .pick { position:relative; display:flex; align-items:center; gap:12px; flex-wrap:wrap; } .pick .hint { overflow-wrap:anywhere; margin:0; } .pickbtn { background:var(--soft); border-radius:12px; padding:9px 16px; cursor:pointer; }
-  .file { position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer; } .file:focus-visible + .pickbtn { outline:3px solid var(--accent); outline-offset:2px; }
-  .form .check { display:flex; align-items:center; gap:10px; } .check input { width:22px; min-height:22px; }
-  .form img { max-width:180px; max-height:120px; border-radius:12px; object-fit:cover; }
-  .review { display:grid; grid-template-columns:260px 1fr; gap:18px; padding:18px 0; } .review + .review { border-top:1px solid var(--soft); }
-  .review img { width:100%; max-height:260px; object-fit:cover; border-radius:16px; display:block; } .review p { margin:2px 0; overflow-wrap:anywhere; } .review p span { color:var(--muted); }
-  .review img.logo { width:84px; height:84px; margin:8px 0; }
-  .review.one { grid-template-columns:1fr; } .change { margin:12px 0; } .pair { display:flex; gap:12px; flex-wrap:wrap; } .pair figure { margin:0; flex:1; min-width:150px; max-width:320px; }
-  .menu section { background:var(--bg); border-radius:14px; padding:12px; margin:10px 0; } .mhead { display:flex; gap:8px; margin-bottom:8px; } .mline { display:grid; grid-template-columns:2fr 1fr 2fr auto; gap:8px; margin-bottom:8px; }
-  .menu section input { background:var(--card); } @media (max-width:640px) { .mline { grid-template-columns:1fr 1fr; } }
-  .nopic { background:var(--soft); color:var(--muted); border-radius:16px; min-height:120px; display:grid; place-items:center; }
-  #toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--text); color:var(--bg); border-radius:14px; padding:12px 20px; max-width:90vw; z-index:9; }
-  @media (max-width:800px) { .review { grid-template-columns:1fr; } .shell { grid-template-columns:1fr; padding:12px; } nav { flex-direction:row; overflow-x:auto; position:static; padding-bottom:6px; } nav button { white-space:nowrap; gap:6px; background:var(--card); } .row { grid-template-columns:52px 1fr; } .row.plain { grid-template-columns:1fr; } .pic { width:52px; height:52px; } .acts { grid-column:1/-1; justify-content:flex-start; } }
-  .check input { flex:none; }
+@font-face{font-family:Messiri;src:url(ElMessiri-Bold.ttf);font-weight:100 900;font-display:block}
+@font-face{font-family:Messiri;src:url(SidraPro-Letters.ttf);font-weight:100 900;font-display:swap;unicode-range:U+41-5A,U+61-7A,U+C0-D6,U+D8-F6,U+F8-24F}
+@font-face{font-family:"Sidra Pro";src:url(SidraPro-Letters.ttf);font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--bg:#f3f4f9;--side:#fbfbfe;--card:#fff;--soft:#eff1f8;--soft2:#e4e7f2;--text:#1d2030;--muted:#666c82;--accent:#5b4fd6;--accent-soft:#e9e6fc;--good:#0b7a49;--good-soft:#dcf3e7;--warn:#855600;--warn-soft:#fdf0d3;--bad:#b3263a;--bad-soft:#fbe5e8;--shade:0 1px 2px rgba(30,32,60,.05),0 8px 24px rgba(30,32,60,.05);--float:0 12px 40px rgba(25,27,55,.18);--ease:cubic-bezier(.2,.8,.2,1)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1b1d27;--side:#20222e;--card:#262936;--soft:#2f3342;--soft2:#3a3f51;--text:#eceef6;--muted:#a5abc0;--accent:#bcb4ff;--accent-soft:#3a3663;--good:#7fe0b0;--good-soft:#1f4436;--warn:#f4cf86;--warn-soft:#4a3c1d;--bad:#ffa9b4;--bad-soft:#50272f;--shade:none;--float:0 16px 48px rgba(0,0,0,.45)}
+*{box-sizing:border-box}
+html{scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 Messiri,"Sidra Pro",Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0;line-height:1.45}h1{font-size:24px}h2{font-size:17px}h3{font-size:16px}
+[hidden]{display:none!important}a{color:inherit;text-decoration:none}
+svg{width:1.35em;height:1.35em;fill:currentColor;flex:none;display:block}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px}
+h1:focus{outline:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:0;border-radius:12px;min-height:42px;padding:7px 18px;background:var(--soft);color:var(--text);text-align:center;transition:background .18s,transform .18s var(--ease),opacity .18s;white-space:nowrap}
+.btn:hover{background:var(--soft2)}.btn:active{transform:scale(.97)}.btn:disabled{opacity:.45;cursor:default;transform:none}
+.btn.main{background:var(--accent-soft);color:var(--accent)}.btn.good{background:var(--good-soft);color:var(--good)}.btn.bad{background:var(--bad-soft);color:var(--bad)}
+.btn.main:hover,.btn.good:hover,.btn.bad:hover{filter:brightness(.96)}[data-theme=dark] :is(.btn.main,.btn.good,.btn.bad):hover{filter:brightness(1.12)}
+.btn.icon{width:42px;padding:0}.btn.ghost{background:transparent;color:var(--muted)}.btn.ghost:hover{background:var(--soft);color:var(--text)}
+.btn.small{min-height:36px;padding:4px 14px;font-size:14px}.btn.small.icon{width:36px;padding:0}
+input,select,textarea{width:100%;border:0;border-radius:12px;background:var(--soft);padding:9px 14px;min-height:44px;transition:box-shadow .18s,background .18s}
+input:focus,select:focus,textarea:focus{outline:0;box-shadow:0 0 0 2px var(--accent)}
+textarea{min-height:120px;resize:vertical;line-height:1.8;field-sizing:content;max-height:60vh}
+select{appearance:none;padding-inline-end:36px;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(-45deg,transparent 50%,var(--muted) 50%);background-size:6px 6px;background-position:16px 55%,22px 55%;background-repeat:no-repeat;cursor:pointer}
+select option{background:var(--card);color:var(--text)}
+::placeholder{color:var(--muted);opacity:.8}
+.switch{appearance:none;width:46px;min-width:46px;height:27px;min-height:27px;border-radius:20px;padding:0;background:var(--soft2);position:relative;cursor:pointer;flex:none}
+.switch::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:transform .22s var(--ease);box-shadow:0 1px 4px rgba(0,0,0,.22)}
+.switch:checked{background:var(--accent)}.switch:checked::after{transform:translateX(-19px)}[data-theme=dark] .switch:checked{background:#7e72e6}
+.box{appearance:none;width:20px;min-width:20px;height:20px;min-height:20px;padding:0;border-radius:6px;background:var(--soft2);cursor:pointer;display:block;position:relative}
+.box:checked,.box:indeterminate{background:var(--accent)}.box:checked::after{content:"";position:absolute;left:7px;top:3px;width:6px;height:10px;border:solid var(--card);border-width:0 2.4px 2.4px 0;transform:rotate(45deg)}.box:indeterminate::after{content:"";position:absolute;inset:9px 5px;background:var(--card)}
+/* الدخول */
+.login{max-width:410px;margin:0 auto;min-height:100dvh;display:grid;align-content:center;padding:24px}
+.login form{background:var(--card);border-radius:24px;box-shadow:var(--shade);padding:30px 26px;display:grid;gap:16px}
+.login .brand{display:grid;justify-items:center;gap:10px;text-align:center;margin-bottom:4px}.login img{width:68px;height:68px;border-radius:18px}.login h1{font-size:20px}
+.login label{display:grid;gap:6px;font-size:14px}
+.passbox{position:relative}.passbox input{padding-inline-end:52px}.passbox .btn{position:absolute;inset-inline-end:4px;top:4px;min-height:36px;width:40px;padding:0}
+/* الهيكل */
+.side{position:fixed;inset-block:0;inset-inline-start:0;width:264px;background:var(--side);display:flex;flex-direction:column;z-index:30;box-shadow:var(--shade)}
+.side .brand{display:flex;align-items:center;gap:11px;padding:16px 18px 12px}.side .brand img{width:40px;height:40px;border-radius:11px}.side .brand b{font-size:16px;line-height:1.35}.side .brand small{display:block;color:var(--muted);font-size:12.5px}
+.side nav{flex:1;overflow-y:auto;padding:4px 12px 16px;scrollbar-width:thin;scrollbar-color:var(--soft2) transparent}
+.side nav p{color:var(--muted);font-size:12.5px;padding:15px 12px 5px}
+.side nav a{display:flex;align-items:center;gap:11px;min-height:40px;padding:4px 12px;border-radius:11px;color:var(--text);transition:background .16s,color .16s}
+.side nav a svg{color:var(--muted);transition:color .16s}.side nav a span{flex:1}.side nav a:hover{background:var(--soft)}
+.side nav a[aria-current=page]{background:var(--accent-soft);color:var(--accent)}.side nav a[aria-current=page] svg{color:var(--accent)}
+.count{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}.count.hot{background:var(--warn-soft);color:var(--warn);border-radius:9px;padding:0 8px;min-width:24px;text-align:center}
+.me{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--soft)}.me div{flex:1;min-width:0;line-height:1.35}.me b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.me small{color:var(--muted)}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none;font-size:16px}
+.page{margin-inline-start:264px;min-height:100dvh}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:11px 28px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px)}
+.find{flex:1;max-width:460px;justify-content:flex-start;background:var(--card);color:var(--muted);box-shadow:var(--shade);font-weight:400}.find span{flex:1;text-align:start;overflow:hidden;text-overflow:ellipsis}.find kbd{font:12px "Sidra Pro",sans-serif;background:var(--soft);border-radius:7px;padding:1px 8px}
+.top .gap{flex:1}
+#burger{display:none}.busy svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+main{padding:14px 28px 60px;max-width:1360px;margin:auto}
+.head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}.head>div{flex:1;min-width:220px}.head h1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hint{color:var(--muted);font-size:14px}.crumb{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:13.5px}.crumb a:hover{color:var(--accent)}.crumb svg{width:12px;height:12px}
+.card{background:var(--card);border-radius:20px;box-shadow:var(--shade)}.pad{padding:20px}
+.note{background:var(--warn-soft);color:var(--warn);border-radius:14px;padding:11px 16px;margin-bottom:16px;display:flex;gap:10px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:9px;padding:1px 10px;font-size:13px;white-space:nowrap;background:var(--soft);color:var(--muted)}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}.pill.plain::before{display:none}
+.pill.good{background:var(--good-soft);color:var(--good)}.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.empty{text-align:center;color:var(--muted);padding:54px 20px;display:grid;justify-items:center;gap:10px}.empty svg{width:46px;height:46px;opacity:.65}
+/* الرئيسية */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.stat{padding:18px 20px;display:flex;gap:14px;align-items:center;transition:transform .22s var(--ease),background .2s}a.stat:hover{transform:translateY(-2px)}
+.stat i{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);flex:none}.stat i svg{width:26px;height:26px}.stat.warn i{background:var(--warn-soft);color:var(--warn)}
+.stat b{display:block;font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}.stat span{color:var(--muted);font-size:14px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.cols .card h2{margin-bottom:8px}
+.quick{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}.quick .btn{background:var(--card);box-shadow:var(--shade);flex:1;min-width:130px}.quick .btn svg{color:var(--accent)}.quick .btn:hover{background:var(--accent-soft)}
+.item{display:flex;align-items:center;gap:12px;padding:9px 10px;margin:0 -10px;border-radius:13px;transition:background .16s}a.item:hover{background:var(--soft)}
+.item>div{flex:1;min-width:0}.item b,.item small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item small{color:var(--muted);font-size:13.5px}
+.thumb{width:46px;height:46px;border-radius:12px;object-fit:cover;background:var(--soft);display:grid;place-items:center;color:var(--muted);flex:none}.thumb svg{opacity:.7}
+.done{display:flex;gap:12px;align-items:center;color:var(--good);padding:10px 0}
+/* الجداول */
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 16px}
+.tabs{display:flex;gap:4px;background:var(--soft);border-radius:13px;padding:4px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.tabs button{border:0;background:transparent;border-radius:10px;padding:4px 14px;min-height:36px;cursor:pointer;color:var(--muted);white-space:nowrap;transition:background .18s,color .18s}.tabs button small{opacity:.8;margin-inline-start:5px}.tabs button:hover{color:var(--text)}
+.tabs button[aria-pressed=true]{background:var(--card);color:var(--accent);box-shadow:0 1px 4px rgba(20,22,45,.1)}
+.searchbox{position:relative;flex:1;min-width:210px}.searchbox svg{position:absolute;inset-inline-start:13px;top:12px;color:var(--muted);pointer-events:none}.searchbox input{padding-inline-start:42px}
+.tools .narrow{width:auto;max-width:230px}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th{font-size:13.5px;color:var(--muted);text-align:start;font-weight:600;padding:9px 12px;background:var(--soft);white-space:nowrap}
+th button{border:0;background:none;padding:0;color:inherit;cursor:pointer;display:inline-flex;gap:5px;align-items:center}th button:hover{color:var(--text)}th button svg{width:12px;height:12px}th button.on{color:var(--accent)}
+td{padding:9px 12px;vertical-align:middle}tbody tr{transition:background .14s}tbody tr+tr td{box-shadow:inset 0 1px var(--soft)}tbody tr.link{cursor:pointer}tbody tr:hover{background:color-mix(in srgb,var(--soft) 60%,transparent)}tbody tr.sel{background:var(--accent-soft)}
+th:first-child,td:first-child{padding-inline-start:18px}th:last-child,td:last-child{padding-inline-end:18px}
+td.c{width:20px}td.who{min-width:230px;max-width:420px}.who .item{padding:0;margin:0;background:none!important}td .item b{font-size:15px}
+td.num{font-variant-numeric:tabular-nums}td.cell{color:var(--muted);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+td.acts>div{display:flex;gap:4px;justify-content:flex-end}
+.foot{display:flex;align-items:center;gap:8px;padding:13px 18px;color:var(--muted);flex-wrap:wrap}.foot span{flex:1}
+.bulk{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--card);box-shadow:var(--float);border-radius:18px;padding:9px 12px;display:flex;gap:8px;align-items:center;z-index:25;animation:rise .28s var(--ease);max-width:calc(100vw - 20px);overflow-x:auto}.bulk b{padding:0 10px;white-space:nowrap}
+@keyframes rise{from{opacity:0;transform:translate(-50%,16px)}}
+.bone{height:14px;border-radius:8px;background:linear-gradient(90deg,var(--soft) 25%,var(--soft2) 50%,var(--soft) 75%);background-size:300% 100%;animation:bone 1.4s infinite linear;margin:19px 18px}@keyframes bone{from{background-position:100% 0}to{background-position:-50% 0}}
+/* القوائم المنبثقة */
+.pop{position:fixed;z-index:60;background:var(--card);box-shadow:var(--float);border-radius:15px;padding:6px;min-width:205px;animation:pop .16s var(--ease)}@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.98)}}
+.pop button{display:flex;gap:11px;align-items:center;width:100%;border:0;background:none;border-radius:10px;padding:7px 12px;min-height:40px;cursor:pointer;text-align:start}.pop button:hover,.pop button:focus-visible{background:var(--soft);outline:0}.pop button svg{color:var(--muted)}.pop button.bad,.pop button.bad svg{color:var(--bad)}
+/* صفحة التعديل */
+.editor{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}.editor>div{display:grid;gap:18px}.editor aside{display:grid;gap:18px;position:sticky;top:138px}
+.savebar{position:sticky;top:64px;z-index:15;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px);padding:8px 0;margin-bottom:12px}
+.savebar .acts,.head .acts{display:flex;gap:8px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:14px}.wide{grid-column:1/-1}
+.f{display:grid;gap:6px;align-content:start;min-width:0}.f>label,.f>b{font-size:14.5px}.f .hint{font-size:13px}.f .req{color:var(--bad)}.f .err{color:var(--bad);font-size:13.5px}.f.wrong :is(input,textarea,select){box-shadow:0 0 0 2px var(--bad)}
+.tog{display:flex;align-items:center;gap:12px;cursor:pointer;padding:5px 0}.tog span{flex:1}.tog small{display:block;color:var(--muted);font-size:13px}
+.drop{position:relative;border-radius:16px;background:var(--soft);min-height:170px;display:grid;place-items:center;overflow:hidden;text-align:center;color:var(--muted);transition:background .18s;cursor:pointer}.drop:hover,.drop.over{background:var(--accent-soft);color:var(--accent)}
+.drop img{width:100%;height:220px;object-fit:contain;display:block}.drop input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}.drop .ask{display:grid;justify-items:center;gap:6px;padding:20px}.drop .ask svg{width:34px;height:34px}.drop:focus-within{box-shadow:0 0 0 2px var(--accent)}
+.picacts{display:flex;gap:8px}
+.combo{position:relative}.combo .list{position:absolute;inset-inline:0;top:calc(100% + 6px);background:var(--card);box-shadow:var(--float);border-radius:14px;padding:6px;max-height:270px;overflow-y:auto;z-index:20}.combo .list button{display:block;width:100%;text-align:start;border:0;background:none;border-radius:9px;padding:7px 12px;cursor:pointer}.combo .list button:hover,.combo .list button.on{background:var(--accent-soft);color:var(--accent)}.combo .list p{padding:10px 12px;color:var(--muted)}
+.info{display:grid;gap:9px;margin-top:10px}.info div{display:flex;justify-content:space-between;gap:12px}.info span{color:var(--muted)}
+.menu section{background:var(--soft);border-radius:16px;padding:14px;margin:12px 0}.menu section input{background:var(--card)}.mhead{display:flex;gap:8px;margin-bottom:10px}.mline{display:grid;grid-template-columns:2fr 1fr 2fr auto;gap:8px;margin-bottom:8px}.menu .btn.icon{height:44px}.menu section>.btn{background:var(--card)}
+/* الموافقات */
+.reviews{display:grid;gap:16px}.review{display:grid;grid-template-columns:240px minmax(0,1fr);overflow:hidden}.review.one{grid-template-columns:1fr}
+.review .side-pic{background:var(--soft);display:grid;place-items:center;color:var(--muted);min-height:200px;position:relative}.review .side-pic img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}.review .side-pic svg{width:44px;height:44px;opacity:.6}
+.review .body{padding:18px 20px;display:grid;gap:10px;align-content:start}.review .tags{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:13.5px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 20px}.facts p{overflow-wrap:anywhere;white-space:pre-line}.facts span{color:var(--muted);display:block;font-size:13px}.facts .wide{grid-column:1/-1}
+.review .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.logo{width:64px;height:64px;border-radius:16px;object-fit:cover}
+.change{background:var(--soft);border-radius:14px;padding:12px 14px}.change p span{color:var(--muted)}.pair{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}.pair figure{margin:0;flex:1;min-width:130px;max-width:300px}.pair figcaption{color:var(--muted);font-size:13px}.pair img{width:100%;height:150px;object-fit:cover;border-radius:12px;display:block}
+.stack{display:grid;gap:18px}.words{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0;max-height:210px;overflow-y:auto}.words button{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:10px;background:var(--soft);padding:4px 12px;min-height:36px;cursor:pointer}.words button svg{width:12px;height:12px;color:var(--muted)}.words button:hover{background:var(--bad-soft);color:var(--bad)}
+.inline{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}.inline>input,.inline>.searchbox{flex:1;min-width:200px}
+/* النوافذ */
+dialog{border:0;border-radius:24px;background:var(--card);color:var(--text);width:min(560px,94vw);max-height:90dvh;padding:24px;box-shadow:var(--float)}dialog[open]{animation:open .24s var(--ease)}@keyframes open{from{opacity:0;transform:translateY(14px) scale(.98)}}dialog::backdrop{background:rgba(18,20,34,.5);backdrop-filter:blur(3px)}
+dialog .bar{display:flex;gap:10px;margin-top:20px;justify-content:center;flex-wrap:wrap}dialog .bar .btn{flex:1;min-width:120px}dialog .chips{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}
+#palette{padding:0;width:min(620px,94vw);margin-top:11vh;overflow:hidden}#palette .searchbox{padding:12px}#palette .searchbox svg{top:24px;inset-inline-start:27px}#palette .searchbox input{min-height:48px;font-size:16px;background:var(--soft);box-shadow:none}#palette .hits{max-height:54vh;overflow-y:auto;padding:0 12px 12px}#palette .item{margin:0}#palette .item.on{background:var(--accent-soft)}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);border-radius:14px;padding:11px 20px;max-width:90vw;z-index:90;animation:rise .28s var(--ease)}
+.veil{position:fixed;inset:0;background:rgba(18,20,34,.45);z-index:29;opacity:0;pointer-events:none;transition:opacity .25s}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.17s}
+@media(max-width:1180px){.editor{grid-template-columns:1fr}.editor aside{position:static}.stats{grid-template-columns:1fr 1fr}td.opt,th.opt{display:none}}
+@media(max-width:940px){.side{transform:translateX(105%);transition:transform .3s var(--ease);visibility:hidden}.nav-open .side{transform:none;visibility:visible}.nav-open .veil{opacity:1;pointer-events:auto}.page{margin:0}#burger{display:inline-flex}.top{padding:10px 14px}main{padding:8px 14px 90px}.cols{grid-template-columns:1fr}.find kbd{display:none}.top .gap{display:none}.find{max-width:none}}
+@media(max-width:700px){
+ .stat{padding:14px}.stats{gap:10px}.stat i{width:42px;height:42px}.stat b{font-size:21px}h1{font-size:21px}
+ thead,td.cell,td.num{display:none}tbody tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;padding:9px 14px}tbody tr+tr{box-shadow:inset 0 1px var(--soft)}tbody tr+tr td{box-shadow:none}td,td:first-child,td:last-child{padding:3px 5px}td.who{min-width:0;max-width:none;grid-row:1/3;grid-column:2}td.c{grid-row:1/3;width:auto}td.st{grid-column:3;grid-row:1;justify-self:end}td.acts{grid-column:3;grid-row:2}
+ .review{grid-template-columns:1fr}.review .bar .btn{flex:1}.mline{grid-template-columns:1fr 1fr}.head .acts{width:100%}.head .acts .btn{flex:1}
+ .savebar{position:static}.savebar .acts{position:fixed;bottom:0;inset-inline:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--card);box-shadow:var(--float);z-index:26}
+ .tools .narrow{max-width:none;flex:1}.bulk{bottom:12px}.bulk .btn span{display:none}.bulk .btn{padding:7px 13px}#toast{bottom:84px}
+}
+@media(prefers-reduced-motion:reduce){*,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}}
+/* الكيرفات والألوان الهادئة */
+:root{--h1:#5b4fd6;--h2:#0a8f86;--h3:#d13f6d;--h4:#a86a00;--h5:#1478c8;--card-r:28px}
+:root[data-theme=dark]{--h1:#bcb4ff;--h2:#6fdcd2;--h3:#ff9dbb;--h4:#f4cf86;--h5:#8ccbff}
+.h1{--h:var(--h1)}.h2{--h:var(--h2)}.h3{--h:var(--h3)}.h4{--h:var(--h4)}.h5{--h:var(--h5)}
+.card{border-radius:var(--card-r)}.pad{padding:24px}
+.btn{border-radius:99px}.btn.icon{border-radius:50%}
+input,select{border-radius:16px;padding-inline:17px}textarea{border-radius:20px;padding:13px 17px}input[type=search],.find{border-radius:99px}
+select{padding-inline-end:40px}.switch{border-radius:99px}
+.tabs{border-radius:99px;padding:5px}.tabs button{border-radius:99px}
+.side{border-start-end-radius:0;border-end-end-radius:0}.side nav{padding-inline:14px}
+.side nav a{border-radius:99px;min-height:43px;padding:4px 16px}
+.side nav p{padding-inline:16px}
+.me{margin:10px 14px 14px;border-radius:99px;padding:7px 9px}
+.brand img,.login img{border-radius:32%}
+.count.hot,.pill{border-radius:99px}.pill{padding:2px 12px}
+.item{border-radius:20px}.thumb{border-radius:16px;width:48px;height:48px}
+.chip{width:58px;height:44px;border-radius:99px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--h,var(--accent)) 15%,transparent);color:var(--h,var(--accent))}.chip svg{width:23px;height:23px}
+.stat{display:block;padding:22px 24px;background:color-mix(in srgb,var(--h) 13%,var(--card));box-shadow:none;position:relative;overflow:hidden}
+.stat>div{display:flex;align-items:center;gap:12px;margin-bottom:16px}.stat>div span{color:var(--text);font-size:15.5px}
+.stat .chip{background:var(--h);color:var(--card)}.stat b{font-size:33px}
+.stat::after{content:"";position:absolute;inset-inline-end:-34px;bottom:-46px;width:130px;height:130px;border-radius:50%;background:color-mix(in srgb,var(--h) 11%,transparent);transition:transform .5s var(--ease)}a.stat:hover::after{transform:scale(1.35)}
+.quick .btn{min-height:50px;padding-inline:20px}
+.note{border-radius:22px;padding:12px 20px}
+.cols>*,.stack>*{min-width:0}.cols .card h2{margin-bottom:12px}.stack{align-content:start}
+.bars{display:grid;gap:13px}.bars a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;border-radius:12px}.bars a:hover span{color:var(--accent)}.bars span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color .16s}.bars b{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px}.bars i{grid-column:1/-1;height:9px;border-radius:99px;background:var(--soft)}.bars i::before{content:"";display:block;height:100%;width:var(--w);border-radius:99px;background:var(--accent);animation:grow .7s var(--ease)}@keyframes grow{from{width:0}}
+.wrap{padding-bottom:6px}th{background:transparent}thead tr{box-shadow:inset 0 -1px var(--soft)}th,td{padding-block:12px}th:first-child,td:first-child{padding-inline-start:24px}th:last-child,td:last-child{padding-inline-end:24px}.tools{padding:18px 20px}.foot{padding:16px 24px}
+td.who{width:46%;max-width:0;min-width:220px}td.cell{max-width:190px}
+.pop{border-radius:22px;padding:8px}.pop button{border-radius:99px;padding-inline:16px}
+.bulk{border-radius:99px;padding:9px 14px}
+dialog{border-radius:32px;padding:28px}#palette .item{border-radius:20px}
+.drop{border-radius:24px}.combo .list{border-radius:22px;padding:8px}.combo .list button{border-radius:99px;padding-inline:16px}
+.menu section{border-radius:24px;padding:16px}.change{border-radius:20px;padding:14px 18px}.pair img{border-radius:18px}.logo{border-radius:32%}
+.words button{border-radius:99px;padding-inline:15px}
+.review{padding:12px;gap:8px}.review .side-pic{border-radius:22px;overflow:hidden}.review .body{padding:12px 16px}
+.login form{border-radius:36px;padding:34px 30px}.login .btn{min-height:46px}
+.fields{display:grid;gap:16px;margin-top:14px}
+@media(min-width:1181px) and (max-width:1420px){td.opt.x,th.opt.x{display:none}}
+@media(max-width:940px){.side{border-radius:30px 0 0 30px}}
+@media(max-width:700px){:root{--card-r:24px}.pad{padding:18px}.stat{padding:16px 17px}.stat>div{gap:9px;margin-bottom:10px;min-height:38px;line-height:1.35}.stat>div span{font-size:14px}.stat .chip{width:44px;height:36px}.stat b{font-size:26px}.cols>.stack,.cols>.card{min-width:0}td.who{width:auto;max-width:none;min-width:0}td,td:first-child,td:last-child{padding:3px 5px}tbody tr{padding:12px 14px}.tools{padding:14px}.review{padding:10px}.quick{display:grid;grid-template-columns:1fr 1fr}.quick .btn{min-width:0;padding-inline:10px}.tabs{border-radius:24px}.bulk{border-radius:28px}thead tr{box-shadow:none}.wrap table,.wrap tbody{display:block}}
+.head>.acts{flex:none;min-width:0}input[dir=ltr]{text-align:right}
+.item.long small{white-space:normal}td .btn.good.icon,td .btn.bad.icon{color:var(--good)}td .btn.bad.icon{color:var(--bad)}
+td.who{min-width:270px}
+@media(min-width:1181px) and (max-width:1560px){td.opt.x,th.opt.x{display:none}}
+@media(max-width:700px){td.who{min-width:0}.head>.acts{flex:1 1 100%}.savebar{backdrop-filter:none;background:none}.savebar .acts{border-radius:28px 28px 0 0}td .item b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.5}td.st .pill.good{display:none}tbody tr:has(td.st .good) td.acts{grid-row:1/3}}
+@media(max-width:700px){.item.long{flex-wrap:wrap}.item.long>div{flex:1 1 70%}.item.long>.pill{margin-inline-start:50px}}
 </style>
 </head>
 <body>
-<header>
-  <img src="icon.png" alt="">
-  <h1>لوحة تحكم دليل كفر سعد البلد</h1>
-  <span id="who" class="hint"></span>
-  <button id="refresh" hidden>تحديث</button>
-  <button id="out" hidden>خروج</button>
-</header>
-
-<form id="login" class="card login">
-  <h2>دخول المدير</h2>
+<div id="login" class="login"><form id="loginForm">
+  <div class="brand"><img src="icon.png" alt=""><h1>لوحة تحكم دليل كفر سعد البلد</h1></div>
   <label>اسم المستخدم أو البريد الإلكتروني<input id="email" type="text" dir="ltr" autocapitalize="none" spellcheck="false" autocomplete="username" required></label>
-  <label>كلمة المرور<input id="pass" type="password" autocomplete="current-password" required></label>
-  <p id="loginError" class="note" role="alert" hidden></p>
-  <button class="main">دخول</button>
-  <button type="button" id="peek">عرض المحتوى بدون تعديل</button>
-</form>
-
-<div id="app" class="shell" hidden>
-  <nav id="nav" aria-label="الأقسام"></nav>
-  <main class="card" id="main"></main>
+  <label for="pass">كلمة المرور<span class="passbox"><input id="pass" type="password" dir="ltr" autocomplete="current-password" required><button type="button" id="see" class="btn ghost" data-ic="eye" title="إظهار كلمة المرور" aria-label="إظهار كلمة المرور"></button></span></label>
+  <p id="loginError" class="note" role="alert" style="margin:0" hidden></p>
+  <button class="btn main" id="enter">دخول</button>
+  <button type="button" class="btn" id="peek">عرض المحتوى بدون تعديل</button>
+</form></div>
+<div id="app" hidden>
+  <aside class="side">
+    <div class="brand"><img src="icon.png" alt=""><b>دليل كفر سعد البلد<small>لوحة التحكم</small></b></div>
+    <nav id="nav" aria-label="الأقسام"></nav>
+    <div class="me"><span class="avatar" id="meFace"></span><div><b id="meName"></b><small id="meRole"></small></div><button class="btn icon ghost" id="out" data-ic="out"></button></div>
+  </aside>
+  <div class="veil" id="veil"></div>
+  <div class="page">
+    <header class="top"><button class="btn icon" id="burger" data-ic="menu" aria-label="القائمة"></button><button class="btn find" id="find" data-ic="search"><span>ابحث في اللوحة كلها</span><kbd dir="ltr">Ctrl K</kbd></button><span class="gap"></span>
+      <button class="btn icon ghost" id="refresh" data-ic="refresh" title="تحديث البيانات" aria-label="تحديث البيانات"></button><button class="btn icon ghost" id="theme"></button></header>
+    <main id="main"></main>
+  </div>
 </div>
-<dialog id="dlg"></dialog>
 <div id="toast" role="status" hidden></div>
-
 <script>
 const db = window.supabase && window.supabase.createClient('https://eqpczgghnmlpceeldmot.supabase.co', 'sb_publishable_pZ2jdgsTaICjSKCm55eDTQ_ChpM557p');
 const $ = id => document.getElementById(id);
-// كل نص جاي من الناس بيتحط كنص عادي، عمره ما بيتنفذ.
+// كل نص يأتي من الناس يوضع نصًّا عاديًا ولا يُنفَّذ أبدًا
 function el(tag, props = {}, ...kids) {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
+    if (v === undefined) continue;
     if (k === 'on') for (const [e, f] of Object.entries(v)) n.addEventListener(e, f);
     else if (k in n && k !== 'list') n[k] = v; else n.setAttribute(k, v);
   }
-  n.append(...kids.filter(x => x != null && x !== false));
+  n.append(...kids.flat().filter(x => x != null && x !== false && x !== ''));
   return n;
 }
-// زر اختيار الصورة ورسائل التأكيد والتنبيه من اللوحة نفسها، حتى لا تظهر بلغة المتصفح وخطه
-function filePick(input) {
-  const name = el('span', { className: 'hint' }, 'لم تُختر صورة'), seen = el('img', { alt: 'الصورة الجديدة', hidden: true });
-  input.className = 'file';
-  input.addEventListener('change', () => { const f = input.files[0]; name.textContent = f ? f.name : 'لم تُختر صورة'; if (seen.src) URL.revokeObjectURL(seen.src); seen.hidden = !f; if (f) seen.src = URL.createObjectURL(f); });
-  return el('span', { className: 'pick' }, input, el('span', { className: 'pickbtn' }, 'اختيار صورة'), name, seen);
+const ICONS = {"home":"<path d=\"M216,116.69V216H152V152H104v64H40V116.69l82.34-82.35a8,8,0,0,1,11.32,0Z\" opacity=\"0.2\"/><path d=\"M240,208H224V136l2.34,2.34A8,8,0,0,0,237.66,127L139.31,28.68a16,16,0,0,0-22.62,0L18.34,127a8,8,0,0,0,11.32,11.31L32,136v72H16a8,8,0,0,0,0,16H240a8,8,0,0,0,0-16ZM48,120l80-80,80,80v88H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48Zm96,88H112V160h32Z\"/>","inbox":"<path d=\"M216,48V160H179.31a8,8,0,0,0-5.66,2.34l-19.31,19.32a8,8,0,0,1-5.66,2.34H107.31a8,8,0,0,1-5.66-2.34L82.34,162.34A8,8,0,0,0,76.68,160H40V48a8,8,0,0,1,8-8H208A8,8,0,0,1,216,48Z\" opacity=\"0.2\"/><path d=\"M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm0,16V152h-28.7A15.86,15.86,0,0,0,168,156.69L148.69,176H107.31L88,156.68A15.89,15.89,0,0,0,76.69,152H48V48Zm0,160H48V168H76.69L96,187.32A15.89,15.89,0,0,0,107.31,192h41.38A15.86,15.86,0,0,0,160,187.31L179.31,168H208v40Z\"/>","store":"<path d=\"M224,96v16a32,32,0,0,1-64,0V96H96v16a32,32,0,0,1-64,0V96L46.34,45.8A8,8,0,0,1,54,40H202a8,8,0,0,1,7.69,5.8Z\" opacity=\"0.2\"/><path d=\"M231.69,93.81,217.35,43.6A16.07,16.07,0,0,0,202,32H54A16.07,16.07,0,0,0,38.65,43.6L24.31,93.81A7.94,7.94,0,0,0,24,96v16a40,40,0,0,0,16,32v72a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V144a40,40,0,0,0,16-32V96A7.94,7.94,0,0,0,231.69,93.81ZM54,48H202l11.42,40H42.61Zm98,56v8a24,24,0,0,1-48,0v-8ZM51.06,132.2A24,24,0,0,1,40,112v-8H88v8a24,24,0,0,1-35.12,21.26A7.88,7.88,0,0,0,51.06,132.2ZM200,208H56V151.2a40.57,40.57,0,0,0,8,.8,40,40,0,0,0,32-16,40,40,0,0,0,64,0,40,40,0,0,0,32,16,40.57,40.57,0,0,0,8-.8Zm16-96a24,24,0,0,1-11.07,20.2,8.08,8.08,0,0,0-1.8,1.05A24,24,0,0,1,168,112v-8h48Z\"/>","offer":"<path d=\"M237.66,153,153,237.66a8,8,0,0,1-11.31,0L42.34,138.34A8,8,0,0,1,40,132.69V40h92.69a8,8,0,0,1,5.65,2.34l99.32,99.32A8,8,0,0,1,237.66,153Z\" opacity=\"0.2\"/><path d=\"M243.31,136,144,36.69A15.86,15.86,0,0,0,132.69,32H40a8,8,0,0,0-8,8v92.69A15.86,15.86,0,0,0,36.69,144L136,243.31a16,16,0,0,0,22.63,0l84.68-84.68a16,16,0,0,0,0-22.63Zm-96,96L48,132.69V48h84.69L232,147.31ZM96,84A12,12,0,1,1,84,72,12,12,0,0,1,96,84Z\"/>","market":"<path d=\"M224,56V200a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8H216A8,8,0,0,1,224,56Z\" opacity=\"0.2\"/><path d=\"M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,160H40V56H216V200ZM176,88a48,48,0,0,1-96,0,8,8,0,0,1,16,0,32,32,0,0,0,64,0,8,8,0,0,1,16,0Z\"/>","job":"<path d=\"M224,118.31V200a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V118.31h0A191.14,191.14,0,0,0,128,144,191.08,191.08,0,0,0,224,118.31Z\" opacity=\"0.2\"/><path d=\"M104,112a8,8,0,0,1,8-8h32a8,8,0,0,1,0,16H112A8,8,0,0,1,104,112ZM232,72V200a16,16,0,0,1-16,16H40a16,16,0,0,1-16-16V72A16,16,0,0,1,40,56H80V48a24,24,0,0,1,24-24h48a24,24,0,0,1,24,24v8h40A16,16,0,0,1,232,72ZM96,56h64V48a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8ZM40,72v41.62A184.07,184.07,0,0,0,128,136a184,184,0,0,0,88-22.39V72ZM216,200V131.63A200.25,200.25,0,0,1,128,152a200.19,200.19,0,0,1-88-20.36V200H216Z\"/>","event":"<path d=\"M58.89,154.89l42.22,42.22-50.63,18.4a7.79,7.79,0,0,1-10-10Zm138.82-4.72L105.83,58.29A7.79,7.79,0,0,0,93,61.14l-14.9,41,75.82,75.82,41-14.9A7.79,7.79,0,0,0,197.71,150.17Z\" opacity=\"0.2\"/><path d=\"M111.49,52.63a15.8,15.8,0,0,0-26,5.77L33,202.78A15.83,15.83,0,0,0,47.76,224a16,16,0,0,0,5.46-1l144.37-52.5a15.8,15.8,0,0,0,5.78-26Zm-8.33,135.21-35-35,13.16-36.21,58.05,58.05Zm-55,20,14-38.41,24.45,24.45ZM156,168.64,87.36,100l13-35.87,91.43,91.43ZM160,72a37.8,37.8,0,0,1,3.84-15.58C169.14,45.83,179.14,40,192,40c6.7,0,11-2.29,13.65-7.21A22,22,0,0,0,208,23.94,8,8,0,0,1,224,24c0,12.86-8.52,32-32,32-6.7,0-11,2.29-13.65,7.21A22,22,0,0,0,176,72.06,8,8,0,0,1,160,72ZM136,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm101.66,82.34a8,8,0,1,1-11.32,11.31l-16-16a8,8,0,0,1,11.32-11.32Zm4.87-42.75-24,8a8,8,0,0,1-5.06-15.18l24-8a8,8,0,0,1,5.06,15.18Z\"/>","news":"<path d=\"M224,64V184a16,16,0,0,1-16,16H32a16,16,0,0,0,16-16V64a8,8,0,0,1,8-8H216A8,8,0,0,1,224,64Z\" opacity=\"0.2\"/><path d=\"M88,112a8,8,0,0,1,8-8h80a8,8,0,0,1,0,16H96A8,8,0,0,1,88,112Zm8,40h80a8,8,0,0,0,0-16H96a8,8,0,0,0,0,16ZM232,64V184a24,24,0,0,1-24,24H32A24,24,0,0,1,8,184.11V88a8,8,0,0,1,16,0v96a8,8,0,0,0,16,0V64A16,16,0,0,1,56,48H216A16,16,0,0,1,232,64Zm-16,0H56V184a23.84,23.84,0,0,1-1.37,8H208a8,8,0,0,0,8-8Z\"/>","story":"<path d=\"M208,64H176L160,40H96L80,64H48A16,16,0,0,0,32,80V192a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V80A16,16,0,0,0,208,64ZM128,168a36,36,0,1,1,36-36A36,36,0,0,1,128,168Z\" opacity=\"0.2\"/><path d=\"M208,56H180.28L166.65,35.56A8,8,0,0,0,160,32H96a8,8,0,0,0-6.65,3.56L75.71,56H48A24,24,0,0,0,24,80V192a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V80A24,24,0,0,0,208,56Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H80a8,8,0,0,0,6.66-3.56L100.28,48h55.43l13.63,20.44A8,8,0,0,0,176,72h32a8,8,0,0,1,8,8ZM128,88a44,44,0,1,0,44,44A44.05,44.05,0,0,0,128,88Zm0,72a28,28,0,1,1,28-28A28,28,0,0,1,128,160Z\"/>","ad":"<path d=\"M240,120a40,40,0,0,1-40,40H160V80h40A40,40,0,0,1,240,120Z\" opacity=\"0.2\"/><path d=\"M248,120a48.05,48.05,0,0,0-48-48H160.2c-2.91-.17-53.62-3.74-101.91-44.24A16,16,0,0,0,32,40V200a16,16,0,0,0,26.29,12.25c37.77-31.68,77-40.76,93.71-43.3v31.72A16,16,0,0,0,159.12,214l11,7.33A16,16,0,0,0,194.5,212l11.77-44.36A48.07,48.07,0,0,0,248,120ZM48,199.93V40h0c42.81,35.91,86.63,45,104,47.24v65.48C134.65,155,90.84,164.07,48,199.93Zm131,8,0,.11-11-7.33V168h21.6ZM200,152H168V88h32a32,32,0,1,1,0,64Z\"/>","bell":"<path d=\"M208,192H48a8,8,0,0,1-6.88-12C47.71,168.6,56,139.81,56,104a72,72,0,0,1,144,0c0,35.82,8.3,64.6,14.9,76A8,8,0,0,1,208,192Z\" opacity=\"0.2\"/><path d=\"M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.05,8.28,66.73,16,80Z\"/>","bus":"<path d=\"M248,112v64a8,8,0,0,1-8,8H216a24,24,0,0,0-48,0H104a24,24,0,0,0-48,0H32a8,8,0,0,1-8-8V112Z\" opacity=\"0.2\"/><path d=\"M254.07,106.79,208.53,53.73A16,16,0,0,0,196.26,48H32A16,16,0,0,0,16,64V176a16,16,0,0,0,16,16H49a32,32,0,0,0,62,0h50a32,32,0,0,0,62,0h17a16,16,0,0,0,16-16V112A8,8,0,0,0,254.07,106.79ZM230.59,104H176V64h20.26ZM104,104V64h56v40ZM88,64v40H32V64ZM80,200a16,16,0,1,1,16-16A16,16,0,0,1,80,200Zm112,0a16,16,0,1,1,16-16A16,16,0,0,1,192,200Zm31-24a32,32,0,0,0-62,0H111a32,32,0,0,0-62,0H32V120H240v56Z\"/>","train":"<path d=\"M208,72v56H48V72Z\" opacity=\"0.2\"/><path d=\"M184,24H72A32,32,0,0,0,40,56V184a32,32,0,0,0,32,32h8L65.6,235.2a8,8,0,1,0,12.8,9.6L100,216h56l21.6,28.8a8,8,0,1,0,12.8-9.6L176,216h8a32,32,0,0,0,32-32V56A32,32,0,0,0,184,24ZM56,120V80h64v40Zm80-40h64v40H136ZM72,40H184a16,16,0,0,1,16,16v8H56V56A16,16,0,0,1,72,40ZM184,200H72a16,16,0,0,1-16-16V136H200v48A16,16,0,0,1,184,200ZM96,172a12,12,0,1,1-12-12A12,12,0,0,1,96,172Zm88,0a12,12,0,1,1-12-12A12,12,0,0,1,184,172Z\"/>","phone":"<path d=\"M223.94,174.08A48.33,48.33,0,0,1,176,216,136,136,0,0,1,40,80,48.33,48.33,0,0,1,81.92,32.06a8,8,0,0,1,8.3,4.8l21.13,47.2a8,8,0,0,1-.66,7.53L89.32,117a7.93,7.93,0,0,0-.54,7.81c8.27,16.93,25.77,34.22,42.75,42.41a7.92,7.92,0,0,0,7.83-.59l25-21.3a8,8,0,0,1,7.59-.69l47.16,21.13A8,8,0,0,1,223.94,174.08Z\" opacity=\"0.2\"/><path d=\"M222.37,158.46l-47.11-21.11-.13-.06a16,16,0,0,0-15.17,1.4,8.12,8.12,0,0,0-.75.56L134.87,160c-15.42-7.49-31.34-23.29-38.83-38.51l20.78-24.71c.2-.25.39-.5.57-.77a16,16,0,0,0,1.32-15.06l0-.12L97.54,33.64a16,16,0,0,0-16.62-9.52A56.26,56.26,0,0,0,32,80c0,79.4,64.6,144,144,144a56.26,56.26,0,0,0,55.88-48.92A16,16,0,0,0,222.37,158.46ZM176,208A128.14,128.14,0,0,1,48,80,40.2,40.2,0,0,1,82.87,40a.61.61,0,0,0,0,.12l21,47L83.2,111.86a6.13,6.13,0,0,0-.57.77,16,16,0,0,0-1,15.7c9.06,18.53,27.73,37.06,46.46,46.11a16,16,0,0,0,15.75-1.14,8.44,8.44,0,0,0,.74-.56L168.89,152l47,21.05h0s.08,0,.11,0A40.21,40.21,0,0,1,176,208Z\"/>","grid":"<path d=\"M112,56v48a8,8,0,0,1-8,8H56a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8h48A8,8,0,0,1,112,56Zm88-8H152a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V56A8,8,0,0,0,200,48Zm-96,96H56a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V152A8,8,0,0,0,104,144Zm96,0H152a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V152A8,8,0,0,0,200,144Z\" opacity=\"0.2\"/><path d=\"M200,136H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48ZM104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Z\"/>","star":"<path d=\"M229.06,108.79l-48.7,42,14.88,62.79a8.4,8.4,0,0,1-12.52,9.17L128,189.09,73.28,222.74a8.4,8.4,0,0,1-12.52-9.17l14.88-62.79-48.7-42A8.46,8.46,0,0,1,31.73,94L95.64,88.8l24.62-59.6a8.36,8.36,0,0,1,15.48,0l24.62,59.6L224.27,94A8.46,8.46,0,0,1,229.06,108.79Z\" opacity=\"0.2\"/><path d=\"M239.18,97.26A16.38,16.38,0,0,0,224.92,86l-59-4.76L143.14,26.15a16.36,16.36,0,0,0-30.27,0L90.11,81.23,31.08,86a16.46,16.46,0,0,0-9.37,28.86l45,38.83L53,211.75a16.38,16.38,0,0,0,24.5,17.82L128,198.49l50.53,31.08A16.4,16.4,0,0,0,203,211.75l-13.76-58.07,45-38.83A16.43,16.43,0,0,0,239.18,97.26Zm-15.34,5.47-48.7,42a8,8,0,0,0-2.56,7.91l14.88,62.8a.37.37,0,0,1-.17.48c-.18.14-.23.11-.38,0l-54.72-33.65a8,8,0,0,0-8.38,0L69.09,215.94c-.15.09-.19.12-.38,0a.37.37,0,0,1-.17-.48l14.88-62.8a8,8,0,0,0-2.56-7.91l-48.7-42c-.12-.1-.23-.19-.13-.5s.18-.27.33-.29l63.92-5.16A8,8,0,0,0,103,91.86l24.62-59.61c.08-.17.11-.25.35-.25s.27.08.35.25L153,91.86a8,8,0,0,0,6.75,4.92l63.92,5.16c.15,0,.24,0,.33.29S224,102.63,223.84,102.73Z\"/>","flag":"<path d=\"M224,56V176c-64,55.43-112-55.43-176,0V56C112,.57,160,111.43,224,56Z\" opacity=\"0.2\"/><path d=\"M42.76,50A8,8,0,0,0,40,56V224a8,8,0,0,0,16,0V179.77c26.79-21.16,49.87-9.75,76.45,3.41,16.4,8.11,34.06,16.85,53,16.85,13.93,0,28.54-4.75,43.82-18a8,8,0,0,0,2.76-6V56A8,8,0,0,0,218.76,50c-28,24.23-51.72,12.49-79.21-1.12C111.07,34.76,78.78,18.79,42.76,50ZM216,172.25c-26.79,21.16-49.87,9.74-76.45-3.41-25-12.35-52.81-26.13-83.55-8.4V59.79c26.79-21.16,49.87-9.75,76.45,3.4,25,12.35,52.82,26.13,83.55,8.4Z\"/>","users":"<path d=\"M136,108A52,52,0,1,1,84,56,52,52,0,0,1,136,108Z\" opacity=\"0.2\"/><path d=\"M117.25,157.92a60,60,0,1,0-66.5,0A95.83,95.83,0,0,0,3.53,195.63a8,8,0,1,0,13.4,8.74,80,80,0,0,1,134.14,0,8,8,0,0,0,13.4-8.74A95.83,95.83,0,0,0,117.25,157.92ZM40,108a44,44,0,1,1,44,44A44.05,44.05,0,0,1,40,108Zm210.14,98.7a8,8,0,0,1-11.07-2.33A79.83,79.83,0,0,0,172,168a8,8,0,0,1,0-16,44,44,0,1,0-16.34-84.87,8,8,0,1,1-5.94-14.85,60,60,0,0,1,55.53,105.64,95.83,95.83,0,0,1,47.22,37.71A8,8,0,0,1,250.14,206.7Z\"/>","team":"<path d=\"M216,56v56c0,96-88,120-88,120S40,208,40,112V56a8,8,0,0,1,8-8H208A8,8,0,0,1,216,56Z\" opacity=\"0.2\"/><path d=\"M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z\"/>","gear":"<path d=\"M230.1,108.76,198.25,90.62c-.64-1.16-1.31-2.29-2-3.41l-.12-36A104.61,104.61,0,0,0,162,32L130,49.89c-1.34,0-2.69,0-4,0L94,32A104.58,104.58,0,0,0,59.89,51.25l-.16,36c-.7,1.12-1.37,2.26-2,3.41l-31.84,18.1a99.15,99.15,0,0,0,0,38.46l31.85,18.14c.64,1.16,1.31,2.29,2,3.41l.12,36A104.61,104.61,0,0,0,94,224l32-17.87c1.34,0,2.69,0,4,0L162,224a104.58,104.58,0,0,0,34.08-19.25l.16-36c.7-1.12,1.37-2.26,2-3.41l31.84-18.1A99.15,99.15,0,0,0,230.1,108.76ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z\" opacity=\"0.2\"/><path d=\"M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm109.94-52.79a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A111.92,111.92,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.63a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21Zm-15,34.91-28.57,16.25a8,8,0,0,0-3,3c-.58,1-1.19,2.06-1.81,3.06a7.94,7.94,0,0,0-1.22,4.21l-.15,32.25a95.89,95.89,0,0,1-25.37,14.3L134,199.13a8,8,0,0,0-3.91-1h-.19c-1.21,0-2.43,0-3.64,0a8.1,8.1,0,0,0-4.1,1l-28.84,16.1A96,96,0,0,1,67.88,201l-.11-32.2a8,8,0,0,0-1.22-4.22c-.62-1-1.23-2-1.8-3.06a8.09,8.09,0,0,0-3-3.06l-28.6-16.29a90.49,90.49,0,0,1,0-28.26L61.67,97.63a8,8,0,0,0,3-3c.58-1,1.19-2.06,1.81-3.06a7.94,7.94,0,0,0,1.22-4.21l.15-32.25a95.89,95.89,0,0,1,25.37-14.3L122,56.87a8,8,0,0,0,4.1,1c1.21,0,2.43,0,3.64,0a8,8,0,0,0,4.1-1l28.84-16.1A96,96,0,0,1,188.12,55l.11,32.2a8,8,0,0,0,1.22,4.22c.62,1,1.23,2,1.8,3.06a8.09,8.09,0,0,0,3,3.06l28.6,16.29A90.49,90.49,0,0,1,222.9,142.12Z\"/>","search":"<path d=\"M232.49,215.51,185,168a92.12,92.12,0,1,0-17,17l47.53,47.54a12,12,0,0,0,17-17ZM44,112a68,68,0,1,1,68,68A68.07,68.07,0,0,1,44,112Z\"/>","plus":"<path d=\"M228,128a12,12,0,0,1-12,12H140v76a12,12,0,0,1-24,0V140H40a12,12,0,0,1,0-24h76V40a12,12,0,0,1,24,0v76h76A12,12,0,0,1,228,128Z\"/>","menu":"<path d=\"M228,128a12,12,0,0,1-12,12H40a12,12,0,0,1,0-24H216A12,12,0,0,1,228,128ZM40,76H216a12,12,0,0,0,0-24H40a12,12,0,0,0,0,24ZM216,180H40a12,12,0,0,0,0,24H216a12,12,0,0,0,0-24Z\"/>","x":"<path d=\"M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z\"/>","back":"<path d=\"M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z\"/>","fwd":"<path d=\"M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z\"/>","down":"<path d=\"M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z\"/>","up":"<path d=\"M216.49,168.49a12,12,0,0,1-17,0L128,97,56.49,168.49a12,12,0,0,1-17-17l80-80a12,12,0,0,1,17,0l80,80A12,12,0,0,1,216.49,168.49Z\"/>","more":"<path d=\"M144,128a16,16,0,1,1-16-16A16,16,0,0,1,144,128ZM60,112a16,16,0,1,0,16,16A16,16,0,0,0,60,112Zm136,0a16,16,0,1,0,16,16A16,16,0,0,0,196,112Z\"/>","edit":"<path d=\"M221.66,90.34,192,120,136,64l29.66-29.66a8,8,0,0,1,11.31,0L221.66,79A8,8,0,0,1,221.66,90.34Z\" opacity=\"0.2\"/><path d=\"M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z\"/>","trash":"<path d=\"M200,56V208a8,8,0,0,1-8,8H64a8,8,0,0,1-8-8V56Z\" opacity=\"0.2\"/><path d=\"M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z\"/>","eye":"<path d=\"M128,56C48,56,16,128,16,128s32,72,112,72,112-72,112-72S208,56,128,56Zm0,112a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z\" opacity=\"0.2\"/><path d=\"M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.47,133.47,0,0,1,25,128,133.33,133.33,0,0,1,48.07,97.25C70.33,75.19,97.22,64,128,64s57.67,11.19,79.93,33.25A133.46,133.46,0,0,1,231.05,128C223.84,141.46,192.43,192,128,192Zm0-112a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Z\"/>","hide":"<path d=\"M128,56C48,56,16,128,16,128s32,72,112,72,112-72,112-72S208,56,128,56Zm0,112a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z\" opacity=\"0.2\"/><path d=\"M53.92,34.62A8,8,0,1,0,42.08,45.38L61.32,66.55C25,88.84,9.38,123.2,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208a127.11,127.11,0,0,0,52.07-10.83l22,24.21a8,8,0,1,0,11.84-10.76Zm47.33,75.84,41.67,45.85a32,32,0,0,1-41.67-45.85ZM128,192c-30.78,0-57.67-11.19-79.93-33.25A133.16,133.16,0,0,1,25,128c4.69-8.79,19.66-33.39,47.35-49.38l18,19.75a48,48,0,0,0,63.66,70l14.73,16.2A112,112,0,0,1,128,192Zm6-95.43a8,8,0,0,1,3-15.72,48.16,48.16,0,0,1,38.77,42.64,8,8,0,0,1-7.22,8.71,6.39,6.39,0,0,1-.75,0,8,8,0,0,1-8-7.26A32.09,32.09,0,0,0,134,96.57Zm113.28,34.69c-.42.94-10.55,23.37-33.36,43.8a8,8,0,1,1-10.67-11.92A132.77,132.77,0,0,0,231.05,128a133.15,133.15,0,0,0-23.12-30.77C185.67,75.19,158.78,64,128,64a118.37,118.37,0,0,0-19.36,1.57A8,8,0,1,1,106,49.79,134,134,0,0,1,128,48c34.88,0,66.57,13.26,91.66,38.35,18.83,18.83,27.3,37.62,27.65,38.41A8,8,0,0,1,247.31,131.26Z\"/>","check":"<path d=\"M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z\"/>","refresh":"<path d=\"M216,128a88,88,0,1,1-88-88A88,88,0,0,1,216,128Z\" opacity=\"0.2\"/><path d=\"M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h28.69L182.06,73.37a79.56,79.56,0,0,0-56.13-23.43h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27a96,96,0,0,1,135,.79L208,76.69V48a8,8,0,0,1,16,0ZM186.41,183.29a80,80,0,0,1-112.47-.66L59.31,168H88a8,8,0,0,0,0-16H40a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V179.31l14.63,14.63A95.43,95.43,0,0,0,130,222.06h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z\"/>","out":"<path d=\"M224,56V200a16,16,0,0,1-16,16H48V40H208A16,16,0,0,1,224,56Z\" opacity=\"0.2\"/><path d=\"M120,216a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H56V208h56A8,8,0,0,1,120,216Zm109.66-93.66-40-40a8,8,0,0,0-11.32,11.32L204.69,120H112a8,8,0,0,0,0,16h92.69l-26.35,26.34a8,8,0,0,0,11.32,11.32l40-40A8,8,0,0,0,229.66,122.34Z\"/>","sun":"<path d=\"M184,128a56,56,0,1,1-56-56A56,56,0,0,1,184,128Z\" opacity=\"0.2\"/><path d=\"M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z\"/>","moon":"<path d=\"M227.89,147.89A96,96,0,1,1,108.11,28.11,96.09,96.09,0,0,0,227.89,147.89Z\" opacity=\"0.2\"/><path d=\"M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z\"/>","image":"<path d=\"M224,56V178.06l-39.72-39.72a8,8,0,0,0-11.31,0L147.31,164,97.66,114.34a8,8,0,0,0-11.32,0L32,168.69V56a8,8,0,0,1,8-8H216A8,8,0,0,1,224,56Z\" opacity=\"0.2\"/><path d=\"M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z\"/>","seal":"<path d=\"M232,128c0,12.51-17.82,21.95-22.68,33.69-4.68,11.32,1.42,30.65-7.78,39.85s-28.53,3.1-39.85,7.78C150,214.18,140.5,232,128,232s-22-17.82-33.69-22.68c-11.32-4.68-30.65,1.42-39.85-7.78s-3.1-28.53-7.78-39.85C41.82,150,24,140.5,24,128s17.82-22,22.68-33.69C51.36,83,45.26,63.66,54.46,54.46S83,51.36,94.31,46.68C106.05,41.82,115.5,24,128,24S150,41.82,161.69,46.68c11.32,4.68,30.65-1.42,39.85,7.78s3.1,28.53,7.78,39.85C214.18,106.05,232,115.5,232,128Z\" opacity=\"0.2\"/><path d=\"M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-11.55,39.29c-4.79,5-9.75,10.17-12.38,16.52-2.52,6.1-2.63,13.07-2.73,19.82-.1,7-.21,14.33-3.32,17.43s-10.39,3.22-17.43,3.32c-6.75.1-13.72.21-19.82,2.73-6.35,2.63-11.52,7.59-16.52,12.38S132,224,128,224s-9.15-4.92-14.11-9.69-10.17-9.75-16.52-12.38c-6.1-2.52-13.07-2.63-19.82-2.73-7-.1-14.33-.21-17.43-3.32s-3.22-10.39-3.32-17.43c-.1-6.75-.21-13.72-2.73-19.82-2.63-6.35-7.59-11.52-12.38-16.52S32,132,32,128s4.92-9.15,9.69-14.11,9.75-10.17,12.38-16.52c2.52-6.1,2.63-13.07,2.73-19.82.1-7,.21-14.33,3.32-17.43S70.51,56.9,77.55,56.8c6.75-.1,13.72-.21,19.82-2.73,6.35-2.63,11.52-7.59,16.52-12.38S124,32,128,32s9.15,4.92,14.11,9.69,10.17,9.75,16.52,12.38c6.1,2.52,13.07,2.63,19.82,2.73,7,.1,14.33.21,17.43,3.32s3.22,10.39,3.32,17.43c.1,6.75.21,13.72,2.73,19.82,2.63,6.35,7.59,11.52,12.38,16.52S224,124,224,128,219.08,137.15,214.31,142.11ZM173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z\"/>","pin":"<path d=\"M128,24a80,80,0,0,0-80,80c0,72,80,128,80,128s80-56,80-128A80,80,0,0,0,128,24Zm0,112a32,32,0,1,1,32-32A32,32,0,0,1,128,136Z\" opacity=\"0.2\"/><path d=\"M128,64a40,40,0,1,0,40,40A40,40,0,0,0,128,64Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,128Zm0-112a88.1,88.1,0,0,0-88,88c0,31.4,14.51,64.68,42,96.25a254.19,254.19,0,0,0,41.45,38.3,8,8,0,0,0,9.18,0A254.19,254.19,0,0,0,174,200.25c27.45-31.57,42-64.85,42-96.25A88.1,88.1,0,0,0,128,16Zm0,206c-16.53-13-72-60.75-72-118a72,72,0,0,1,144,0C200,161.23,144.53,209,128,222Z\"/>","warn":"<path d=\"M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z\" opacity=\"0.2\"/><path d=\"M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm-8-80V80a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,172Z\"/>","clock":"<path d=\"M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z\" opacity=\"0.2\"/><path d=\"M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z\"/>","filter":"<path d=\"M232,56V200a16,16,0,0,1-16,16H40a16,16,0,0,1-16-16V56A16,16,0,0,1,40,40H216A16,16,0,0,1,232,56Z\" opacity=\"0.2\"/><path d=\"M200,136a8,8,0,0,1-8,8H64a8,8,0,0,1,0-16H192A8,8,0,0,1,200,136Zm32-56H24a8,8,0,0,0,0,16H232a8,8,0,0,0,0-16Zm-80,96H104a8,8,0,0,0,0,16h48a8,8,0,0,0,0-16Z\"/>","open":"<path d=\"M184,80V208a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H176A8,8,0,0,1,184,80Z\" opacity=\"0.2\"/><path d=\"M224,104a8,8,0,0,1-16,0V59.32l-66.33,66.34a8,8,0,0,1-11.32-11.32L196.68,48H152a8,8,0,0,1,0-16h64a8,8,0,0,1,8,8Zm-40,24a8,8,0,0,0-8,8v72H48V80h72a8,8,0,0,0,0-16H48A16,16,0,0,0,32,80V208a16,16,0,0,0,16,16H176a16,16,0,0,0,16-16V136A8,8,0,0,0,184,128Z\"/>","upload":"<path d=\"M216,48V208H40V48A16,16,0,0,1,56,32H200A16,16,0,0,1,216,48Z\" opacity=\"0.2\"/><path d=\"M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0ZM93.66,77.66,120,51.31V144a8,8,0,0,0,16,0V51.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,77.66Z\"/>","ban":"<path d=\"M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z\" opacity=\"0.2\"/><path d=\"M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm88,104a87.56,87.56,0,0,1-20.41,56.28L71.72,60.4A88,88,0,0,1,216,128ZM40,128A87.56,87.56,0,0,1,60.41,71.72L184.28,195.6A88,88,0,0,1,40,128Z\"/>","chat":"<path d=\"M224,128A96,96,0,0,1,79.93,211.11h0L42.54,223.58a8,8,0,0,1-10.12-10.12l12.47-37.39h0A96,96,0,1,1,224,128Z\" opacity=\"0.2\"/><path d=\"M128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6.54-.67L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Z\"/>","user":"<path d=\"M192,96a64,64,0,1,1-64-64A64,64,0,0,1,192,96Z\" opacity=\"0.2\"/><path d=\"M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z\"/>"};
+function ic(name) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 256 256'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = ICONS[name] || ''; return s; }
+const btn = (text, icon, click, cls = '', more = {}) => el('button', { type: 'button', className: 'btn ' + cls, on: click ? { click } : {}, ...more }, icon && ic(icon), text && el('span', {}, text));
+const icon = (name, label, click, cls = 'ghost small') => btn('', name, click, 'icon ' + cls, { title: label, 'aria-label': label });
+const safe = u => /^https?:\/\//i.test(u || '') ? u : '';
+const num = n => Number(n || 0).toLocaleString('en');
+const LANG = 'ar-EG-u-nu-latn';
+const day = v => new Date(v).toLocaleDateString(LANG, { day: 'numeric', month: 'long', year: 'numeric' });
+function ago(v) {
+  const s = (new Date(v) - Date.now()) / 1000, f = new Intl.RelativeTimeFormat(LANG, { numeric: 'auto' }), a = Math.abs(s);
+  return s > 0 || a < 60 ? 'الآن' : a < 3600 ? f.format(Math.round(s / 60), 'minute') : a < 86400 ? f.format(Math.round(s / 3600), 'hour') : a < 7 * 86400 ? f.format(Math.round(s / 86400), 'day') : day(v);
 }
-function ask(title, text, yes) {
+function thumb(src, name) {
+  const none = () => el('span', { className: 'thumb' }, ic(name));
+  return safe(src) ? el('img', { className: 'thumb', src: safe(src), alt: '', loading: 'lazy', decoding: 'async', on: { error(e) { e.target.replaceWith(none()); } } }) : none();
+}
+
+let toastTimer;
+const toastBox = $('toast'); // يبقى ظاهرًا فوق النافذة المفتوحة، ويعود إلى الصفحة عند إغلاقها
+function toast(t) { ([...document.querySelectorAll('dialog[open]')].pop() || document.body).append(toastBox); toastBox.textContent = t; toastBox.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => toastBox.hidden = true, 3800); }
+// نافذة واحدة لكل الأسئلة والنماذج القصيرة، تُحذف عند إغلاقها
+function modal(...kids) {
+  const d = el('dialog', { on: { close() { document.body.append(toastBox); d.remove(); }, mousedown(e) { if (e.target === d) d.close(); } } }, ...kids);
+  document.body.append(d); d.showModal(); return d;
+}
+function ask(title, text, yes, cls = 'bad') {
   return new Promise(done => {
-    const d = el('dialog', { on: { close() { document.body.append(toastBox); d.remove(); done(d.returnValue === 'yes'); } } }, el('h2', {}, title), el('p', { className: 'hint' }, text),
-      el('div', { className: 'bar' }, el('button', { type: 'button', className: 'bad', on: { click: () => d.close('yes') } }, yes), el('button', { type: 'button', autofocus: true, on: { click: () => d.close() } }, 'رجوع')));
-    document.body.append(d); d.showModal();
+    const d = modal(el('h2', {}, title), el('p', { className: 'hint' }, text), el('div', { className: 'bar' }, btn(yes, '', () => d.close('yes'), cls), btn('رجوع', '', () => d.close(), '', { autofocus: true })));
+    d.addEventListener('close', () => done(d.returnValue === 'yes'));
   });
 }
 document.addEventListener('invalid', e => {
@@ -126,10 +265,23 @@ document.addEventListener('invalid', e => {
   if (i.form && i.form.querySelector(':invalid') !== i) return;
   i.focus(); toast(i.validity.valueMissing ? 'يُرجى ملء الخانات المطلوبة' : 'يُرجى التحقق من البيانات في هذه الخانة');
 }, true);
-let toastTimer;
-const toastBox = $('toast'); // يبقى ظاهرًا فوق النافذة المفتوحة، ويعود إلى الصفحة عند إغلاقها
-$('dlg').addEventListener('close', () => document.body.append(toastBox));
-function toast(t) { ([...document.querySelectorAll('dialog[open]')].pop() || document.body).append(toastBox); toastBox.textContent = t; toastBox.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => toastBox.hidden = true, 3800); }
+// قائمة صغيرة تحت الزر
+let closePop = () => {};
+function pop(anchor, items) {
+  closePop();
+  const p = el('div', { className: 'pop', role: 'menu' }, items.map(([text, name, f, cls]) => el('button', { type: 'button', role: 'menuitem', className: cls || '', on: { click() { closePop(); f(); } } }, ic(name), text)));
+  document.body.append(p);
+  const a = anchor.getBoundingClientRect(), h = p.offsetHeight, w = p.offsetWidth;
+  p.style.left = Math.min(innerWidth - w - 8, Math.max(8, a.left)) + 'px';
+  p.style.top = (a.bottom + h + 8 > innerHeight ? Math.max(8, a.top - h - 4) : a.bottom + 4) + 'px';
+  const out = e => { if (!p.contains(e.target)) closePop(); }, key = e => {
+    if (e.key === 'Escape') { closePop(); anchor.focus(); }
+    if (/Arrow(Up|Down)/.test(e.key)) { e.preventDefault(); const b = [...p.children], i = b.indexOf(document.activeElement); b[(i + (e.key === 'ArrowDown' ? 1 : -1) + b.length) % b.length].focus(); }
+  };
+  closePop = () => { p.remove(); document.removeEventListener('pointerdown', out, true); document.removeEventListener('keydown', key); removeEventListener('scroll', closePop, true); closePop = () => {}; };
+  document.addEventListener('pointerdown', out, true); document.addEventListener('keydown', key); addEventListener('scroll', closePop, true);
+  p.firstChild.focus({ preventScroll: true });
+}
 
 const AREA = ['area', 'المنطقة'], PHONE = ['phone', 'الهاتف', 'phone', 1], WA = ['whatsapp', 'واتساب (يُستخدم رقم الهاتف إذا تُرك فارغًا)', 'wa'];
 const ON = ['is_active', 'ظاهر في التطبيق', 'bool'], SORT = ['sort_order', 'الترتيب', 'number'];
@@ -181,273 +333,258 @@ const SECTIONS = {
 };
 // مدة الإعلان ومكانه ومشاهداته في سطر واحد
 function adLine(r) {
-  const day = v => new Date(v).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+
   return [r.is_premium && 'مميز', r.placement && ({ home: 'الرئيسية', sections: 'الأقسام', everywhere: 'الرئيسية والأقسام' })[r.is_premium ? 'everywhere' : r.placement],
     r.starts_at && new Date(r.starts_at) > new Date() && 'يبدأ ' + day(r.starts_at),
     r.ends_at ? (new Date(r.ends_at) < new Date() ? 'انتهى في ' : 'حتى ') + day(r.ends_at) : 'بلا نهاية',
     r.views_count != null && `المشاهدات: ${r.views_count}`, r.clicks_count != null && `مرات الفتح: ${r.clicks_count}`, r.subtitle];
 }
-// الأقسام اللي الناس بتبعت فيها
+// الأقسام التي ينشر فيها الأهالي
 const POSTS = ['providers', 'offers', 'market_listings', 'town_events', 'jobs', 'stories'];
 const NEW_FIELDS = ['logo_url', 'has_delivery', 'is_premium', 'placement', 'starts_at', 'ends_at', 'provider_id', 'opened_on'];
-let settings = null; // null: قاعدة البيانات لسه من غير الموافقات ومدد الإعلانات
+let settings = null; // null: قاعدة البيانات بلا موافقات ولا مدد إعلانات
 const data = {}, failed = {};
-let admin = false, now = 'review', query = '', filter = 'all', shown = 60;
 
-async function load(only) {
-  $('refresh').disabled = true;
-  await Promise.all((only ? [only] : Object.keys(SECTIONS)).map(async k => {
-    const s = SECTIONS[k];
-    const { data: rows, error } = await db.from(k).select('*').order(s.order || 'created_at', { ascending: !!s.order }).limit(1000);
-    failed[k] = error ? error.message : ''; if (rows) data[k] = rows;
-  }));
-  if (!only) { const { data: st } = await db.from('app_settings').select('value').eq('key', 'review').maybeSingle(); settings = st ? st.value : null; }
-  if (admin && settings) { const { data: e } = await db.from('provider_edits').select('*,page:providers(*)').eq('state', 'pending').order('created_at'); edits = (e || []).filter(x => x.page); }
-  if (admin && settings) {
-    const [a, b, w] = await Promise.all([
-      db.from('ad_requests').select('*,page:providers(name,cover_url),who:profiles(full_name,phone)').eq('state', 'pending').order('created_at'),
-      db.from('content_reports').select('*').eq('state', 'pending').order('created_at'), db.from('blocked_words').select('word').order('word')]);
-    requests = a.data || []; reports = b.data || []; words = (w.data || []).map(x => x.word);
-  }
-  if (admin) {
-    const [t, l, s] = await Promise.all([db.from('team_members').select('*').order('created_at'), db.from('team_log').select('*').order('created_at', { ascending: false }).limit(100),
-      db.from('app_settings').select('value').eq('key', 'trust').maybeSingle()]);
-    team = t.error ? null : t.data; log = l.data || []; trust = s.data ? s.data.value : null;
-  }
-  $('refresh').disabled = false;
-  draw();
-}
+// أيقونة كل قسم، والسطر الصغير تحت اسمه، وأعمدة جدوله
+const LOOK = {
+  providers: ['store', r => r.specialty, [['category_name', 'القسم'], ['phone', 'الهاتف', 'ltr'], ['views_count', 'المشاهدات', 'num'], ['created_at', 'أُضيف', 'ago']]],
+  offers: ['offer', r => r.provider_name, [['new_price', 'السعر'], ['valid_until', 'سارٍ حتى'], ['created_at', 'أُضيف', 'ago']]],
+  jobs: ['job', r => r.employer, [['type', 'النوع'], ['salary', 'الراتب'], ['phone', 'الهاتف', 'ltr'], ['created_at', 'أُضيف', 'ago']]],
+  town_events: ['event', r => r.host_name || r.location, [['type', 'النوع'], ['date_label', 'الموعد'], ['created_at', 'أُضيف', 'ago']]],
+  town_news: ['news', r => r.summary, [['category', 'التصنيف'], ['date_label', 'التاريخ'], ['views_count', 'المشاهدات', 'num']]],
+  stories: ['story', r => r.author_name, [['body', 'النص'], ['created_at', 'أُضيف', 'ago']]],
+  market_listings: ['market', r => r.seller_name, [['category', 'القسم'], ['price', 'السعر'], ['phone', 'الهاتف', 'ltr'], ['created_at', 'أُضيف', 'ago']]],
+  banners: ['ad', r => r.subtitle, [['placement', 'المكان', r => ({ home: 'الرئيسية', sections: 'الأقسام', everywhere: 'الرئيسية والأقسام' })[r.is_premium ? 'everywhere' : r.placement]], ['ends_at', 'ينتهي', r => r.ends_at ? day(r.ends_at) : 'بلا نهاية'], ['views_count', 'المشاهدات', 'num'], ['clicks_count', 'مرات الفتح', 'num']]],
+  town_notifications: ['bell', r => r.body, [['created_at', 'أُضيف', 'ago']]],
+  microbus_lines: ['bus', r => [r.from_stop, r.to_stop].filter(Boolean).join(' ← '), [['fare', 'الأجرة', r => num(r.fare) + ' جنيه'], ['first_time', 'أول سيارة'], ['last_time', 'آخر سيارة']]],
+  train_schedules: ['train', r => r.train_type, [['origin', 'من'], ['destination', 'إلى'], ['departure_time', 'القيام'], ['ticket_price', 'التذكرة']]],
+  town_contacts: ['phone', r => r.description, [['kind', 'النوع', r => ({ emergency: 'طوارئ', complaints: 'شكاوى', donations: 'تبرعات', services: 'إكرام الموتى' })[r.kind]], ['phone', 'الهاتف', 'ltr']]],
+  categories: ['grid', r => r.group_name, [['pages', 'الأنشطة', r => num((data.providers || []).filter(p => p.category_id === r.id).length)], ['sort_order', 'الترتيب', 'num']]],
+  provider_reviews: ['star', r => r.comment, [['provider_id', 'النشاط', r => ((data.providers || []).find(p => p.id === r.provider_id) || {}).name], ['rating', 'التقييم', r => r.rating + ' من 5'], ['created_at', 'أُضيف', 'ago']]],
+  complaints: ['flag', r => r.details, [['category', 'النوع'], ['street', 'المكان'], ['created_at', 'وصلت', 'ago']]],
+  profiles: ['user', r => r.email && r.email.replace(USERS, ''), [['phone', 'الهاتف', 'ltr'], ['area', 'المنطقة'], ['created_at', 'انضم', 'ago']]],
+};
+const HUE = {providers: 'h1', offers: 'h3', jobs: 'h5', town_events: 'h4', town_news: 'h5', stories: 'h3', market_listings: 'h2', banners: 'h4', town_notifications: 'h3', microbus_lines: 'h2', train_schedules: 'h5', town_contacts: 'h2', categories: 'h1', provider_reviews: 'h4', complaints: 'h3', profiles: 'h1'};
+const chip = (k, name) => el('span', { className: 'chip ' + (HUE[k] || k) }, ic(name || LOOK[k][0]));
+const GROUPS = [['المحتوى', ['providers', 'offers', 'market_listings', 'jobs', 'town_events', 'town_news', 'stories', 'banners']], ['خدمات البلد', ['town_notifications', 'microbus_lines', 'train_schedules', 'town_contacts', 'categories']], ['الأهالي', ['provider_reviews', 'complaints', 'profiles']]];
+const USERS = '@daleel.kafrsaad'; // اسم المستخدم حساب بريده الداخلي على هذا العنوان
+const NOWHERE = [31.3556, 31.6858]; // ما تكتبه قاعدة البيانات حين لا يُحدَّد مكان
+const placed = r => r.lat != null && !(+r.lat === NOWHERE[0] && +r.lng === NOWHERE[1]);
+// ما ينقص المحتوى: كل بند يفتح قائمته
+const LACKS = {
+  nophone: ['providers', 'أنشطة بلا رقم هاتف', r => !r.phone], noplace: ['providers', 'أنشطة لم يُحدَّد مكانها على الخريطة', r => !placed(r)],
+  ending: ['banners', 'إعلانات تنتهي خلال أسبوع', r => r.is_active && r.ends_at && new Date(r.ends_at) > new Date() && new Date(r.ends_at) - Date.now() < 7 * 864e5],
+  ended: ['banners', 'إعلانات انتهت مدتها', r => r.ends_at && new Date(r.ends_at) < new Date()], open: ['complaints', 'شكاوى لم تُحل بعد', r => r.status !== 'تم الحل'],
+};
 
-// المشرف والمراقب: لكل شخص صلاحياته وحده، وقاعدة البيانات هي التي تطبقها
-const ROLES = { supervisor: 'مشرف', monitor: 'مراقب' };
-const DUTIES = { pages: 'الأنشطة: الموافقة على المتاجر والصفحات وتعديلاتها، وإخفاؤها، وإزالة صورها', posts: 'العروض والسوق والمناسبات والوظائف: الموافقة والإخفاء', stories: 'القصص: الموافقة والإزالة', comments: 'التعليقات: إخفاء المخالف منها', reports: 'البلاغات: مراجعتها وإغلاقها', ads: 'الإعلانات: الموافقة على طلبات الإعلانات', verify: 'التوثيق: منح نجمة التوثيق وسحبها' };
-const START = { supervisor: ['pages', 'posts', 'stories', 'comments', 'reports'], monitor: ['stories', 'comments', 'reports'] };
-function memberForm(p) {
-  const dlg = $('dlg'), old = (team || []).find(m => m.user_id === p.id), boxes = {};
-  const role = el('select', {}, ...Object.entries(ROLES).map(([v, t]) => el('option', { value: v, selected: old && old.role === v }, t)));
-  const start = () => { for (const [k, b] of Object.entries(boxes)) b.checked = START[role.value].includes(k); };
-  const list = Object.entries(DUTIES).map(([k, t]) => { boxes[k] = el('input', { type: 'checkbox', checked: old ? old.can[k] === true : START.supervisor.includes(k) }); return el('label', { className: 'check wide' }, boxes[k], t); });
-  role.addEventListener('change', start);
-  const done = (error, t) => { toast(error ? 'تعذّر الحفظ. سجّل الدخول بحساب المدير، ثم حاول مجددًا.' : t); if (!error) { dlg.close(); load('profiles'); } };
-  dlg.replaceChildren(el('form', { on: { async submit(e) {
-    e.preventDefault();
-    const { error } = await db.from('team_members').upsert({ user_id: p.id, role: role.value, can: Object.fromEntries(Object.entries(boxes).map(([k, b]) => [k, b.checked])) });
-    done(error, 'حُفظت صلاحيات ' + (p.full_name || 'العضو'));
-  } } }, el('h2', {}, p.full_name || p.email || 'عضو'), el('p', { className: 'hint' }, 'الإعلانات والتوثيق غير مفعّلين لأي عضو حتى تختارهما بنفسك.'),
-    el('div', { className: 'form' }, el('label', {}, 'الصفة', role), ...list),
-    el('div', { className: 'bar' }, el('button', { className: 'main' }, 'حفظ'), el('button', { type: 'button', on: { click: () => dlg.close() } }, 'رجوع'),
-      old && el('button', { type: 'button', className: 'bad', on: { async click() { if (!await ask('هل تريد إخراجه من الفريق؟', 'تتوقف صلاحياته فورًا، ويبقى حسابه كما هو.', 'إخراج من الفريق')) return; const { error } = await db.from('team_members').delete().eq('user_id', p.id); done(error, 'خرج من الفريق'); } } }, 'إخراج من الفريق'))));
-  dlg.showModal();
-}
-function drawTeam() {
-  const person = id => (data.profiles || []).find(p => p.id === id) || { id, full_name: 'حساب محذوف' };
-  if (!team) return $('main').replaceChildren(el('h2', {}, 'فريق الإدارة'), el('p', { className: 'note' }, 'لم تُفعَّل هذه الصفحة بعد. يلزم تشغيل ملف 2026-12-28_team_and_offers.sql على قاعدة البيانات أولًا.'));
-  const found = el('div'), search = el('input', { placeholder: 'اكتب اسم الشخص أو بريده أو هاتفه', 'aria-label': 'بحث عن عضو', on: { input() {
-    const q = search.value.trim().toLowerCase();
-    const hits = q.length < 2 ? [] : (data.profiles || []).filter(p => p.role !== 'admin' && !team.some(m => m.user_id === p.id) && [p.full_name, p.email, p.phone].join(' ').toLowerCase().includes(q)).slice(0, 8);
-    found.replaceChildren(...hits.map(p => el('div', { className: 'row plain' }, el('div', {}, el('b', {}, p.full_name || 'بدون اسم'), el('p', {}, [p.email, p.phone].filter(Boolean).join(' • '))), el('div', { className: 'acts' }, el('button', { className: 'good', on: { click: () => memberForm(p) } }, 'ضم إلى الفريق')))));
-    if (q.length > 1 && !hits.length) found.append(el('p', { className: 'empty' }, 'لا توجد نتائج. يجب أن يكون لديه حساب في التطبيق.'));
-  } } });
-  const num = (k, t, d) => { const i = el('input', { type: 'number', min: 1, required: true, value: (trust || {})[k] ?? d }); i.dataset.k = k; return el('label', {}, t, i); };
-  const KIND = { ...Object.fromEntries(POSTS.map(k => [k, SECTIONS[k].one])), provider_reviews: 'تعليق', ad_requests: 'طلب إعلان', content_reports: '' };
-  $('main').replaceChildren(el('h2', {}, 'فريق الإدارة'), el('p', { className: 'hint' }, 'يعمل المشرف والمراقب من داخل التطبيق، في صفحة «إدارة الدليل» من حسابه. ما يزيله أحدهم يختفي عن الناس، ويبقى عندك ويمكنك إظهاره.'),
-    ...team.map(m => { const p = person(m.user_id); return el('div', { className: 'row plain' }, el('div', {}, el('b', {}, p.full_name || 'بدون اسم', el('span', { className: 'tag good' }, ROLES[m.role])), el('p', {}, Object.keys(DUTIES).filter(k => m.can[k] === true).map(k => DUTIES[k].split(':')[0]).join('، ') || 'بلا صلاحيات')), el('div', { className: 'acts' }, el('button', { on: { click: () => memberForm(p) } }, 'الصلاحيات'))); }),
-    !team.length ? el('p', { className: 'empty' }, 'لا يوجد أعضاء في الفريق.') : '',
-    el('h2', {}, 'إضافة عضو'), el('div', { className: 'bar' }, search), found,
-    el('h2', {}, 'نجمة التوثيق والعروض المباشرة'), el('p', { className: 'hint' }, 'تحصل الصفحة على النجمة منك، أو تلقائيًا عند بلوغ التقييمات والقلوب معًا. وتظهر عروض الصفحة الموثّقة مباشرة عند بلوغ عدد المنشورات أو القلوب.'),
-    el('form', { on: { async submit(e) {
-      e.preventDefault(); const value = Object.fromEntries([...e.target.querySelectorAll('input')].map(i => [i.dataset.k, Math.max(1, Math.round(+i.value))]));
-      const { data: out, error } = await db.from('app_settings').update({ value }).eq('key', 'trust').select('key'); toast(error || !out.length ? 'تعذّر الحفظ' : 'تم الحفظ'); if (!error) trust = value;
-    } } }, el('div', { className: 'form' }, num('stars', 'النجمة: عدد تقييمات 5 نجوم', 150), num('likes', 'النجمة: عدد القلوب', 100), num('posts', 'العرض المباشر: عدد المنشورات', 10), num('post_likes', 'أو عدد القلوب', 50)), el('div', { className: 'bar' }, el('button', { className: 'main' }, 'حفظ'))),
-    el('h2', {}, 'ما فعله الفريق'), ...(log.length ? log.map(x => el('div', { className: 'row plain' }, el('div', {}, el('b', {}, [x.did, KIND[x.kind]].filter(Boolean).join(': ')), el('p', {}, [person(x.user_id).full_name, x.title, new Date(x.created_at).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' })].filter(Boolean).join(' • '))))) : [el('p', { className: 'empty' }, 'لا توجد أعمال مسجلة بعد.')]));
-}
-
-const isOff = r => r.is_active === false || r.status === 'hidden' || r.status === 'sold';
+const isOff = r => r.is_active === false || r.is_hidden === true || r.status === 'hidden' || r.status === 'sold';
 const waits = r => r.review_state === 'pending' || r.status === 'pending' || r.status === 'قيد المراجعة';
-const showing = (k, on) => k === 'providers' ? { status: on ? 'approved' : 'hidden' } : k === 'market_listings' ? { status: on ? 'active' : 'hidden' } : { is_active: on };
+const showing = (k, on) => k === 'provider_reviews' ? { is_hidden: !on } : k === 'providers' ? { status: on ? 'approved' : 'hidden' } : k === 'market_listings' ? { status: on ? 'active' : 'hidden' } : { is_active: on };
+const canHide = k => !['complaints', 'profiles'].includes(k);
 const approve = k => ({ ...showing(k, true), ...(settings ? { review_state: 'approved', review_note: null } : {}) });
-let requests = [], reports = [], words = [];
+let requests = [], reports = [], words = [], edits = [];
 let team = null, log = [], trust = null; // null: ملف الفريق لم يُشغَّل بعد على قاعدة البيانات
-let edits = []; // تعديلات أصحاب الصفحات
 const queue = () => POSTS.flatMap(k => (data[k] || []).filter(waits).map(r => [k, r])).sort((a, b) => String(a[1].created_at).localeCompare(String(b[1].created_at)));
-
-// صفحة الموافقات: كل اللي الناس بعتته، بالصورة والبيانات كاملة
-function drawReview() {
-  const q = queue();
-  const btn = (t, f, c = '') => el('button', { className: c, on: { click: f } }, t);
-  $('main').replaceChildren(...[
-    !admin && el('p', { className: 'note' }, 'أنت في وضع العرض فقط. للموافقة أو الرفض، سجّل الدخول بحساب المدير.'),
-    admin && !settings && el('p', { className: 'note' }, 'الموافقة على العروض والسوق والمناسبات ومدد الإعلانات لم تُفعَّل بعد. الموافقة على الأنشطة متاحة الآن.'),
-    el('h2', {}, 'بانتظار موافقتك'), el('p', { className: 'hint' }, 'يصل كل جديد إلى هنا أولًا، ولا يظهر للجمهور إلا بعد موافقتك.'),
-    ...q.map(([k, r]) => {
-      const s = SECTIONS[k], pic = s.pic && r[s.pic];
-      const facts = s.f.filter(([key,, type]) => !['image', 'bool', 'place'].includes(type) && key !== s.name && key !== 'status' && r[key]).map(([key, label]) => el('p', {}, el('span', {}, label + ': '), String(key === 'category_id' ? r.category_name || r[key] : r[key])));
-      return el('article', { className: 'review' },
-        pic ? el('a', { href: pic, target: '_blank', rel: 'noopener', title: 'عرض الصورة بالحجم الكامل' }, el('img', { src: pic, alt: 'صورة ' + r[s.name] })) : el('div', { className: 'nopic' }, s.pic ? 'بدون صورة' : 'لا صور في هذا القسم'),
-        el('div', {}, el('span', { className: 'tag off' }, s.t), r.logo_url && el('img', { src: r.logo_url, alt: 'الصورة الشخصية', className: 'logo' }), el('h3', {}, r[s.name] || 'بدون اسم'), ...facts,
-          admin && el('div', { className: 'bar' }, btn('موافقة', () => save(k, r.id, approve(k), 'تمت الموافقة، وظهر للجمهور'), 'good'),
-            btn(s.pic ? 'تعديل أو تغيير الصورة' : 'تعديل', () => edit(k, r)), btn('رفض', () => reject(k, r), 'bad'))));
-    }),
-    ...requests.map(adCard), ...reported().map(reportCard), ...edits.map(editCard),
-    !q.length && !edits.length && !requests.length && !reported().length && el('p', { className: 'empty' }, 'لا توجد طلبات قيد الانتظار.'),
-    admin && settings && el('section', {}, el('h2', {}, 'التعليقات'), el('p', { className: 'hint' }, 'عند إزالة العلامة تتوقف كتابة التعليقات في التطبيق كله، ويبقى التقييم بالنجوم متاحًا. التعليقات السابقة تبقى ظاهرة.'),
-      el('div', { className: 'form' }, el('label', { className: 'check' }, el('input', { type: 'checkbox', checked: settings.comments_off !== true, on: { async change(e) {
-        const next = { ...settings, comments_off: !e.target.checked };
-        const { data: out, error } = await db.from('app_settings').update({ value: next }).eq('key', 'review').select('key');
-        if (error || !out.length) { e.target.checked = !e.target.checked; toast('تعذّر الحفظ'); } else { settings = next; toast(next.comments_off ? 'توقفت التعليقات' : 'فُتحت التعليقات'); }
-      } } }), 'السماح بكتابة التعليقات'))),
-    admin && settings && wordsBox(),
-    admin && settings && el('section', {}, el('h2', {}, 'ما الذي يحتاج إلى موافقتك؟'), el('p', { className: 'hint' }, 'تحتاج الأنشطة إلى موافقتك دائمًا. أما الباقي فيمكن نشره مباشرة عند إزالة العلامة.'),
-      el('div', { className: 'form' }, ...[...POSTS.slice(1), 'daily_prices'].map(k => el('label', { className: 'check' }, el('input', { type: 'checkbox', checked: settings[k] !== false, on: { async change(e) {
-        const next = { ...settings, [k]: e.target.checked };
-        const { data: out, error } = await db.from('app_settings').update({ value: next }).eq('key', 'review').select('key');
-        if (error || !out.length) { e.target.checked = !e.target.checked; toast('تعذّر الحفظ'); } else { settings = next; toast('تم الحفظ'); }
-      } } }), k === 'daily_prices' ? 'أسعار البقالة والخضار اليومية' : SECTIONS[k].t)))),
-    admin && settings && el('section', {}, el('h2', {}, 'الحسابات الجديدة'), el('p', { className: 'hint' }, 'فعّل هذا الخيار بعد تشغيل الدخول بحساب جوجل. الحسابات السابقة لا تتأثر به.'),
-      el('div', { className: 'form' }, el('label', { className: 'check' }, el('input', { type: 'checkbox', checked: !!settings.google_only_since, on: { async change(e) {
-        const next = { ...settings }; delete next.google_only_since;
-        if (e.target.checked) next.google_only_since = new Date().toISOString();
-        const { data: out, error } = await db.from('app_settings').update({ value: next }).eq('key', 'review').select('key');
-        if (error || !out.length) { e.target.checked = !e.target.checked; toast('تعذّر الحفظ'); } else { settings = next; toast('تم الحفظ'); }
-      } } }), 'لا ينشر أصحاب الحسابات الجديدة إلا بحساب جوجل')))].filter(Boolean));
-}
-const menuOf = m => (m && !Array.isArray(m) ? [m] : m || []).filter(x => x && Array.isArray(x.items));
-function menuDiff(a, b) {
-  const flat = m => new Map(menuOf(m).flatMap(s => s.items.map(i => [`${s.title || 'الأسعار'}، ${i.name}`, i]))), x = flat(a), y = flat(b), p = i => i.price || 'بدون سعر', out = [];
-  for (const [k, i] of y) if (!x.has(k)) out.push(`جديد: ${k}، ${p(i)}`); else if (p(x.get(k)) !== p(i)) out.push(`${k}: كان ${p(x.get(k))}، وأصبح ${p(i)}`); else if ((x.get(k).note || '') !== (i.note || '')) out.push(`${k}: ${i.note || 'حُذفت التفاصيل'}`);
-  for (const k of x.keys()) if (!y.has(k)) out.push('حُذف: ' + k);
-  return out;
-}
-// تعديل على صفحة ظاهرة: القديم جنب الجديد، والصفحة زي ما هي لحد الموافقة
-function editCard(e) {
-  const old = e.page, label = Object.fromEntries(SECTIONS.providers.f.map(([k, t]) => [k, t.split(' (')[0]]));
-  const pic = (t, src) => el('figure', {}, el('figcaption', {}, t), src ? el('img', { src, alt: t }) : el('div', { className: 'nopic' }, 'بدون صورة'));
-  const btn = (t, f, c = '') => el('button', { className: c, on: { click: f } }, t);
-  const accept = async patch => { if (!await save('providers', old.id, { ...e.changes, ...patch }, 'تمت الموافقة على التعديل، وظهر للجمهور')) return false; await db.from('provider_edits').delete().eq('id', e.id); await load(); return true; };
-  return el('article', { className: 'review one' }, el('div', {}, el('span', { className: 'tag warn' }, 'تعديل على صفحة'), el('h3', {}, old.name),
-    ...Object.entries(e.changes).map(([k, v]) => el('div', { className: 'change' }, el('b', {}, label[k] || k), ...(
-      k.endsWith('_url') && k !== 'facebook_url' ? [el('div', { className: 'pair' }, pic('القديمة', old[k]), pic('الجديدة', v))]
-      : k === 'menu_sections' ? menuDiff(old[k], v).map(t => el('p', {}, t))
-      : k === 'has_delivery' ? [el('p', {}, v ? 'أصبحت خدمة التوصيل متوفرة' : 'لم تعد خدمة التوصيل متوفرة')]
-      : [el('p', {}, el('span', {}, 'السابق: '), String(old[k] || 'فارغ')), el('p', {}, el('span', {}, 'الجديد: '), String(v || 'فارغ'))]))),
-    el('div', { className: 'bar' }, btn('موافقة', () => accept({}), 'good'), btn('تعديل أو تغيير الصورة', () => edit('providers', { ...old, ...e.changes }, accept)),
-      btn('رفض', () => reject('providers', old, async why => { const { data: d, error } = await db.from('provider_edits').update({ state: 'rejected', review_note: why }).eq('id', e.id).select('id'); const ok = !error && d.length; toast(ok ? 'تم الرفض' : 'تعذّر إتمام الطلب'); if (ok) await load(); return ok; }), 'bad'))));
-}
-const change = async (table, ids, patch, done) => { const { data: d, error } = await db.from(table).update(patch).in('id', ids).select('id'); const ok = !error && d.length > 0; toast(ok ? done : 'تعذّر إتمام الطلب'); if (ok) await load(); return ok; };
-// طلب إعلان: الموافقة تنشئ الإعلان بمدته ومكانه
-function adCard(a) {
-  const pic = a.cover_url || (a.page || {}).cover_url, btn = (t, f, c = '') => el('button', { className: c, on: { click: f } }, t);
-  const line = (t, v) => v && el('p', {}, el('span', {}, t + ': '), String(v));
-  return el('article', { className: 'review' }, pic ? el('img', { src: pic, alt: 'صورة الإعلان' }) : el('div', { className: 'nopic' }, 'بدون صورة'),
-    el('div', {}, el('span', { className: 'tag warn' }, 'طلب إعلان'), el('h3', {}, a.title), line('النشاط', (a.page || {}).name), line('مقدّم الطلب', a.who && [a.who.full_name, a.who.phone].filter(Boolean).join('، ')),
-      line('الوصف', a.subtitle), line('النوع', a.is_premium ? 'مميز، في الرئيسية والأقسام' : 'عادي، في الرئيسية'), line('المدة بالأيام', a.days), line('البداية', a.starts_on || 'فور الموافقة'), line('ملاحظة', a.note),
-      el('div', { className: 'bar' }, btn('موافقة', () => change('ad_requests', [a.id], { state: 'approved' }, 'تمت الموافقة، وأُضيف الإعلان'), 'good'), btn('تعديل', () => editRequest(a)),
-        btn('رفض', () => reject('ad_requests', a, why => change('ad_requests', [a.id], { state: 'rejected', review_note: why }, 'تم الرفض')), 'bad'))));
-}
-function editRequest(a) {
-  const f = (t, type, v) => { const i = el('input', { type, value: v ?? '' }); if (type === 'checkbox') i.checked = !!v; return [i, el('label', {}, t, i)]; };
-  const [title, l1] = f('العنوان', 'text', a.title), [sub, l2] = f('الوصف القصير', 'text', a.subtitle), [days, l3] = f('المدة بالأيام (من 1 إلى 90)', 'number', a.days), [from, l4] = f('تاريخ البداية', 'date', a.starts_on), [top, l5] = f('إعلان مميز', 'checkbox', a.is_premium);
-  title.required = days.required = true; days.min = 1; days.max = 90; title.minLength = 3; title.maxLength = 80; l5.className = 'check';
-  dlg.replaceChildren(el('form', { on: { async submit(e) { e.preventDefault(); if (await change('ad_requests', [a.id], { title: title.value.trim(), subtitle: sub.value.trim(), days: +days.value, starts_on: from.value || null, is_premium: top.checked }, 'تم حفظ التعديل')) dlg.close(); } } },
-    el('h2', {}, 'تعديل طلب الإعلان'), el('div', { className: 'form' }, l1, l2, l3, l4, l5), el('div', { className: 'bar' }, el('button', { className: 'main' }, 'حفظ التعديل'), el('button', { type: 'button', on: { click: () => dlg.close() } }, 'رجوع'))));
-  dlg.showModal();
-}
-// بلاغات الأهالي، مجمّعة لكل منشور
 const reported = () => Object.values(reports.reduce((m, x) => { const k = x.kind + x.target_id; (m[k] ||= { kind: x.kind, id: x.target_id, all: [] }).all.push(x); return m; }, {}));
-function reportCard(x) {
-  const s = SECTIONS[x.kind], r = (data[x.kind] || []).find(t => t.id === x.id), pic = r && s.pic && r[s.pic], ids = x.all.map(t => t.id), review = x.kind === 'provider_reviews';
-  const close = t => change('content_reports', ids, { state: 'done' }, t);
-  const show = on => save(x.kind, x.id, review ? { is_hidden: !on } : on ? approve(x.kind) : { ...showing(x.kind, false), review_state: 'rejected', review_note: 'أُخفي بعد مراجعة بلاغات الأهالي' });
-  const btn = (t, f, c = '') => el('button', { className: c, on: { click: f } }, t);
-  return el('article', { className: 'review' }, pic ? el('img', { src: pic, alt: 'الصورة' }) : el('div', { className: 'nopic' }, 'بدون صورة'),
-    el('div', {}, el('span', { className: 'tag warn' }, `بلاغ عن ${s.one} (${x.all.length})`), el('h3', {}, r ? r[s.name] || 'بدون اسم' : 'حُذف هذا المنشور'), r && el('p', {}, r.comment || r.body || r.details || r.description || ''),
-      ...[...new Set(x.all.map(t => t.reason))].map(t => el('p', {}, el('span', {}, 'السبب: '), t)),
-      el('div', { className: 'bar' }, r ? btn('إبقاء المنشور', async () => { if (!(review ? r.is_hidden : isOff(r)) || await show(true)) close('بقي المنشور، وأُغلقت البلاغات'); }, 'good') : btn('إغلاق البلاغ', () => close('أُغلق البلاغ')),
-        r && btn('إخفاء المنشور', async () => { if (await show(false)) close('أُخفي المنشور، وأُغلقت البلاغات'); }, 'bad'))));
-}
-// الكلمات الممنوعة في التعليقات والمنشورات
-function wordsBox() {
-  const input = el('input', { placeholder: 'كلمة جديدة', 'aria-label': 'كلمة جديدة', maxLength: 40, minLength: 2, required: true });
-  return el('section', {}, el('h2', {}, 'الكلمات الممنوعة'), el('p', { className: 'hint' }, 'لا يُقبل أي تعليق أو منشور يحتوي على إحدى هذه الكلمات.'),
-    el('details', {}, el('summary', {}, `عرض القائمة (${words.length})`), el('div', { className: 'bar' }, ...words.map(w => el('button', { type: 'button', title: 'حذف من القائمة', on: { async click() { const { error } = await db.from('blocked_words').delete().eq('word', w); toast(error ? 'تعذّر الحذف' : 'تم الحذف'); if (!error) load(); } } }, w)))),
-    el('form', { className: 'bar', on: { async submit(e) { e.preventDefault(); const { error } = await db.from('blocked_words').insert({ word: input.value.trim() }); toast(error ? 'تعذّر الحفظ' : 'تمت الإضافة'); if (!error) load(); } } }, input, el('button', { className: 'main' }, 'إضافة')));
-}
-function reject(k, r, how) {
-  const dlg = $('dlg'), why = el('textarea', { required: true });
-  const form = el('form', { on: { async submit(e) {
-    e.preventDefault();
-    if (how ? await how(why.value.trim()) : await save(k, r.id, { ...showing(k, false), ...(settings ? { review_state: 'rejected', review_note: why.value.trim() } : {}) }, 'تم الرفض')) dlg.close();
-  } } }, el('h2', {}, 'سبب الرفض'), el('p', { className: 'hint' }, 'يظهر هذا السبب لصاحب المنشور في صفحة «منشوراتي».'),
-    el('div', { className: 'bar' }, ...['الصورة غير واضحة أو غير مناسبة', 'البيانات ناقصة أو غير صحيحة', 'مضاف من قبل في الدليل', 'محتوى غير مناسب'].map(t => el('button', { type: 'button', on: { click() { why.value = t; } } }, t))),
-    why, el('div', { className: 'bar' }, el('button', { className: 'bad' }, 'تأكيد الرفض'), el('button', { type: 'button', on: { click: () => dlg.close() } }, 'رجوع')));
-  dlg.replaceChildren(form); dlg.showModal();
-}
+const waiting = () => queue().length + edits.length + requests.length + reported().length;
+const person = id => (data.profiles || []).find(p => p.id === id) || { id, full_name: 'حساب محذوف' };
 
-function draw() {
-  $('nav').replaceChildren(el('button', { 'aria-current': String(now === 'review'), on: { click() { now = 'review'; draw(); } } }, 'بانتظار موافقتك', el('small', {}, String(queue().length + edits.length + requests.length + reported().length))), ...Object.entries(SECTIONS).filter(([, s]) => admin || !s.secret).map(([k, s]) => {
-    const w = (data[k] || []).filter(waits).length;
-    return el('button', { 'aria-current': String(k === now), on: { click() { now = k; query = ''; filter = 'all'; shown = 60; draw(); } } },
-      s.t, el('small', {}, w ? w + ' بالانتظار' : String((data[k] || []).length)));
-  }));
-  if (admin) $('nav').firstChild.after(el('button', { 'aria-current': String(now === 'team'), on: { click() { now = 'team'; draw(); } } }, 'فريق الإدارة', el('small', {}, String((team || []).length))));
-  if (now === 'review') return drawReview();
-  if (now === 'team') return drawTeam();
-  const s = SECTIONS[now], list = el('div');
-  const search = el('input', { placeholder: 'ابحث بالاسم أو الهاتف أو أي كلمة', value: query, 'aria-label': 'بحث', on: { input(e) { query = e.target.value; shown = 60; rows(list); } } });
-  const pick = el('select', { 'aria-label': 'عرض', on: { change(e) { filter = e.target.value; shown = 60; rows(list); } } },
-    ...[['all','الكل'],['wait','بانتظار موافقتك'],['on','الظاهر'],['off','المخفي']].map(([v, t]) => el('option', { value: v, selected: v === filter }, t)));
-  $('main').replaceChildren(...[
-    !admin && el('p', { className: 'note' }, 'أنت في وضع العرض فقط. للإضافة أو التعديل أو الحذف، سجّل الدخول بحساب المدير.'),
-    el('h2', {}, s.t), s.hint && el('p', { className: 'hint' }, s.hint),
-    el('div', { className: 'bar' }, search, pick, admin && !s.noAdd && el('button', { className: 'main', on: { click: () => edit(now) } }, 'إضافة ' + s.one)),
-    failed[now] && el('p', { className: 'note' }, 'تعذّر تحميل هذا القسم. تحقق من الاتصال ثم اضغط «تحديث».'),
-    list].filter(Boolean));
-  rows(list);
+function state(k, r) {
+  if (k === 'profiles') { const m = (team || []).find(m => m.user_id === r.id); return r.is_banned ? ['bad', 'موقوف'] : r.role === 'admin' ? ['good', 'مدير'] : m ? ['good', ROLES[m.role]] : ['', 'عضو']; }
+  if (k === 'complaints') return [r.status === 'تم الحل' ? 'good' : 'warn', r.status];
+  return r.review_state === 'rejected' ? ['bad', 'مرفوض'] : waits(r) ? ['warn', 'بانتظار موافقتك'] : r.status === 'sold' ? ['', 'تم البيع'] : isOff(r) ? ['', 'مخفي'] : r.ends_at && new Date(r.ends_at) < new Date() ? ['', 'انتهى'] : ['good', 'ظاهر'];
 }
+const pill = ([c, t]) => el('span', { className: 'pill ' + c }, t);
 
-function rows(box) {
-  const s = SECTIONS[now], q = query.trim().toLowerCase();
-  const all = (data[now] || []).filter(r =>
-    (filter === 'all' || (filter === 'wait' ? waits(r) : filter === 'off' ? isOff(r) : !isOff(r) && !waits(r))) &&
-    (!q || [r[s.name], ...s.sub(r)].join(' ').toLowerCase().includes(q)));
-  box.replaceChildren(...all.slice(0, shown).map(r => line(now, s, r)));
-  if (!all.length) box.append(el('p', { className: 'empty' }, q || filter !== 'all' ? 'لا توجد نتائج.' : 'لا يوجد محتوى في هذا القسم.'));
-  if (all.length > shown) box.append(el('button', { on: { click() { shown += 100; rows(box); } } }, `عرض المزيد (المتبقي ${all.length - shown})`));
+// ــــ القراءة والحفظ ــــ
+async function all(k) {
+  const s = SECTIONS[k], out = [];
+  for (let from = 0; ; from += 1000) { // القاعدة ترسل ألف سطر في المرة
+    const { data: rows, error } = await db.from(k).select('*').order(s.order || 'created_at', { ascending: !!s.order }).order('id').range(from, from + 999);
+    if (error) return { error }; out.push(...rows); if (rows.length < 1000) return { rows: out };
+  }
 }
-
-function line(k, s, r) {
-  const tag = r.review_state === 'rejected' ? ['warn', 'مرفوض'] : waits(r) ? ['warn', 'قيد المراجعة'] : r.status === 'sold' ? ['off', 'تم البيع'] : isOff(r) ? ['off', 'مخفي'] : r.is_banned ? ['warn', 'موقوف'] : k === 'complaints' ? ['good', r.status] : k === 'profiles' && r.role === 'admin' ? ['good', 'مدير'] : k === 'profiles' && team && team.some(m => m.user_id === r.id) ? ['good', ROLES[team.find(m => m.user_id === r.id).role]] : k === 'providers' && team && r.is_verified ? ['good', 'موثّق'] : null;
-  const act = (t, f, c = '') => el('button', { className: c, on: { click: f } }, t);
-  const acts = !admin ? [] : [
-    POSTS.includes(k) && waits(r) && act('موافقة', () => save(k, r.id, approve(k), 'تمت الموافقة، وظهر للجمهور'), 'good'),
-    POSTS.includes(k) && waits(r) && act('رفض', () => reject(k, r), 'bad'),
-    !s.noEdit && act('تعديل', () => edit(k, r)),
-    k === 'providers' && team && r.status === 'approved' && act(r.is_verified ? 'سحب التوثيق' : 'منح التوثيق', () => save(k, r.id, { is_verified: !r.is_verified }, r.is_verified ? 'سُحبت نجمة التوثيق' : 'مُنحت نجمة التوثيق')),
-    k === 'profiles' && team && r.role !== 'admin' && act(team.some(m => m.user_id === r.id) ? 'صلاحياته' : 'ضم إلى الفريق', () => memberForm(r)),
-    'is_active' in r && !waits(r) && act(r.is_active ? 'إخفاء' : 'إظهار', () => save(k, r.id, { is_active: !r.is_active }, r.is_active ? 'تم الإخفاء' : 'تم الإظهار')),
-    k === 'providers' && r.status !== 'pending' && act(isOff(r) ? 'إظهار' : 'إخفاء', () => save(k, r.id, { status: isOff(r) ? 'approved' : 'hidden' }, isOff(r) ? 'تم الإظهار' : 'تم الإخفاء')),
-    k === 'profiles' && r.role !== 'admin' && act(r.is_banned ? 'إعادة تفعيل الحساب' : 'إيقاف الحساب', () => ban(r)),
-    !s.noDelete && act('حذف', () => drop(k, s, r), 'bad')].filter(Boolean);
-  return el('div', { className: 'row' + (s.pic ? '' : ' plain') },
-    s.pic && (r[s.pic] ? el('img', { className: 'pic', src: r[s.pic], alt: '', loading: 'lazy', on: { error(e) { e.target.replaceWith(el('span', { className: 'pic' })); } } }) : el('span', { className: 'pic' })),
-    el('div', {}, el('b', {}, r[s.name] || 'بدون اسم', tag && el('span', { className: 'tag ' + tag[0] }, tag[1])), el('p', {}, s.sub(r).filter(Boolean).join(' • '))),
-    el('div', { className: 'acts' }, ...acts));
+let loadedAt = 0, turn = 0;
+async function load(only) {
+  const mine = ++turn; $('refresh').classList.add('busy');
+  const jobs = (only ? [only] : Object.keys(SECTIONS).filter(k => admin || !SECTIONS[k].secret)).map(async k => { const { rows, error } = await all(k); failed[k] = !!error; if (rows) data[k] = rows; if (!only && now()[1] === k && !editing) draw(); });
+  if (!only) { jobs.push((async () => {
+    const { data: st } = await db.from('app_settings').select('value').eq('key', 'review').maybeSingle(); settings = st ? st.value : null;
+    if (!admin) return;
+    const [e, a, b, w, t, l, s] = await Promise.all([
+      db.from('provider_edits').select('*,page:providers(*)').eq('state', 'pending').order('created_at'),
+      db.from('ad_requests').select('*,page:providers(name,cover_url),who:profiles(full_name,phone)').eq('state', 'pending').order('created_at'),
+      db.from('content_reports').select('*').eq('state', 'pending').order('created_at'), db.from('blocked_words').select('word').order('word'),
+      db.from('team_members').select('*').order('created_at'), db.from('team_log').select('*').order('created_at', { ascending: false }).limit(100),
+      db.from('app_settings').select('value').eq('key', 'trust').maybeSingle()]);
+    edits = (e.data || []).filter(x => x.page); requests = a.data || []; reports = b.data || []; words = (w.data || []).map(x => x.word);
+    team = t.error ? null : t.data; log = l.data || []; trust = s.data ? s.data.value : null;
+  })()); loadedAt = Date.now(); }
+  await Promise.all(jobs);
+  if (mine === turn) $('refresh').classList.remove('busy');
+  if (!only) ready = true;
+  editing && dirty ? drawNav() : draw();
 }
-
 async function save(k, id, patch, done) {
   const q = id ? db.from(k).update(patch).eq('id', id) : db.from(k).insert(patch);
   const { data: out, error } = await q.select('id');
   if (error || !out || !out.length) { toast(!error || /permission|policy/i.test(error.message) ? 'تعذّر الحفظ. سجّل الدخول بحساب المدير أولًا.' : 'تعذّر الحفظ. ' + (error.code === 'P0001' ? error.message : 'يُرجى التحقق من البيانات والمحاولة مجددًا.')); return false; }
   toast(done || 'تم الحفظ'); await load(k); return true;
 }
-async function drop(k, s, r) {
-  if (!await ask(`هل تريد حذف «${r[s.name]}» نهائيًا؟`, 'لا يمكن التراجع عن الحذف.', 'حذف نهائي')) return;
-  const { data: out, error } = await db.from(k).delete().eq('id', r.id).select('id');
-  toast(error || !out.length ? 'تعذّر الحذف' : 'تم الحذف'); load(k);
+const change = async (table, ids, patch, done) => { const { data: d, error } = await db.from(table).update(patch).in('id', ids).select('id'); const ok = !error && d.length > 0; toast(ok ? d.length < ids.length ? `${done} (${d.length} من ${ids.length})` : done : 'تعذّر إتمام الطلب'); if (ok) await load(SECTIONS[table] ? table : undefined); return ok; };
+async function drop(k, rows) {
+  const s = SECTIONS[k], one = rows.length === 1;
+  if (!await ask(one ? `هل تريد حذف «${rows[0][s.name] || 'بدون اسم'}» نهائيًا؟` : `هل تريد حذف العناصر المحددة نهائيًا؟ (${rows.length})`, 'لا يمكن التراجع عن الحذف. يمكنك الإخفاء بدلًا منه إذا أردت إعادته لاحقًا.', 'حذف نهائي')) return false;
+  const { data: out, error } = await db.from(k).delete().in('id', rows.map(r => r.id)).select('id');
+  const ok = !error && out.length; toast(ok ? 'تم الحذف' : 'تعذّر الحذف'); if (ok) await load(k); return ok;
 }
 async function ban(r) {
+  if (!r.is_banned && !await ask(`هل تريد إيقاف حساب «${r.full_name || 'بدون اسم'}»؟`, 'لن يستطيع صاحبه النشر حتى تعيد تفعيله.', 'إيقاف الحساب')) return;
   const { error } = await db.rpc('admin_manage_user', { p_user_id: r.id, p_is_banned: !r.is_banned });
-  toast(error ? 'تعذّر إتمام الطلب' : 'تم'); load('profiles');
+  toast(error ? 'تعذّر إتمام الطلب' : r.is_banned ? 'أُعيد تفعيل الحساب' : 'تم إيقاف الحساب'); load('profiles');
+}
+const verify = r => save('providers', r.id, { is_verified: !r.is_verified }, r.is_verified ? 'سُحبت نجمة التوثيق' : 'مُنحت نجمة التوثيق');
+
+// ــــ التنقل: لكل صفحة عنوان، فيعمل زر الرجوع وتبقى مكانك بعد التحديث ــــ
+let admin = false, me = null, ready = false, editing = false, dirty = false, here = '';
+const VIEW = {}; // ما اخترته في كل قسم: البحث والترتيب ورقم الصفحة
+const view = k => VIEW[k] ||= { q: '', tab: 'all', cat: '', sort: '', down: true, page: 0, lack: '', sel: new Set() };
+const now = () => { const p = here.replace(/^#\/?/, '').split('/').map(decodeURIComponent); return [p[0] || 'home', p[1], p[2], p[3]]; };
+function go(h) { if (location.hash === h) move(); else location.hash = h; }
+async function move() {
+  if (location.hash === here && dirty) return;
+  if (dirty) {
+    const next = location.hash; history.replaceState(null, '', here || '#/');
+    if (!await ask('هل تريد الخروج دون حفظ؟', 'لديك تعديلات لم تُحفظ بعد، وستفقدها عند الخروج.', 'خروج دون حفظ')) return;
+    dirty = false; return go(next);
+  }
+  const moved = here !== location.hash; here = location.hash; document.body.classList.remove('nav-open'); closePop();
+  const paint = () => { draw(); if (moved) { scrollTo(0, 0); $('main').querySelector('h1')?.focus({ preventScroll: true }); } };
+  moved && document.startViewTransition && !matchMedia('(prefers-reduced-motion:reduce)').matches ? document.startViewTransition(paint) : paint();
+}
+addEventListener('hashchange', move);
+addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
+
+function drawNav() {
+  const [page, k] = now(), n = waiting();
+  const a = (href, name, text, on, count, hot) => el('a', { href, 'aria-current': on ? 'page' : 'false' }, ic(name), el('span', {}, text), count ? el('small', { className: 'count' + (hot ? ' hot' : '') }, num(count)) : '');
+  const nav = $('nav'), y = nav.scrollTop;
+  nav.replaceChildren(a('#/', 'home', 'الرئيسية', page === 'home'), a('#/review', 'inbox', 'بانتظار موافقتك', page === 'review', n, true),
+    ...GROUPS.flatMap(([t, keys]) => { const show = keys.filter(x => admin || !SECTIONS[x].secret); return show.length ? [el('p', {}, t), ...show.map(x => a('#/c/' + x, LOOK[x][0], SECTIONS[x].t, page === 'c' && k === x, (data[x] || []).length))] : []; }),
+    ...(admin ? [el('p', {}, 'الإدارة'), a('#/team', 'team', 'فريق الإدارة', page === 'team', (team || []).length), a('#/settings', 'gear', 'الإعدادات', page === 'settings')] : []));
+  nav.scrollTop = y;
+  document.title = (n && admin ? `(${n}) ` : '') + 'لوحة تحكم دليل كفر سعد البلد';
+}
+function draw() {
+  const [page, k, id, from] = now(); editing = false;
+  drawNav(); document.querySelector('.bulk')?.remove();
+  if (page === 'review' && k === 'edit') { const e = edits.find(x => x.id === id); return e ? editor('providers', { ...e.page, ...e.changes }, { back: '#/review', how: acceptEdit(e) }) : ready ? go('#/review') : bones(); }
+  if (page === 'review') return drawReview();
+  if (page === 'team' && admin) return drawTeam();
+  if (page === 'settings' && admin) return drawSettings();
+  if (page === 'c' && SECTIONS[k] && (admin || !SECTIONS[k].secret)) {
+    if (!id || !admin) return drawList(k);
+    if (!ready) return bones();
+    const r = (data[k] || []).find(x => x.id === (id === 'new' ? from : id));
+    if (id !== 'new' && (!r || SECTIONS[k].noEdit) || id === 'new' && SECTIONS[k].noAdd) return go('#/c/' + k);
+    return editor(k, r, { fresh: id === 'new' });
+  }
+  drawHome();
+}
+const bones = () => $('main').replaceChildren(el('div', { className: 'card' }, Array.from({ length: 8 }, (_, i) => el('div', { className: 'bone', style: `width:${88 - i % 3 * 17}%` }))));
+const head = (title, hint, ...acts) => el('div', { className: 'head' }, el('div', {}, el('h1', { tabIndex: -1 }, title), hint && el('p', { className: 'hint' }, hint)), acts.length ? el('div', { className: 'acts' }, ...acts) : '');
+const note = t => el('p', { className: 'note' }, ic('warn'), t);
+const empty = (name, t) => el('div', { className: 'empty' }, ic(name), el('p', {}, t));
+
+// ــــ الصفحة الرئيسية ــــ
+function drawHome() {
+  const p = data.providers || [], h = new Date().getHours();
+  const stat = (href, name, n, t, cls = '') => el('a', { href, className: 'card stat ' + cls }, el('div', {}, chip(cls, name), el('span', {}, t)), el('b', {}, n == null ? '…' : num(n)));
+  const item = (href, src, name, a, b, end) => el('a', { className: 'item', href }, thumb(src, name), el('div', {}, el('b', {}, a), el('small', {}, b)), end);
+  const recent = [...POSTS, 'town_news', 'banners'].flatMap(k => (data[k] || []).map(r => [k, r])).sort((a, b) => String(b[1].created_at).localeCompare(String(a[1].created_at))).slice(0, 6);
+  const lacks = Object.entries(LACKS).map(([id, [k, t, f]]) => [id, k, t, (data[k] || []).filter(f).length]).filter(x => x[3]);
+  const cats = Object.entries(p.reduce((m, r) => (r.status === 'approved' && (m[r.category_id] = (m[r.category_id] || 0) + 1), m), {})).sort((a, b) => b[1] - a[1]).slice(0, 7);
+  const top = p.filter(r => r.status === 'approved').sort((a, b) => b.views_count - a.views_count).slice(0, 5);
+  $('main').replaceChildren(head((h < 12 ? 'صباح الخير' : 'مساء الخير') + (me && me.full_name ? '، ' + me.full_name : ''), 'نظرة سريعة على الدليل اليوم.'),
+    !admin ? note('أنت في وضع العرض فقط. للإضافة أو التعديل، سجّل الدخول بحساب المدير.') : '',
+    el('div', { className: 'stats' }, stat('#/review', 'inbox', ready ? waiting() : null, 'بانتظار موافقتك', 'h4'), stat('#/c/providers', 'store', data.providers && p.filter(r => r.status === 'approved').length, 'نشاط ظاهر', 'h1'),
+      stat('#/c/provider_reviews', 'star', data.provider_reviews && data.provider_reviews.length, 'تقييم', 'h3'), admin ? stat('#/c/profiles', 'users', data.profiles && data.profiles.length, 'مستخدم', 'h2') : stat('#/c/offers', 'offer', data.offers && data.offers.length, 'عرض', 'h2')),
+    admin ? el('div', { className: 'quick' }, ['providers', 'offers', 'jobs', 'town_events', 'town_news', 'banners'].map(k => btn('إضافة ' + SECTIONS[k].one, LOOK[k][0], () => go(`#/c/${k}/new`)))) : '',
+    el('div', { className: 'cols' },
+      el('div', { className: 'stack' }, el('section', { className: 'card pad' }, el('h2', {}, 'أحدث الإضافات'), ready || recent.length ? recent.map(([k, r]) => item(`#/c/${k}/${r.id}`, r[SECTIONS[k].pic], LOOK[k][0], r[SECTIONS[k].name] || 'بدون اسم', SECTIONS[k].t + ' • ' + ago(r.created_at), pill(state(k, r)))) : Array.from({ length: 5 }, () => el('div', { className: 'bone' }))),
+        cats.length ? el('section', { className: 'card pad' }, el('h2', {}, 'أكبر أقسام الدليل'), el('div', { className: 'bars' }, cats.map(([id, n]) => el('a', { href: '#/c/providers', on: { click() { VIEW.providers = undefined; view('providers').cat = id; } } }, el('span', {}, ((data.categories || []).find(c => c.id === id) || {}).name || id), el('b', {}, num(n)), el('i', { style: `--w:${n / cats[0][1] * 100}%` }))))) : ''),
+      el('div', { className: 'stack' },
+        el('section', { className: 'card pad' }, el('h2', {}, 'يحتاج إلى إكمال'), lacks.length ? lacks.map(([id, k, t, n]) => el('a', { className: 'item', href: '#/c/' + k, on: { click() { VIEW[k] = undefined; view(k).lack = id; } } }, chip(k), el('div', {}, el('b', {}, t)), el('span', { className: 'count hot' }, num(n)))) : el('p', { className: 'done' }, ic('check'), ready ? 'كل البيانات مكتملة.' : 'جارٍ التحميل…')),
+        el('section', { className: 'card pad' }, el('h2', {}, 'الأكثر مشاهدة'), top.map(r => item('#/c/providers/' + r.id, r.cover_url, 'store', r.name, r.category_name, el('span', { className: 'count' }, num(r.views_count) + ' مشاهدة')))))));
+}
+
+// ــــ الجداول ــــ
+function drawList(k) {
+  const s = SECTIONS[k], v = view(k), rowsAll = data[k];
+  const typing = document.activeElement?.type === 'search' && $('main').contains(document.activeElement);
+  const box = el('div'), refresh = () => { v.page = 0; v.sel.clear(); table(k, box); };
+  const TABS = k === 'provider_reviews' ? [['all', 'الكل'], ['on', 'الظاهر'], ['off', 'المخفي']] : k === 'profiles' ? [['all', 'الكل'], ['team', 'فريق الإدارة'], ['ban', 'الموقوف']] : k === 'complaints' ? [['all', 'الكل'], ['wait', 'قيد المراجعة'], ['sent', 'تم التوجيه'], ['done', 'تم الحل']]
+    : [['all', 'الكل'], ...(POSTS.includes(k) ? [['wait', 'بانتظار موافقتك']] : []), ['on', 'الظاهر'], ['off', 'المخفي']];
+  const tabs = el('div', { className: 'tabs', role: 'group', 'aria-label': 'تصفية' }, TABS.map(([id, t]) => el('button', { type: 'button', 'aria-pressed': String(v.tab === id), on: { click(e) { v.tab = id; for (const b of tabs.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); refresh(); } } }, t, el('small', {}, num((rowsAll || []).filter(r => inTab(r, id)).length)))));
+  let wait; const search = el('input', { type: 'search', placeholder: 'ابحث بالاسم أو الهاتف أو أي كلمة', value: v.q, 'aria-label': 'بحث', on: { input() { clearTimeout(wait); wait = setTimeout(() => { v.q = search.value; refresh(); }, 120); } } });
+  const cats = k === 'providers' && el('select', { className: 'narrow', 'aria-label': 'القسم', on: { change(e) { v.cat = e.target.value; refresh(); } } }, el('option', { value: '' }, 'كل الأقسام'), (data.categories || []).map(c => el('option', { value: c.id, selected: v.cat === c.id }, c.name)));
+  $('main').replaceChildren(head(s.t, s.hint, ...(admin && !s.noAdd ? [btn('إضافة ' + s.one, 'plus', () => go(`#/c/${k}/new`), 'main')] : [])),
+    !admin ? note('أنت في وضع العرض فقط. للإضافة أو التعديل أو الحذف، سجّل الدخول بحساب المدير.') : '', failed[k] ? note('تعذّر تحميل هذا القسم. تحقق من الاتصال ثم اضغط زر التحديث أعلى الصفحة.') : '',
+    el('div', { className: 'card' }, el('div', { className: 'tools' }, tabs, el('div', { className: 'searchbox' }, ic('search'), search), cats, v.lack && btn(LACKS[v.lack][1], 'x', () => { v.lack = ''; draw(); }, 'main small', { title: 'إزالة هذه التصفية' })), box));
+  if (!rowsAll && !failed[k]) box.append(...Array.from({ length: 8 }, (_, i) => el('div', { className: 'bone', style: `width:${90 - i % 3 * 14}%` }))); else table(k, box);
+  if (typing) search.focus();
+}
+const inTab = (r, t) => t === 'all' || (t === 'wait' ? waits(r) : t === 'off' ? isOff(r) && !waits(r) : t === 'on' ? !isOff(r) && !waits(r) : t === 'team' ? r.role === 'admin' || (team || []).some(m => m.user_id === r.id) : t === 'ban' ? r.is_banned : r.status === (t === 'sent' ? 'تم التوجيه' : 'تم الحل'));
+const plainText = t => latin(String(t).toLowerCase()).replace(/[\u064b-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+const matches = (k, r, q) => { const t = plainText([r[SECTIONS[k].name], ...SECTIONS[k].sub(r), r.phone].join(' ')); return plainText(q).trim().split(/\s+/).every(w => t.includes(w)); };
+const SIZE = 25;
+function table(k, box) {
+  const s = SECTIONS[k], v = view(k), [name, sub, cols] = LOOK[k];
+  let list = (data[k] || []).filter(r => inTab(r, v.tab) && (!v.cat || r.category_id === v.cat) && (!v.lack || LACKS[v.lack][2](r)) && (!v.q || matches(k, r, v.q)));
+  if (v.sort) { const f = r => v.sort === '_' ? r[s.name] : r[v.sort]; list = [...list].sort((a, b) => { const x = f(a), y = f(b), n = x == null || x === '' ? 1 : y == null || y === '' ? -1 : typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'ar', { numeric: true }); return x == null || x === '' || y == null || y === '' ? n : v.down ? -n : n; }); }
+  const pages = Math.max(1, Math.ceil(list.length / SIZE)); v.page = Math.min(v.page, pages - 1);
+  const shown = list.slice(v.page * SIZE, v.page * SIZE + SIZE), pickable = admin && k !== 'profiles' && !(k === 'categories');
+  const again = () => table(k, box);
+  const th = (key, t, cls = '') => el('th', { className: cls, scope: 'col', 'aria-sort': v.sort === key ? v.down ? 'descending' : 'ascending' : 'none' }, el('button', { type: 'button', className: v.sort === key ? 'on' : '', on: { click() { if (v.sort !== key) { v.sort = key; v.down = !['_'].includes(key); } else if (v.down === (key !== '_')) v.down = !v.down; else v.sort = ''; v.page = 0; again(); } } }, t, v.sort === key ? ic(v.down ? 'down' : 'up') : ''));
+  const checks = [], master = el('input', { type: 'checkbox', className: 'box', 'aria-label': 'تحديد كل ما في الصفحة', on: { change() { shown.forEach(r => master.checked ? v.sel.add(r.id) : v.sel.delete(r.id)); again(); } } });
+  const mark = () => { const n = shown.filter(r => v.sel.has(r.id)).length; master.checked = n > 0 && n === shown.length; master.indeterminate = n > 0 && n < shown.length; bulk(k, list, again); };
+  const row = r => {
+    const open = admin && !s.noEdit ? `#/c/${k}/${r.id}` : '';
+    const tick = pickable && el('input', { type: 'checkbox', className: 'box', checked: v.sel.has(r.id), 'aria-label': 'تحديد ' + (r[s.name] || ''), on: { change(e) { e.target.checked ? v.sel.add(r.id) : v.sel.delete(r.id); tr.classList.toggle('sel', e.target.checked); mark(); } } });
+    const title = r[s.name] || 'بدون اسم', text = sub(r);
+    const tr = el('tr', { className: (open ? 'link ' : '') + (v.sel.has(r.id) ? 'sel' : ''), on: { click(e) { if (open && !e.target.closest('button,input,a') && !getSelection().toString()) go(open); } } },
+      pickable && el('td', { className: 'c' }, tick),
+      el('td', { className: 'who' }, el('div', { className: 'item' }, k === 'profiles' ? el('span', { className: 'avatar' }, title.trim()[0]) : s.pic ? thumb(r[s.pic], name) : '', el('div', {}, open ? el('a', { href: open }, el('b', {}, title)) : el('b', {}, title), text && el('small', { title: k === 'provider_reviews' ? text : undefined }, text)), k === 'providers' && r.is_verified ? el('span', { title: 'موثّق', style: 'color:var(--accent)' }, ic('seal')) : '')),
+      cols.map(([key,, type], i) => el('td', { className: (type === 'num' ? 'num' : 'cell') + (i > 1 ? ' opt' : '') + (cols.length > 3 && i === cols.length - 1 ? ' x' : ''), dir: type === 'ltr' && r[key] ? 'ltr' : undefined, style: type === 'ltr' ? 'text-align:right' : '' }, typeof type === 'function' ? type(r) || '—' : type === 'num' ? num(r[key]) : type === 'ago' ? ago(r[key]) : r[key] || '—')),
+      el('td', { className: 'st' }, pill(state(k, r))), admin && el('td', { className: 'acts' }, el('div', {}, acts(k, r))));
+    return tr;
+  };
+  box.replaceChildren(shown.length ? el('div', { className: 'wrap' }, el('table', {}, el('thead', {}, el('tr', {}, pickable && el('th', {}, master), th('_', s.pic ? 'الاسم' : k === 'provider_reviews' ? 'صاحب التقييم' : 'الاسم'), cols.map(([key, t], i) => key === 'pages' ? el('th', {}, t) : th(key, t, (i > 1 ? 'opt' : '') + (cols.length > 3 && i === cols.length - 1 ? ' x' : ''))), el('th', { scope: 'col' }, 'الحالة'), admin && el('th', {}))), el('tbody', {}, shown.map(row))))
+    : empty(v.q ? 'search' : name, v.q || v.tab !== 'all' || v.cat || v.lack ? 'لا توجد نتائج مطابقة.' : 'لا يوجد محتوى في هذا القسم بعد.'),
+    pages > 1 ? el('div', { className: 'foot' }, el('span', {}, `من ${num(v.page * SIZE + 1)} إلى ${num(v.page * SIZE + shown.length)}، والإجمالي ${num(list.length)}`),
+      btn('السابق', 'back', () => { v.page--; again(); scrollTo({ top: 0 }); }, 'small', { disabled: !v.page }), el('b', {}, `${v.page + 1} / ${pages}`), btn('التالي', 'fwd', () => { v.page++; again(); scrollTo({ top: 0 }); }, 'small', { disabled: v.page >= pages - 1 })) : '');
+  if (pickable) mark();
+}
+function acts(k, r, wide) {
+  const s = SECTIONS[k], out = [], more = [];
+  if (POSTS.includes(k) && waits(r)) { const b = (t, i, f, c) => wide ? btn(t, i, f, c) : icon(i, t, f, c + ' small'); out.push(b('موافقة', 'check', () => save(k, r.id, approve(k), 'تمت الموافقة، وظهر للجمهور'), 'good'), b('رفض', 'x', () => reject(k, r), 'bad')); }
+  else if (canHide(k)) out.push(icon(isOff(r) ? 'hide' : 'eye', isOff(r) ? 'إظهار في التطبيق' : 'إخفاء عن التطبيق', () => save(k, r.id, showing(k, isOff(r)), isOff(r) ? 'تم الإظهار' : 'تم الإخفاء')));
+  if (!s.noEdit) more.push(['تعديل', 'edit', () => go(`#/c/${k}/${r.id}`)]);
+  if (k === 'providers' && team && r.status === 'approved') more.push([r.is_verified ? 'سحب نجمة التوثيق' : 'منح نجمة التوثيق', 'seal', () => verify(r)]);
+  if (!s.noAdd) more.push(['إنشاء نسخة', 'plus', () => go(`#/c/${k}/new/${r.id}`)]);
+  if (k === 'profiles' && r.role !== 'admin') { if (team) more.push([team.some(m => m.user_id === r.id) ? 'تعديل الصلاحيات' : 'ضم إلى الفريق', 'team', () => memberForm(r)]); more.push([r.is_banned ? 'إعادة تفعيل الحساب' : 'إيقاف الحساب', 'ban', () => ban(r), r.is_banned ? '' : 'bad']); }
+  if (!s.noDelete) more.push(['حذف', 'trash', () => drop(k, [r]), 'bad']);
+  if (more.length) out.push(icon('more', 'خيارات أخرى', e => pop(e.currentTarget, more)));
+  return out;
+}
+// شريط التحديد الجماعي
+function bulk(k, list, again) {
+  document.querySelector('.bulk')?.remove();
+  const v = view(k), rows = list.filter(r => v.sel.has(r.id)); if (!rows.length) return;
+  const ids = rows.map(r => r.id), run = async (patch, t) => { if (await change(k, ids, patch, t)) v.sel.clear(), draw(); }, w = POSTS.includes(k) && rows.every(waits);
+  document.body.append(el('div', { className: 'bulk', role: 'toolbar', 'aria-label': 'العناصر المحددة' }, el('b', {}, 'المحدد: ' + num(rows.length)),
+    w ? btn('موافقة', 'check', () => run(approve(k), 'تمت الموافقة'), 'good') : canHide(k) && !rows.some(waits) && [btn('إظهار', 'eye', () => run(showing(k, true), 'تم الإظهار')), btn('إخفاء', 'hide', () => run(showing(k, false), 'تم الإخفاء'))],
+    !SECTIONS[k].noDelete && btn('حذف', 'trash', async () => { if (await drop(k, rows)) v.sel.clear(), draw(); }, 'bad'), icon('x', 'إلغاء التحديد', () => { v.sel.clear(); again(); }, 'ghost')));
 }
 
 const latin = s => s.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
@@ -457,7 +594,7 @@ function place(text) {
   const lat = +m[1], lng = +m[2];
   return lat > 22 && lat < 32 && lng > 25 && lng < 36 ? { lat, lng } : null;
 }
-// الصورة بتتصغّر قبل الرفع عشان التطبيق يفضل سريع.
+// تُصغَّر الصورة قبل الرفع ليبقى التطبيق سريعًا.
 async function upload(file, folder) {
   const bmp = await createImageBitmap(file), k = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
   const c = el('canvas', { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
@@ -469,93 +606,310 @@ async function upload(file, folder) {
   return db.storage.from('daleel-media').getPublicUrl(path).data.publicUrl;
 }
 
-// جدول المنيو والأسعار: أقسام، وتحت كل قسم أصنافه
+const menuOf = m => (m && !Array.isArray(m) ? [m] : m || []).filter(x => x && Array.isArray(x.items));
+function menuDiff(a, b) {
+  const flat = m => new Map(menuOf(m).flatMap(s => s.items.map(i => [`${s.title || 'الأسعار'}، ${i.name}`, i]))), x = flat(a), y = flat(b), p = i => i.price || 'بدون سعر', out = [];
+  for (const [k, i] of y) if (!x.has(k)) out.push(`جديد: ${k}، ${p(i)}`); else if (p(x.get(k)) !== p(i)) out.push(`${k}: كان ${p(x.get(k))}، وأصبح ${p(i)}`); else if ((x.get(k).note || '') !== (i.note || '')) out.push(`${k}: ${i.note || 'حُذفت التفاصيل'}`);
+  for (const k of x.keys()) if (!y.has(k)) out.push('حُذف: ' + k);
+  return out;
+}
+
+// ــــ صفحة التعديل ــــ
 function menuEditor(old) {
-  const box = el('div', { className: 'menu' });
+  const box = el('div', { className: 'menu' }), touched = () => box.dispatchEvent(new Event('input', { bubbles: true }));
   const inp = (v, ph) => el('input', { value: v || '', placeholder: ph, 'aria-label': ph });
-  const x = n => el('button', { type: 'button', className: 'bad', 'aria-label': 'حذف', on: { click: () => n().remove() } }, 'حذف');
-  const line = (i = {}) => { const n = el('div', { className: 'mline' }, inp(i.name, 'الصنف أو الخدمة أو الصف'), inp(i.price, 'السعر'), inp(i.note || i.description, 'تفاصيل أو مواعيد'), x(() => n)); return n; };
-  const part = (s = { items: [{}] }) => { const lines = el('div', {}, ...s.items.map(line)); const n = el('section', {}, el('div', { className: 'mhead' }, inp(s.title, 'اسم القسم أو المادة'), x(() => n)), lines, el('button', { type: 'button', on: { click: () => lines.append(line()) } }, 'إضافة صنف')); return n; };
-  const parts = el('div', {}, ...menuOf(old).map(part));
-  box.append(parts, el('button', { type: 'button', on: { click: () => parts.append(part()) } }, 'إضافة قسم'));
+  const x = (n, t) => icon('trash', t, () => { const f = box.closest('form'); n().remove(); f && f.dispatchEvent(new Event('input')); }, 'ghost');
+  const line = (i = {}) => { const n = el('div', { className: 'mline' }, inp(i.name, 'الصنف أو الخدمة أو الصف'), inp(i.price, 'السعر'), inp(i.note || i.description, 'تفاصيل أو مواعيد'), x(() => n, 'حذف الصنف')); return n; };
+  const part = (s = { items: [{}] }) => { const lines = el('div', {}, s.items.map(line)); const n = el('section', {}, el('div', { className: 'mhead' }, inp(s.title, 'اسم القسم أو المادة'), x(() => n, 'حذف القسم')), lines, btn('إضافة صنف', 'plus', () => { const l = line(); lines.append(l); l.firstChild.focus(); touched(); }, 'small')); return n; };
+  const parts = el('div', {}, menuOf(old).map(part));
+  box.append(parts, btn('إضافة قسم', 'plus', () => { const p = part(); parts.append(p); p.querySelector('input').focus(); touched(); }));
   box.read = () => [...parts.children].map(p => ({ title: p.querySelector('.mhead input').value.trim(), items: [...p.querySelectorAll('.mline')].map(l => { const [a, b, c] = [...l.querySelectorAll('input')].map(i => i.value.trim()); return { name: a, price: b, ...(c ? { note: c } : {}) }; }).filter(i => i.name) })).filter(p => p.items.length);
   return box;
 }
-
-function edit(k, r, how) {
-  // الإعلانات القديمة كانت بتكتب القسم في خانة اللينك
+// قائمة طويلة يُكتب فيها للبحث
+function combo(id, options, old, none) {
+  let value = options.some(o => o[0] === old) ? old : old || '', at = -1;
+  const nameOf = v => (options.find(o => o[0] === v) || [, v || ''])[1];
+  const list = el('div', { className: 'list', hidden: true }), input = el('input', { id, type: 'text', value: value ? nameOf(value) : '', placeholder: none || 'اكتب للبحث', autocomplete: 'off', role: 'combobox', 'aria-expanded': 'false' });
+  const pick = v => { value = v; input.value = v ? nameOf(v) : ''; close(); box.dispatchEvent(new Event('input', { bubbles: true })); };
+  const close = () => { list.hidden = true; input.setAttribute('aria-expanded', 'false'); };
+  const open = q => { at = -1; const hits = options.filter(o => plainText(o[1]).includes(plainText(q).trim())).slice(0, 40); list.replaceChildren(...(none && !q ? [['', none]] : []).concat(hits).map(([v, t]) => el('button', { type: 'button', tabIndex: -1, on: { mousedown: e => e.preventDefault(), click: () => pick(v) } }, t))); if (!list.children.length) list.append(el('p', {}, 'لا توجد نتائج')); list.hidden = false; input.setAttribute('aria-expanded', 'true'); };
+  const box = el('div', { className: 'combo' }, input, list);
+  input.addEventListener('focus', () => { input.select(); open(''); });
+  input.addEventListener('input', e => { e.stopPropagation(); open(input.value); });
+  input.addEventListener('blur', () => { close(); if (!input.value.trim() && none && value) return pick(''); input.value = value ? nameOf(value) : ''; });
+  input.addEventListener('keydown', e => {
+    const b = [...list.querySelectorAll('button')];
+    if (/Arrow(Up|Down)/.test(e.key) && b.length) { e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + b.length) % b.length; b.forEach((x, i) => x.classList.toggle('on', i === at)); b[at].scrollIntoView({ block: 'nearest' }); }
+    else if (e.key === 'Enter' && !list.hidden) { e.preventDefault(); (b[at] || (input.value && b[0]))?.click(); } else if (e.key === 'Escape') { e.stopPropagation(); close(); }
+  });
+  Object.defineProperty(box, 'value', { get: () => value }); box.text = () => nameOf(value);
+  return box;
+}
+// خانة الصورة: اختيار أو سحب، مع معاينة وإزالة
+function picture(id, old, label) {
+  let file = null, src = safe(old), link = '';
+  const input = el('input', { id, type: 'file', accept: 'image/*' }), box = el('div'), drop = el('div', { className: 'drop' });
+  const paint = () => {
+    drop.replaceChildren(src ? el('img', { src, alt: label }) : el('div', { className: 'ask' }, ic('upload'), el('b', {}, 'اضغط لاختيار صورة'), el('small', {}, 'أو اسحبها إلى هنا')), input);
+    box.replaceChildren(drop, src ? el('div', { className: 'picacts', style: 'margin-top:8px' }, btn('تغيير الصورة', 'upload', () => input.click(), 'small'), btn('إزالة', 'trash', () => { input.value = ''; set(null); }, 'small')) : '');
+  };
+  const set = f => { if (f && !f.type.startsWith('image/')) return toast('يُرجى اختيار ملف صورة'); if (link) URL.revokeObjectURL(link); file = f; link = f ? URL.createObjectURL(f) : ''; src = link; paint(); box.dispatchEvent(new Event('input', { bubbles: true })); };
+  input.addEventListener('input', e => e.stopPropagation()); input.addEventListener('change', () => input.files[0] && set(input.files[0]));
+  for (const t of ['dragover', 'dragleave', 'drop']) drop.addEventListener(t, e => { e.preventDefault(); drop.classList.toggle('over', t === 'dragover'); if (t === 'drop' && e.dataTransfer.files[0]) set(e.dataTransfer.files[0]); });
+  paint(); box.file = () => file; box.gone = () => !src; return box;
+}
+const ASIDE = ['status', 'owner_id', 'sort_order', 'placement', 'starts_at', 'ends_at', 'opened_on'];
+const saving = f => { const b = document.querySelector('#keep'); if (b) { b.disabled = f; b.lastChild.textContent = f ? 'جارٍ الحفظ…' : 'حفظ'; } };
+function editor(k, r, { back = '#/c/' + k, how, fresh } = {}) {
+  editing = true; dirty = false;
+  // الإعلانات القديمة كانت تكتب القسم في خانة الرابط
   if (k === 'banners' && r && (r.link_url || '').startsWith('#')) r = { ...r, target_category_id: r.target_category_id || ((data.categories || []).some(c => c.id === r.link_url.slice(1)) ? r.link_url.slice(1) : null), link_url: null };
-  const s = SECTIONS[k], get = {}, dlg = $('dlg');
-  const fields = s.f.filter(([key]) => settings || !NEW_FIELDS.includes(key)).map(([key, label, type = 'text', must, opts]) => {
-    const old = r ? r[key] : null; let input, extra;
+  const s = SECTIONS[k], read = [], parts = { main: [], pics: [], menu: [], aside: [] };
+  for (const [key, label, type = 'text', must, opts] of s.f) {
+    if (!settings && NEW_FIELDS.includes(key)) continue;
+    const old = r ? r[key] : null, id = 'f_' + key, [, title, tip] = /^([^(]*?)\s*(?:\((.*)\))?$/.exec(label) || [, label];
+    const need = !!must && !(r && !fresh && !old && type === 'phone'); // كثير من الصفحات القديمة بلا رقم، فلا يُمنع تعديلها
+    let input, extra;
     if (type === 'menu') input = menuEditor(old);
-    else if (type === 'long') input = el('textarea', { value: old || '' });
-    else if (type === 'bool') input = el('input', { type: 'checkbox', checked: r ? !!old : key === 'is_active' });
-    else if (['select', 'category', 'categoryOrNone', 'provider', 'profile'].includes(type)) {
-      const all = type === 'profile' ? [['', 'بدون'], ...(data.profiles || []).map(p => [p.id, [p.full_name, p.email || p.phone].filter(Boolean).join('، ')])]
-        : type === 'provider' ? [['', 'بدون'], ...(data.providers || []).map(p => [p.id, p.name]).sort((a, b) => a[1].localeCompare(b[1], 'ar'))]
-        : type === 'categoryOrNone' ? [['', 'كل الأقسام'], ...(data.categories || []).map(c => [c.id, c.name])] : type === 'category' ? (data.categories || []).map(c => [c.id, c.name]) : Object.entries(opts);
-      if (old && !all.some(o => o[0] === old)) all.push([old, old]);
-      input = el('select', {}, ...all.map(([v, t]) => el('option', { value: v, selected: v === old }, t)));
-    } else if (type === 'image') { input = el('input', { type: 'file', accept: 'image/*' }); extra = old && el('img', { src: old, alt: 'الصورة الحالية' }); }
-    else if (type === 'date') input = el('input', { type: 'date', value: old || '' });
-    else if (type === 'day' || type === 'dayEnd') input = el('input', { type: 'date', value: old ? new Date(old).toLocaleDateString('en-CA') : '' });
-    else input = el('input', { type: type === 'number' ? 'number' : 'text', step: 'any', min: 0, dir: ['phone', 'wa', 'url', 'place'].includes(type) ? 'ltr' : 'auto',
-      value: type === 'place' ? (r && r.lat != null ? `${r.lat}, ${r.lng}` : '') : old ?? (key === 'sort_order' ? (data[k] || []).length + 1 : '') });
-    input.required = !!must;
+    else if (type === 'image') input = picture(id, old, title);
+    else if (type === 'long') input = el('textarea', { id, value: old || '' });
+    else if (type === 'bool') input = el('input', { id, type: 'checkbox', className: 'switch', checked: r ? !!old : key === 'is_active' });
+    else if (type === 'profile') input = combo(id, (data.profiles || []).map(p => [p.id, [p.full_name, (p.email || p.phone || '').replace(USERS, '')].filter(Boolean).join('، ')]), old, 'بدون');
+    else if (type === 'provider') input = combo(id, (data.providers || []).map(p => [p.id, p.name]).sort((a, b) => a[1].localeCompare(b[1], 'ar')), old, 'بدون');
+    else if (type === 'category' || type === 'categoryOrNone') input = combo(id, (data.categories || []).map(c => [c.id, c.name]), old, type === 'category' ? '' : 'كل الأقسام');
+    else if (type === 'select') { const list = Object.entries(opts); if (old && !list.some(o => o[0] === old)) list.push([old, old]); input = el('select', { id }, list.map(([v, t]) => el('option', { value: v, selected: v === old }, t))); }
+    else if (['date', 'day', 'dayEnd'].includes(type)) input = el('input', { id, type: 'date', value: !old ? '' : type === 'date' ? old : new Date(old).toLocaleDateString('en-CA') });
+    else input = el('input', { id, type: type === 'number' ? 'number' : 'text', step: 'any', min: type === 'number' ? 0 : undefined, inputMode: type === 'phone' || type === 'wa' ? 'tel' : type === 'url' ? 'url' : undefined, dir: ['phone', 'wa', 'url', 'place'].includes(type) ? 'ltr' : 'auto',
+      value: type === 'place' ? (r && placed(r) ? `${r.lat}, ${r.lng}` : '') : old ?? (key === 'sort_order' ? (data[k] || []).length + 1 : '') });
+    if (type === 'place') { extra = el('a', { className: 'hint', target: '_blank', rel: 'noopener', hidden: true }, 'عرض المكان على الخريطة'); const see = () => { const p = place(input.value); extra.hidden = !p; if (p) extra.href = `https://www.google.com/maps?q=${p.lat},${p.lng}`; }; input.addEventListener('input', see); see(); }
     const first = type === 'menu' ? JSON.stringify(input.read()) : '';
-    get[key] = async out => {
-      if (type === 'menu') { const m = input.read(); if (JSON.stringify(m) !== first) out[key] = m; return; }
+    const err = el('p', { className: 'err', id: id + '_err', role: 'alert', hidden: true });
+    const box = type === 'bool' ? el('label', { className: 'tog' }, el('span', {}, title, tip && el('small', {}, tip)), input)
+      : el('div', { className: 'f' + (['long', 'image', 'place', 'menu'].includes(type) ? ' wide' : '') }, type === 'menu' ? tip && el('p', { className: 'hint' }, tip) : [el('label', { htmlFor: id }, title, need && el('span', { className: 'req', title: 'مطلوب' }, ' *')), tip && el('p', { className: 'hint' }, tip)], input, extra, err);
+    const bad = t => { err.textContent = t; err.hidden = !t; box.classList.toggle('wrong', !!t); };
+    box.addEventListener('input', () => bad('')); box.addEventListener('change', () => bad(''));
+    parts[type === 'image' ? 'pics' : type === 'menu' ? 'menu' : type === 'bool' || ASIDE.includes(key) ? 'aside' : 'main'].push(box);
+    const fill = async out => {
+      if (type === 'menu') { const m = input.read(); if (fresh ? m.length : JSON.stringify(m) !== first) out[key] = m; return; }
+      if (type === 'image') { if (input.file()) out[key] = () => upload(input.file(), { town_events: 'events', town_news: 'news', market_listings: 'market' }[k] || k); else if (input.gone() ? old : fresh && old) out[key] = input.gone() ? null : old; return; }
       const v = type === 'bool' ? input.checked : input.value.trim();
-      if (type === 'image') { if (input.files[0]) out[key] = await upload(input.files[0], { town_events:'events', town_news:'news', market_listings:'market' }[k] || k); }
-      else if (type === 'place') { if (!v) { if (r) out.lat = out.lng = null; } else { const p = place(v); if (!p) throw Error('موقع الخريطة غير صحيح أو خارج مصر'); Object.assign(out, p); } }
+      if (need && v === '') throw Error('هذه الخانة مطلوبة');
+      if (type === 'place') { if (!v) { if (r && placed(r)) [out.lat, out.lng] = NOWHERE; } else { const p = place(v); if (!p) throw Error('لم نتعرف على المكان. الصق رابط خرائط جوجل الكامل أو الإحداثيات، على أن يكون المكان داخل مصر.'); Object.assign(out, p); } }
       else if (type === 'date') out[key] = v || null;
-      else if (type === 'number') out[key] = v === '' ? 0 : Number(v);
+      else if (type === 'number') { if (v !== '' && !(Number(v) >= 0)) throw Error('اكتب رقمًا صحيحًا'); out[key] = v === '' ? 0 : Number(v); }
       else if (type === 'day') out[key] = v ? new Date(v + 'T00:00:00').toISOString() : null;
       else if (type === 'dayEnd') { out[key] = v ? new Date(v + 'T23:59:59').toISOString() : null; if (v && out.starts_at && out.starts_at > out[key]) throw Error('يجب أن يكون آخر يوم بعد تاريخ البداية'); }
       else if (['provider', 'profile', 'categoryOrNone'].includes(type)) out[key] = v || null;
       else if (type === 'phone') out[key] = latin(v);
       else if (type === 'wa') { const w = (latin(v) || out.phone || '').replace(/[^\d]/g, ''); out[key] = /^01\d{9}$/.test(w) ? '2' + w : w; }
-      else if (type === 'category') { out[key] = v; out.category_name = input.selectedOptions[0].textContent; }
+      else if (type === 'category') { out[key] = v; out.category_name = input.text(); }
       else if (type === 'url') { if (v && !/^https?:\/\//i.test(v)) throw Error('يجب أن يبدأ الرابط بـ https'); out[key] = v || null; }
       else out[key] = v;
     };
-    return type === 'menu' ? el('div', { className: 'wide' }, el('b', {}, label), input) : type === 'bool' ? el('label', { className: 'check' }, input, label)
-      : el('label', { className: ['long', 'image', 'place'].includes(type) ? 'wide' : '' }, label + (must ? ' *' : ''), extra, type === 'image' ? filePick(input) : input);
-  });
-  const ok = el('button', { className: 'main' }, r ? 'حفظ التعديل' : 'إضافة');
-  const form = el('form', { on: { async submit(e) {
-    e.preventDefault(); ok.disabled = true; ok.textContent = 'جارٍ الحفظ…';
+    read.push([fill, bad, box]);
+  }
+  let busy = false;
+  const submit = async e => {
+    e.preventDefault(); if (busy) return; busy = true; saving(true);
     try {
-      const out = {}; for (const f of Object.values(get)) await f(out);
-      if (how ? await how(out) : await save(k, r && r.id, out, r ? 'تم حفظ التعديل' : 'تمت الإضافة')) dlg.close();
-    } catch (x) { toast(x.message || 'تعذّر الحفظ'); }
-    ok.disabled = false; ok.textContent = r ? 'حفظ التعديل' : 'إضافة';
-  } } },
-    el('h2', {}, (r ? 'تعديل ' : 'إضافة ') + s.one), el('div', { className: 'form' }, ...fields),
-    el('div', { className: 'bar' }, ok, el('button', { type: 'button', on: { click: () => dlg.close() } }, 'رجوع')));
-  dlg.replaceChildren(form); dlg.showModal();
+      const out = {}; let wrong;
+      for (const [fill, bad, box] of read) try { await fill(out); bad(''); } catch (x) { bad(x.message); wrong ||= box; }
+      if (wrong) { wrong.scrollIntoView({ block: 'center', behavior: 'smooth' }); (wrong.querySelector('input,textarea,select') || wrong).focus({ preventScroll: true }); toast('يُرجى مراجعة الخانات المشار إليها'); return; }
+      try { for (const [key, v] of Object.entries(out)) if (typeof v === 'function') out[key] = await v(); } catch { toast('تعذّر رفع الصورة. تحقق من الاتصال وحاول مجددًا.'); return; }
+      const ok = how ? await how(out) : await save(k, r && !fresh ? r.id : null, out, r && !fresh ? 'تم حفظ التعديل' : 'تمت الإضافة');
+      if (ok) { dirty = false; if (here.startsWith('#/c/' + k + '/') || how) go(back); }
+    } finally { busy = false; saving(false); }
+  };
+  const kept = r && !fresh, name = kept ? r[s.name] || 'بدون اسم' : fresh && r ? 'نسخة من ' + r[s.name] : 'إضافة ' + s.one;
+  const card = (t, list, form = true) => list.length ? el('section', { className: 'card pad' }, el('h2', {}, t), form ? el('div', { className: 'form' }, list) : el('div', { className: 'fields' }, list)) : '';
+  const fact = (t, v) => v != null && v !== '' && el('div', {}, el('span', {}, t), el('b', {}, v));
+  const rest = kept && !how ? acts(k, r, true).filter(b => !b.classList.contains('icon') || b.title === 'خيارات أخرى') : [];
+  const form = el('form', { id: 'editor', noValidate: true, on: { submit, input() { dirty = true; } } },
+    el('div', { className: 'savebar head' }, el('div', {}, el('nav', { className: 'crumb', 'aria-label': 'المسار' }, el('a', { href: back }, how ? 'بانتظار موافقتك' : s.t), ic('fwd'), el('span', {}, kept ? 'تعديل' : 'إضافة')), el('h1', { tabIndex: -1 }, name, kept && !how ? pill(state(k, r)) : '')),
+      el('div', { className: 'acts' }, rest, btn('رجوع', '', () => go(back)), el('button', { id: 'keep', className: 'btn main', title: 'Ctrl + S' }, ic('check'), el('span', {}, 'حفظ')))),
+    how ? note('عند الحفظ تُطبَّق هذه البيانات على الصفحة وتظهر للجمهور مباشرة.') : r && r.review_note && r.review_state === 'rejected' ? note('سبب الرفض: ' + r.review_note) : '',
+    el('div', { className: 'editor', style: parts.aside.length || parts.pics.length || kept ? '' : 'grid-template-columns:1fr' }, el('div', {}, card('البيانات', parts.main), card('قائمة الطعام أو الأسعار', parts.menu)),
+      el('aside', {}, card('النشر', parts.aside, false), card(parts.pics.length > 1 ? 'الصور' : 'الصورة', parts.pics, false),
+        kept ? el('section', { className: 'card pad' }, el('h2', {}, 'معلومات'), el('div', { className: 'info' }, fact('أُضيف', r.created_at && ago(r.created_at)), fact('المشاهدات', r.views_count != null ? num(r.views_count) : null), fact('مرات الفتح', r.clicks_count != null ? num(r.clicks_count) : null), fact('التقييم', r.reviews_count ? `${r.rating} من 5 (${num(r.reviews_count)})` : null), fact('القلوب', r.likes_count ? num(r.likes_count) : null),
+          k === 'complaints' && [fact('النوع', r.category), fact('المكان', r.street), el('p', { style: 'white-space:pre-line' }, r.details)])) : '')));
+  $('main').replaceChildren(form);
 }
 
-// اسم المستخدم حساب بريده الداخلي على daleel.kafrsaad
-const USERS = '@daleel.kafrsaad';
+// ــــ الموافقات ــــ
+const acceptEdit = e => async patch => { if (!await save('providers', e.page.id, { ...e.changes, ...patch }, 'تمت الموافقة على التعديل، وظهر للجمهور')) return false; await db.from('provider_edits').delete().eq('id', e.id); await load(); return true; };
+const sidePic = (src, name) => safe(src) ? el('a', { className: 'side-pic', href: safe(src), target: '_blank', rel: 'noopener', title: 'عرض الصورة بالحجم الكامل' }, el('img', { src: safe(src), alt: 'الصورة المرفقة', loading: 'lazy' })) : el('div', { className: 'side-pic' }, ic(name));
+const factLine = (t, v, wide) => v != null && v !== '' && el('p', { className: wide ? 'wide' : '' }, el('span', {}, t), String(v));
+const card = (pic, tag, when, title, inside, ...bar) => el('article', { className: 'card review' + (pic ? '' : ' one') }, pic, el('div', { className: 'body' }, el('div', { className: 'tags' }, el('span', { className: 'pill plain warn' }, tag), when && ago(when)), el('h3', {}, title), inside, admin && el('div', { className: 'bar' }, bar)));
+let reviewTab = 'all';
+function postCard([k, r]) {
+  const s = SECTIONS[k];
+  const facts = s.f.filter(([key,, type]) => !['image', 'bool', 'place', 'menu'].includes(type) && key !== s.name && key !== 'status' && r[key]).map(([key, label, type]) => factLine(label.split(' (')[0], key === 'category_id' ? r.category_name || r[key] : type === 'provider' ? ((data.providers || []).find(p => p.id === r[key]) || {}).name : type === 'profile' ? person(r[key]).full_name : r[key], type === 'long'));
+  const menu = menuOf(r.menu_sections).flatMap(m => m.items.map(i => `${i.name}: ${i.price || 'بدون سعر'}`));
+  return card(sidePic(s.pic && r[s.pic], LOOK[k][0]), s.one, r.created_at, r[s.name] || 'بدون اسم', [safe(r.logo_url) && el('img', { src: safe(r.logo_url), alt: 'الصورة الشخصية', className: 'logo' }), el('div', { className: 'facts' }, facts, menu.length ? factLine('قائمة الأسعار', menu.join('\n'), true) : '')],
+    btn('موافقة', 'check', () => save(k, r.id, approve(k), 'تمت الموافقة، وظهر للجمهور'), 'good'), btn('تعديل', 'edit', () => go(`#/c/${k}/${r.id}`)), btn('رفض', 'x', () => reject(k, r), 'bad'));
+}
+// تعديل على صفحة ظاهرة: القديم بجانب الجديد، والصفحة كما هي حتى الموافقة
+function editCard(e) {
+  const old = e.page, label = Object.fromEntries(SECTIONS.providers.f.map(([k, t]) => [k, t.split(' (')[0]]));
+  const pic = (t, src) => el('figure', {}, el('figcaption', {}, t), safe(src) ? el('img', { src: safe(src), alt: t }) : el('p', {}, 'بدون صورة'));
+  return card('', 'تعديل على صفحة', e.created_at, old.name, Object.entries(e.changes).map(([k, v]) => el('div', { className: 'change' }, el('b', {}, label[k] || k), ...(
+    k.endsWith('_url') && k !== 'facebook_url' ? [el('div', { className: 'pair' }, pic('القديمة', old[k]), pic('الجديدة', v))]
+    : k === 'menu_sections' ? menuDiff(old[k], v).map(t => el('p', {}, t))
+    : k === 'has_delivery' ? [el('p', {}, v ? 'أصبحت خدمة التوصيل متوفرة' : 'لم تعد خدمة التوصيل متوفرة')]
+    : [el('p', {}, el('span', {}, 'السابق: '), String(old[k] || 'فارغ')), el('p', {}, el('span', {}, 'الجديد: '), String(v || 'فارغ'))]))),
+    btn('موافقة', 'check', () => acceptEdit(e)({}), 'good'), btn('تعديل', 'edit', () => go('#/review/edit/' + e.id)),
+    btn('رفض', 'x', () => reject('providers', old, async why => { const { data: d, error } = await db.from('provider_edits').update({ state: 'rejected', review_note: why }).eq('id', e.id).select('id'); const ok = !error && d.length; toast(ok ? 'تم الرفض' : 'تعذّر إتمام الطلب'); if (ok) await load(); return ok; }), 'bad'));
+}
+// طلب إعلان: الموافقة تنشئ الإعلان بمدته ومكانه
+function adCard(a) {
+  return card(sidePic(a.cover_url || (a.page || {}).cover_url, 'ad'), 'طلب إعلان', a.created_at, a.title, el('div', { className: 'facts' }, factLine('النشاط', (a.page || {}).name), factLine('مقدّم الطلب', a.who && [a.who.full_name, a.who.phone].filter(Boolean).join('، ')),
+    factLine('الوصف', a.subtitle), factLine('النوع', a.is_premium ? 'مميز، في الرئيسية والأقسام' : 'عادي، في الرئيسية'), factLine('المدة بالأيام', a.days), factLine('البداية', a.starts_on || 'فور الموافقة'), factLine('ملاحظة', a.note, true)),
+    btn('موافقة', 'check', () => change('ad_requests', [a.id], { state: 'approved' }, 'تمت الموافقة، وأُضيف الإعلان'), 'good'), btn('تعديل', 'edit', () => editRequest(a)),
+    btn('رفض', 'x', () => reject('ad_requests', a, why => change('ad_requests', [a.id], { state: 'rejected', review_note: why }, 'تم الرفض')), 'bad'));
+}
+function editRequest(a) {
+  const f = (t, type, v, more = {}) => { const i = el('input', { type, value: v ?? '', ...more }); return [i, el('label', { className: 'f' }, t, i)]; };
+  const [title, l1] = f('العنوان', 'text', a.title, { required: true, minLength: 3, maxLength: 80 }), [sub, l2] = f('الوصف القصير', 'text', a.subtitle), [days, l3] = f('المدة بالأيام (من 1 إلى 90)', 'number', a.days, { required: true, min: 1, max: 90 }), [from, l4] = f('تاريخ البداية', 'date', a.starts_on);
+  const top = el('input', { type: 'checkbox', className: 'switch', checked: !!a.is_premium });
+  const d = modal(el('form', { on: { async submit(e) { e.preventDefault(); if (await change('ad_requests', [a.id], { title: title.value.trim(), subtitle: sub.value.trim(), days: +days.value, starts_on: from.value || null, is_premium: top.checked }, 'تم حفظ التعديل')) d.close(); } } },
+    el('h2', {}, 'تعديل طلب الإعلان'), el('div', { className: 'form' }, l1, l2, l3, l4, el('label', { className: 'tog wide' }, el('span', {}, 'إعلان مميز'), top)), el('div', { className: 'bar' }, el('button', { className: 'btn main' }, 'حفظ'), btn('رجوع', '', () => d.close()))));
+}
+// بلاغات الأهالي، مجمّعة لكل منشور
+function reportCard(x) {
+  const s = SECTIONS[x.kind], r = (data[x.kind] || []).find(t => t.id === x.id), ids = x.all.map(t => t.id), review = x.kind === 'provider_reviews';
+  const close = t => change('content_reports', ids, { state: 'done' }, t);
+  const show = on => save(x.kind, x.id, review ? { is_hidden: !on } : on ? approve(x.kind) : { ...showing(x.kind, false), review_state: 'rejected', review_note: 'أُخفي بعد مراجعة بلاغات الأهالي' });
+  return card(sidePic(r && s.pic && r[s.pic], LOOK[x.kind][0]), `بلاغ عن ${s.one} (${x.all.length})`, x.all[0].created_at, r ? r[s.name] || 'بدون اسم' : 'حُذف هذا المنشور', el('div', { className: 'facts' }, r && factLine('المحتوى', r.comment || r.body || r.details || r.description, true), factLine('السبب', [...new Set(x.all.map(t => t.reason))].join('، '), true)),
+    r ? btn('إبقاء المنشور', 'check', async () => { if (!(review ? r.is_hidden : isOff(r)) || await show(true)) close('بقي المنشور، وأُغلقت البلاغات'); }, 'good') : btn('إغلاق البلاغ', 'check', () => close('أُغلق البلاغ')),
+    r && btn('إخفاء المنشور', 'hide', async () => { if (await show(false)) close('أُخفي المنشور، وأُغلقت البلاغات'); }, 'bad'));
+}
+function reject(k, r, how) {
+  const why = el('textarea', { required: true, 'aria-label': 'سبب الرفض', placeholder: 'اكتب السبب أو اختر من الأسباب الجاهزة' });
+  const d = modal(el('form', { on: { async submit(e) {
+    e.preventDefault();
+    if (how ? await how(why.value.trim()) : await save(k, r.id, { ...showing(k, false), ...(settings ? { review_state: 'rejected', review_note: why.value.trim() } : {}) }, 'تم الرفض')) d.close();
+  } } }, el('h2', {}, 'سبب الرفض'), el('p', { className: 'hint' }, 'يظهر هذا السبب لصاحب المنشور في صفحة «منشوراتي».'),
+    el('div', { className: 'chips' }, ['الصورة غير واضحة أو غير مناسبة', 'البيانات ناقصة أو غير صحيحة', 'مضاف من قبل في الدليل', 'محتوى غير مناسب'].map(t => btn(t, '', () => { why.value = t; }, 'small'))),
+    why, el('div', { className: 'bar' }, el('button', { className: 'btn bad' }, 'تأكيد الرفض'), btn('رجوع', '', () => d.close()))));
+}
+function drawReview() {
+  const kinds = { posts: ['منشورات', queue(), postCard], edits: ['تعديلات الصفحات', edits, editCard], ads: ['طلبات الإعلانات', requests, adCard], reports: ['بلاغات', reported(), reportCard] };
+  if (reviewTab !== 'all' && !kinds[reviewTab][1].length) reviewTab = 'all';
+  const shown = Object.entries(kinds).filter(([id]) => reviewTab === 'all' || id === reviewTab).flatMap(([, [, list, f]]) => list.map(f));
+  $('main').replaceChildren(head('بانتظار موافقتك', 'يصل كل جديد إلى هنا أولًا، ولا يظهر للجمهور إلا بعد موافقتك.'), !admin ? note('أنت في وضع العرض فقط. للموافقة أو الرفض، سجّل الدخول بحساب المدير.') : '',
+    waiting() ? el('div', { className: 'tabs', style: 'width:fit-content;margin-bottom:16px' }, [['all', 'الكل', waiting()], ...Object.entries(kinds).filter(([, x]) => x[1].length).map(([id, [t, l]]) => [id, t, l.length])].map(([id, t, n]) => el('button', { type: 'button', 'aria-pressed': String(reviewTab === id), on: { click() { reviewTab = id; draw(); } } }, t, el('small', {}, n)))) : '',
+    el('div', { className: 'reviews' }, shown.length ? shown : el('div', { className: 'card' }, ready ? empty('check', 'لا توجد طلبات قيد الانتظار. كل شيء تمت مراجعته.') : Array.from({ length: 5 }, () => el('div', { className: 'bone' })))));
+}
+
+// ــــ فريق الإدارة: لكل شخص صلاحياته وحده، وقاعدة البيانات هي التي تطبقها ــــ
+const ROLES = { supervisor: 'مشرف', monitor: 'مراقب' };
+const DUTIES = { pages: 'الأنشطة: الموافقة على المتاجر والصفحات وتعديلاتها، وإخفاؤها، وإزالة صورها', posts: 'العروض والسوق والمناسبات والوظائف: الموافقة والإخفاء', stories: 'القصص: الموافقة والإزالة', comments: 'التعليقات: إخفاء المخالف منها', reports: 'البلاغات: مراجعتها وإغلاقها', ads: 'الإعلانات: الموافقة على طلبات الإعلانات', verify: 'التوثيق: منح نجمة التوثيق وسحبها' };
+const START = { supervisor: ['pages', 'posts', 'stories', 'comments', 'reports'], monitor: ['stories', 'comments', 'reports'] };
+function memberForm(p) {
+  const old = (team || []).find(m => m.user_id === p.id), boxes = {};
+  const role = el('select', { id: 'role' }, Object.entries(ROLES).map(([v, t]) => el('option', { value: v, selected: !!old && old.role === v }, t)));
+  const list = Object.entries(DUTIES).map(([k, t]) => { const [a, b] = t.split(': '); boxes[k] = el('input', { type: 'checkbox', className: 'switch', checked: old ? old.can[k] === true : START.supervisor.includes(k) }); return el('label', { className: 'tog' }, el('span', {}, a, el('small', {}, b)), boxes[k]); });
+  role.addEventListener('change', () => { for (const [k, b] of Object.entries(boxes)) b.checked = START[role.value].includes(k); });
+  const done = (error, t) => { toast(error ? 'تعذّر الحفظ. سجّل الدخول بحساب المدير، ثم حاول مجددًا.' : t); if (!error) { d.close(); load(); } };
+  const d = modal(el('form', { on: { async submit(e) {
+    e.preventDefault();
+    const { error } = await db.from('team_members').upsert({ user_id: p.id, role: role.value, can: Object.fromEntries(Object.entries(boxes).map(([k, b]) => [k, b.checked])) });
+    done(error, 'حُفظت صلاحيات ' + (p.full_name || 'العضو'));
+  } } }, el('h2', {}, p.full_name || p.email || 'عضو'), el('p', { className: 'hint' }, 'الإعلانات والتوثيق غير مفعّلين لأي عضو حتى تختارهما بنفسك.'),
+    el('div', { className: 'f', style: 'margin:16px 0 8px' }, el('label', { htmlFor: 'role' }, 'الصفة'), role), list,
+    el('div', { className: 'bar' }, el('button', { className: 'btn main' }, 'حفظ'), btn('رجوع', '', () => d.close()),
+      old && btn('إخراج من الفريق', '', async () => { if (!await ask('هل تريد إخراجه من الفريق؟', 'تتوقف صلاحياته فورًا، ويبقى حسابه كما هو.', 'إخراج من الفريق')) return; const { error } = await db.from('team_members').delete().eq('user_id', p.id); done(error, 'خرج من الفريق'); }, 'bad'))));
+}
+function drawTeam() {
+  const title = head('فريق الإدارة', 'يعمل المشرف والمراقب من داخل التطبيق، في صفحة «إدارة الدليل» من حسابه. ما يزيله أحدهم يختفي عن الناس، ويبقى عندك ويمكنك إظهاره.');
+  if (!ready) return bones();
+  if (!team) return $('main').replaceChildren(title, note('تعذّر تحميل بيانات الفريق. اضغط زر التحديث أعلى الصفحة.'));
+  const face = p => el('span', { className: 'avatar' }, (p.full_name || '؟').trim()[0]), KIND = { ...Object.fromEntries(POSTS.map(k => [k, SECTIONS[k].one])), provider_reviews: 'تعليق', ad_requests: 'طلب إعلان', content_reports: '' };
+  const found = el('div'), search = el('input', { type: 'search', placeholder: 'اكتب اسم الشخص أو بريده أو هاتفه', 'aria-label': 'بحث عن عضو', on: { input() {
+    const q = plainText(search.value).trim(), hits = q.length < 2 ? [] : (data.profiles || []).filter(p => p.role !== 'admin' && !team.some(m => m.user_id === p.id) && plainText([p.full_name, p.email, p.phone].join(' ')).includes(q)).slice(0, 8);
+    found.replaceChildren(...hits.map(p => el('div', { className: 'item' }, face(p), el('div', {}, el('b', {}, p.full_name || 'بدون اسم'), el('small', {}, [p.email, p.phone].filter(Boolean).join(' • '))), btn('ضم إلى الفريق', 'plus', () => memberForm(p), 'good small'))));
+    if (q.length > 1 && !hits.length) found.append(el('p', { className: 'hint', style: 'padding:12px 0' }, 'لا توجد نتائج. يجب أن يكون لديه حساب في التطبيق أولًا.'));
+  } } });
+  $('main').replaceChildren(title, el('div', { className: 'cols' }, el('div', { className: 'stack' },
+    el('section', { className: 'card pad' }, el('h2', {}, 'الأعضاء'), team.length ? team.map(m => { const p = person(m.user_id); return el('div', { className: 'item long' }, face(p), el('div', {}, el('b', {}, p.full_name || 'بدون اسم'), el('small', {}, Object.keys(DUTIES).filter(k => m.can[k] === true).map(k => DUTIES[k].split(':')[0]).join('، ') || 'بلا صلاحيات')), el('span', { className: 'pill good' }, ROLES[m.role]), btn('الصلاحيات', '', () => memberForm(p), 'small')); }) : el('p', { className: 'hint' }, 'لا يوجد أعضاء في الفريق بعد.')),
+    el('section', { className: 'card pad' }, el('h2', {}, 'إضافة عضو'), el('div', { className: 'searchbox', style: 'margin:10px 0' }, ic('search'), search), found)),
+    el('section', { className: 'card pad' }, el('h2', {}, 'ما فعله الفريق'), log.length ? log.map(x => el('div', { className: 'item' }, /إخفاء|رفض|إزالة|سحب/.test(x.did) ? chip('h3', 'hide') : chip('h2', 'check'), el('div', {}, el('b', {}, [x.did, KIND[x.kind]].filter(Boolean).join(': ')), el('small', {}, [person(x.user_id).full_name, x.title].filter(Boolean).join(' • '))), el('span', { className: 'count' }, ago(x.created_at)))) : el('p', { className: 'hint' }, 'لا توجد أعمال مسجلة بعد.'))));
+}
+
+// ــــ الإعدادات: يُحفظ كل مفتاح فور تغييره ــــ
+function drawSettings() {
+  if (!ready) return bones();
+  if (!settings) return $('main').replaceChildren(head('الإعدادات'), note('تعذّر تحميل الإعدادات. اضغط زر التحديث أعلى الصفحة.'));
+  const put = async (key, value) => { const { data: out, error } = await db.from('app_settings').update({ value }).eq('key', key).select('key'); const ok = !error && out.length > 0; toast(ok ? 'تم الحفظ' : 'تعذّر الحفظ'); return ok; };
+  const tog = (title, tip, on, next) => el('label', { className: 'tog' }, el('span', {}, title, tip && el('small', {}, tip)), el('input', { type: 'checkbox', className: 'switch', checked: on, on: { async change(e) { const i = e.target, value = next(i.checked); i.disabled = true; if (await put('review', value)) settings = value; else i.checked = !i.checked; i.disabled = false; } } }));
+  const n = (k, t, d) => el('label', { className: 'f' }, t, el('input', { type: 'number', name: k, min: 1, required: true, value: (trust || {})[k] ?? d }));
+  const word = el('input', { placeholder: 'كلمة جديدة', 'aria-label': 'كلمة جديدة', maxLength: 40, minLength: 2, required: true });
+  $('main').replaceChildren(head('الإعدادات', 'يُحفظ كل اختيار فور تغييره.'), el('div', { className: 'cols' }, el('div', { className: 'stack' },
+    el('section', { className: 'card pad' }, el('h2', {}, 'ما يحتاج إلى موافقتك'), el('p', { className: 'hint' }, 'تحتاج الأنشطة إلى موافقتك دائمًا. أوقف أي مفتاح لينشر أصحابه مباشرة.'), [...POSTS.slice(1), 'daily_prices'].map(k => tog(k === 'daily_prices' ? 'أسعار البقالة والخضار اليومية' : SECTIONS[k].t, '', settings[k] !== false, on => ({ ...settings, [k]: on })))),
+    el('section', { className: 'card pad' }, el('h2', {}, 'التعليقات والحسابات'), tog('السماح بكتابة التعليقات', 'عند الإيقاف يبقى التقييم بالنجوم متاحًا، وتبقى التعليقات السابقة ظاهرة.', settings.comments_off !== true, on => ({ ...settings, comments_off: !on })),
+      tog('النشر بحساب جوجل فقط للحسابات الجديدة', 'فعّله بعد تشغيل الدخول بحساب جوجل. الحسابات السابقة لا تتأثر به.', !!settings.google_only_since, on => { const v = { ...settings }; delete v.google_only_since; if (on) v.google_only_since = new Date().toISOString(); return v; }))),
+    el('div', { className: 'stack' }, el('section', { className: 'card pad' }, el('h2', {}, 'نجمة التوثيق والعروض المباشرة'), el('p', { className: 'hint' }, 'تحصل الصفحة على النجمة منك، أو تلقائيًا عند بلوغ التقييمات والقلوب معًا. وتظهر عروض الصفحة الموثّقة مباشرة عند بلوغ عدد المنشورات أو القلوب.'),
+      el('form', { on: { async submit(e) { e.preventDefault(); const value = Object.fromEntries([...new FormData(e.target)].map(([k, v]) => [k, Math.max(1, Math.round(+v))])); if (await put('trust', value)) trust = value; } } }, el('div', { className: 'form' }, n('stars', 'النجمة: عدد تقييمات 5 نجوم', 150), n('likes', 'النجمة: عدد القلوب', 100), n('posts', 'العرض المباشر: عدد المنشورات', 10), n('post_likes', 'العرض المباشر: أو عدد القلوب', 50)), el('div', { className: 'inline' }, el('button', { className: 'btn main' }, 'حفظ الأعداد')))),
+      el('section', { className: 'card pad' }, el('h2', {}, `الكلمات الممنوعة (${words.length})`), el('p', { className: 'hint' }, 'لا يُقبل أي تعليق أو منشور يحتوي على إحدى هذه الكلمات. اضغط على الكلمة لحذفها.'),
+        el('div', { className: 'words' }, words.map(w => el('button', { type: 'button', title: 'حذف من القائمة', on: { async click() { const { error } = await db.from('blocked_words').delete().eq('word', w); toast(error ? 'تعذّر الحذف' : 'تم الحذف'); if (!error) load(); } } }, w, ic('x')))),
+        el('form', { className: 'inline', on: { async submit(e) { e.preventDefault(); const { error } = await db.from('blocked_words').insert({ word: word.value.trim() }); toast(error ? 'تعذّر الحفظ' : 'تمت الإضافة'); if (!error) load(); } } }, word, el('button', { className: 'btn main' }, 'إضافة'))))));
+}
+
+// ــــ البحث السريع في كل شيء ــــ
+function palette() {
+  if ($('palette')) return;
+  let at = 0, hits = [];
+  const list = el('div', { className: 'hits' }), input = el('input', { type: 'search', placeholder: 'ابحث في اللوحة كلها', 'aria-label': 'ابحث في اللوحة كلها' });
+  const pages = [['الرئيسية', 'home', '#/'], ['بانتظار موافقتك', 'inbox', '#/review'], ...Object.entries(SECTIONS).filter(([, s]) => admin || !s.secret).map(([k, s]) => [s.t, LOOK[k][0], '#/c/' + k]), ...(admin ? [['فريق الإدارة', 'team', '#/team'], ['الإعدادات', 'gear', '#/settings']] : [])];
+  const paint = () => {
+    const q = plainText(input.value).trim(); at = 0;
+    hits = q ? pages.filter(p => plainText(p[0]).includes(q)).map(([t, i, h]) => [t, 'صفحة', chip('h1', i), h]) : pages.slice(0, 8).map(([t, i, h]) => [t, '', chip('h1', i), h]);
+    if (q.length > 1) for (const [k, s] of Object.entries(SECTIONS)) { if (k === 'provider_reviews' || !admin && s.secret) continue; for (const r of data[k] || []) { if (hits.length > 24) break; if (matches(k, r, q)) hits.push([r[s.name] || 'بدون اسم', s.t, thumb(r[s.pic], LOOK[k][0]), admin && !s.noEdit ? `#/c/${k}/${r.id}` : '#/c/' + k, () => { if (!admin || s.noEdit) { VIEW[k] = undefined; view(k).q = r[s.name] || ''; } }]); } }
+    list.replaceChildren(...(hits.length ? hits.map(([t, sub, pic, h, f], i) => el('a', { className: 'item' + (i ? '' : ' on'), href: h, on: { click(e) { e.preventDefault(); d.close(); f && f(); go(h); } } }, pic, el('div', {}, el('b', {}, t), sub && el('small', {}, sub)))) : [empty('search', 'لا توجد نتائج مطابقة.')]));
+  };
+  input.addEventListener('input', paint);
+  input.addEventListener('keydown', e => { const a = [...list.querySelectorAll('a')]; if (!a.length) return; if (/Arrow(Up|Down)/.test(e.key)) { e.preventDefault(); a[at].classList.remove('on'); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + a.length) % a.length; a[at].classList.add('on'); a[at].scrollIntoView({ block: 'nearest' }); } else if (e.key === 'Enter') { e.preventDefault(); a[at].click(); } });
+  const d = modal(el('div', { className: 'searchbox' }, ic('search'), input), list); d.id = 'palette'; paint(); input.focus();
+}
+
+// ــــ الدخول والتشغيل ــــ
 const loginEmail = v => { v = v.trim().toLowerCase(); return v.includes('@') ? v : v + USERS; };
 function enter(session) {
   admin = session?.user?.app_metadata?.role === 'admin';
-  $('login').hidden = true; $('app').hidden = false; $('refresh').hidden = false; $('out').hidden = false;
-  $('out').textContent = session ? 'خروج' : 'دخول المدير';
-  $('who').textContent = session ? (admin ? 'مدير: ' : 'حساب بدون صلاحية المدير: ') + session.user.email.replace(USERS, '') : 'عرض فقط';
-  draw(); load();
+  $('login').hidden = true; $('app').hidden = false;
+  const name = session ? session.user.email.replace(USERS, '') : 'زائر';
+  $('meName').textContent = name; $('meFace').textContent = name[0].toUpperCase(); $('meRole').textContent = admin ? 'مدير' : session ? 'بدون صلاحية المدير' : 'عرض فقط';
+  $('out').title = session ? 'تسجيل الخروج' : 'دخول المدير'; $('out').setAttribute('aria-label', $('out').title);
+  here = location.hash || '#/'; draw(); load();
+  if (session) db.from('profiles').select('full_name').eq('id', session.user.id).maybeSingle().then(({ data: d }) => { if (!d) return; me = d; $('meName').textContent = d.full_name || name; $('meFace').textContent = ($('meName').textContent)[0]; if (now()[0] === 'home') draw(); });
 }
-$('login').addEventListener('submit', async e => {
-  e.preventDefault(); $('loginError').hidden = true;
-  const { data: d, error } = await db.auth.signInWithPassword({ email: loginEmail($('email').value), password: $('pass').value });
+for (const n of document.querySelectorAll('[data-ic]')) n.prepend(ic(n.dataset.ic));
+function theme(t) { document.documentElement.dataset.theme = t; $('theme').replaceChildren(ic(t === 'dark' ? 'sun' : 'moon')); $('theme').title = t === 'dark' ? 'المظهر الفاتح' : 'المظهر الداكن'; $('theme').setAttribute('aria-label', $('theme').title); }
+theme(document.documentElement.dataset.theme);
+$('theme').addEventListener('click', () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; theme(t); try { localStorage.setItem('daleel-theme', t); } catch {} });
+$('see').addEventListener('click', () => { const p = $('pass'), on = p.type === 'password'; p.type = on ? 'text' : 'password'; $('see').replaceChildren(ic(on ? 'hide' : 'eye')); $('see').title = on ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'; $('see').setAttribute('aria-label', $('see').title); });
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault(); const b = $('enter'); $('loginError').hidden = true; b.disabled = true; b.textContent = 'جارٍ الدخول…';
+  const { data: d, error } = await db.auth.signInWithPassword({ email: loginEmail($('email').value), password: $('pass').value }).catch(error => ({ error }));
+  b.disabled = false; b.textContent = 'دخول';
   if (error) { $('loginError').textContent = /invalid/i.test(error.message) ? 'اسم المستخدم أو كلمة المرور غير صحيحة.' : 'تعذّر تسجيل الدخول. تحقق من الاتصال وحاول مجددًا.'; $('loginError').hidden = false; return; }
   $('pass').value = ''; enter(d.session);
 });
 $('peek').addEventListener('click', () => enter(null));
 $('refresh').addEventListener('click', () => load());
-$('out').addEventListener('click', async () => { await db.auth.signOut(); location.reload(); });
+$('find').addEventListener('click', palette);
+$('burger').addEventListener('click', () => { document.body.classList.add('nav-open'); $('nav').querySelector('[aria-current=page]')?.focus(); });
+$('veil').addEventListener('click', () => document.body.classList.remove('nav-open'));
+$('nav').addEventListener('click', e => { if (e.target.closest('a')) document.body.classList.remove('nav-open'); });
+$('out').addEventListener('click', async () => { if (dirty && !await ask('هل تريد الخروج دون حفظ؟', 'لديك تعديلات لم تُحفظ بعد، وستفقدها عند الخروج.', 'خروج دون حفظ')) return; dirty = false; await db.auth.signOut(); history.replaceState(null, '', location.pathname); location.reload(); });
+addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.code === 'KeyK' && !$('app').hidden) { e.preventDefault(); palette(); }
+  if ((e.ctrlKey || e.metaKey) && e.code === 'KeyS' && editing) { e.preventDefault(); $('editor')?.requestSubmit(); }
+  if (e.key === 'Escape') document.body.classList.remove('nav-open');
+});
+// بعد غياب خمس دقائق تُحدَّث البيانات تلقائيًا
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ready && !editing && Date.now() - loadedAt > 3e5) load(); });
 if (!db) { $('loginError').textContent = 'تحتاج اللوحة إلى اتصال بالإنترنت. تحقق من الاتصال ثم أعد فتحها.'; $('loginError').hidden = false; }
 else db.auth.getSession().then(({ data: d }) => { if (d.session) enter(d.session); });
 </script>

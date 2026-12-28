@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>دليل كفر سعد البلد</title>
+<link rel="icon" href="../assets/icon.08ba00a8.png">
+<link rel="stylesheet" href="../assets/privacy.6d9a3473.css">
+<style>
+body{min-height:100svh;display:flex;flex-direction:column}
+main{flex:1;width:min(100% - 32px,460px);margin:22px auto;text-align:center}
+.shop{background:light-dark(#fff,#28253b);border-radius:28px;overflow:hidden;box-shadow:0 14px 44px rgba(40,30,110,.12);padding-bottom:22px}
+.cover{height:190px;background:linear-gradient(160deg,#6b60e6,#5a4fd8);display:block;width:100%;object-fit:cover}
+.face{width:92px;height:92px;border-radius:28px;object-fit:cover;margin:-46px auto 0;display:block;background:#ebe9fd;position:relative}
+.shop h1{font-size:25px;margin:14px 18px 2px}
+.shop p{margin:4px 22px;font-size:15px;color:var(--quiet)}
+.acts{display:flex;gap:10px;margin:18px 18px 0}
+.acts a,.open{flex:1;display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:17px;text-decoration:none;font-weight:700}
+.call{background:#e2f6ea;color:#0b6b3d}.wa{background:#25d366;color:#06301a}
+.open{background:#dcd9f9;color:#3a309c;margin:10px 18px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="band field"><div class="in"><nav class="top"><a class="name" href="../"><img src="../assets/logo.e6a0488e.png" alt="">دليل كفر سعد البلد</a></nav></div></header>
+<main>
+<p id="wait" role="status">جارٍ فتح الصفحة</p>
+<article class="shop" id="shop" hidden>
+<img class="cover" id="cover" alt=""><img class="face" id="face" alt="" hidden>
+<h1 id="name"></h1><p id="what"></p><p id="where"></p><p id="hours"></p>
+<div class="acts"><a class="call" id="call">اتصال</a><a class="wa" id="wa" rel="noopener">واتساب</a></div>
+<a class="open" id="open">فتح في التطبيق</a>
+</article>
+</main>
+<script>
+(async () => {
+  const id = location.search.slice(1).split('&')[0], $ = i => document.getElementById(i);
+  const say = t => { $('wait').textContent = t; };
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return say('هذا الرابط غير مكتمل.');
+  const api = 'https://eqpczgghnmlpceeldmot.supabase.co/rest/v1/providers?status=eq.approved&id=eq.' + id + '&select=name,specialty,category_name,address,working_hours,phone,whatsapp,cover_url,logo_url';
+  let p;
+  try {
+    const r = await fetch(api, { headers: { apikey: 'sb_publishable_pZ2jdgsTaICjSKCm55eDTQ_ChpM557p' } });
+    if (!r.ok) throw 0;
+    p = (await r.json())[0];
+  } catch { return say('تعذّر فتح الصفحة. يُرجى التحقق من الاتصال والمحاولة مجددًا.'); }
+  if (!p) return say('هذه الصفحة لم تعد متاحة.');
+  const put = (i, t) => { $(i).textContent = t || ''; $(i).hidden = !t; }, pic = u => /^https:\/\//.test(u || '');
+  document.title = p.name + '، دليل كفر سعد البلد';
+  put('name', p.name); put('what', p.specialty || p.category_name); put('where', p.address); put('hours', p.working_hours);
+  if (pic(p.cover_url)) $('cover').src = p.cover_url;
+  $('cover').onerror = e => e.target.removeAttribute('src');
+  if (pic(p.logo_url)) { $('face').src = p.logo_url; $('face').hidden = false; $('face').onerror = e => { e.target.hidden = true; }; }
+  const digits = t => String(t || '').replace(/\D/g, ''), tel = digits(p.phone), wa = digits(p.whatsapp || p.phone);
+  $('call').hidden = !tel; $('call').href = 'tel:' + tel;
+  // أرقام الموبايل المصرية فقط عليها واتساب
+  $('wa').hidden = !/^(2?01)\d{9}$/.test(wa); $('wa').href = 'https://wa.me/' + (wa[0] === '0' ? '2' + wa : wa);
+  $('open').hidden = !/Android/i.test(navigator.userAgent);
+  $('open').href = 'kafrsaad://provider/' + id;
+  $('wait').hidden = true; $('shop').hidden = false;
+})();
+</script>
+</body>
+</html>

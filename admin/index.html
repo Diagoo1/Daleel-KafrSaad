@@ -339,6 +339,27 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}input[type=num
 .gin{padding:18px 20px 22px;display:grid;gap:8px;justify-items:center}.gin b{font-size:18px;line-height:1.5}.gin p{color:var(--muted);line-height:1.75;font-size:14.5px;overflow-wrap:anywhere}.gin span{margin-top:6px;padding:6px 14px;border-radius:14px;color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,var(--card));font-size:14px}
 .gstate{text-align:center;color:var(--muted);font-size:13.5px;margin-top:16px}
 @media(max-width:420px){.grow{gap:12px}}
+/* التحقق بخطوتين */
+[hidden]{display:none!important}
+.otp{--c:min(46px,calc((100vw - 160px)/6));--g:7px;position:relative;margin:4px auto;padding:7px;height:calc(var(--c) + 20px);width:calc(var(--c)*6 + var(--g)*5 + 14px);border-radius:99px;background:var(--card);box-shadow:0 10px 28px rgba(40,34,90,.13),0 0 0 1px var(--soft);transition:width .4s cubic-bezier(.3,1.35,.5,1),background .3s;display:grid;place-items:center}
+.otp .cells{display:flex;gap:var(--g);height:100%;width:100%;position:relative;transition:opacity .2s}
+.otp .cells>*{flex:none;width:var(--c);border-radius:13px}.otp .cells>i:nth-of-type(1){border-radius:26px 13px 13px 26px}.otp .cells>i:nth-of-type(6){border-radius:13px 26px 26px 13px}
+.otp i{background:var(--soft);display:grid;place-items:center;font-style:normal;font-size:23px;overflow:hidden;transition:background .2s}.otp i b{animation:otp-in .2s ease-out}
+.otp u{position:absolute;inset-block:0;left:0;z-index:1;border:2.2px solid var(--accent);transform:translateX(calc(var(--i)*(var(--c) + var(--g))));transition:transform .24s cubic-bezier(.3,1.4,.5,1),opacity .15s,border-radius .2s}
+.otp u[style*="--i: 0"],.otp u[style*="--i:0"]{border-radius:26px 13px 13px 26px}.otp u[style*="--i: 5"],.otp u[style*="--i:5"]{border-radius:13px 26px 26px 13px}
+.otp.full u,.otp:not(:focus-within) u{opacity:0}
+.otp input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:text;padding:0;border:0}
+.otp .word{position:absolute;inset:0;display:flex;direction:rtl;align-items:center;justify-content:center;gap:10px;font-size:15px;opacity:0;transition:opacity .22s;pointer-events:none}
+.otp[data-s=wait]{width:200px}.otp[data-s=ok]{width:212px;background:#1DB054;color:#fff}.otp:is([data-s=wait],[data-s=ok]) .cells{opacity:0;position:absolute;overflow:hidden}.otp:is([data-s=wait],[data-s=ok]) .word{opacity:1}.otp[data-s=ok] .word svg{color:#fff}
+.otp em{width:18px;height:18px;border-radius:50%;border:2.4px solid var(--soft2);border-top-color:var(--accent);animation:otp-spin .8s linear infinite}
+.otp[data-s=bad]{animation:otp-shake .4s}.otp[data-s=bad] i{background:#f9e1e1;color:#dc3f4c}.otp[data-s=bad] i b{animation:otp-fall .3s .4s ease-in forwards}
+.otp s{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:2px;pointer-events:none}
+#codeForm{width:min(400px,calc(100vw - 48px));margin:0 auto}#codeForm>*{min-width:0}.otp-say{min-height:42px;margin:6px 0 0;text-align:center;font-size:13px;line-height:1.6;color:var(--bad)}
+@keyframes otp-in{from{opacity:0;transform:translateY(35%)}}@keyframes otp-fall{to{opacity:0;transform:translateY(90%)}}@keyframes otp-spin{to{transform:rotate(1turn)}}@keyframes otp-shake{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+.guard .item>.btn{flex:none}.guardbox{width:min(460px,calc(100vw - 24px))}
+.gstep{display:flex;gap:12px;margin:14px 0}.gstep>b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);font-size:14px}.gstep>div{flex:1;min-width:0}.gstep p{margin:2px 0 10px}
+.qr{background:#fff;border-radius:20px;padding:12px;width:196px;margin:0 auto 10px}.qr img{display:block;width:100%}
+.gstep details{font-size:13px}.gstep summary{cursor:pointer}.gstep code{display:block;overflow-wrap:anywhere;padding:8px 0;font-size:14px;text-align:left}
 </style>
 </head>
 <body>
@@ -686,7 +707,7 @@ function drawNav() {
   const nav = $('nav'), y = nav.scrollTop;
   nav.replaceChildren(a('#/', 'home', 'الرئيسية', page === 'home'), a('#/review', 'inbox', 'بانتظار موافقتك', page === 'review', n, true),
     ...GROUPS.flatMap(([t, keys]) => { const show = keys.filter(x => admin || !SECTIONS[x].secret); return show.length ? [el('p', {}, t), ...show.map(x => a('#/c/' + x, LOOK[x][0], SECTIONS[x].t, page === 'c' && k === x, (data[x] || []).length, false, HUE[x]))] : []; }),
-    ...(admin ? [el('p', {}, 'الإدارة'), a('#/team', 'team', 'فريق الإدارة', page === 'team', (team || []).length), a('#/games', 'spark', 'الألعاب', page === 'games'), a('#/settings', 'gear', 'الإعدادات', page === 'settings')] : []));
+    ...(admin ? [el('p', {}, 'الإدارة'), a('#/team', 'team', 'فريق الإدارة', page === 'team', (team || []).length), a('#/games', 'spark', 'الألعاب', page === 'games'), a('#/settings', 'gear', 'الإعدادات', page === 'settings'), a('#/security', 'lock', 'حماية الحساب', page === 'security')] : []));
   nav.scrollTop = y; navAt = glide(nav, nav.querySelector('[aria-current=page]'), navAt);
   document.title = (n && admin ? `(${n}) ` : '') + 'لوحة تحكم دليل كفر سعد البلد';
 }
@@ -698,6 +719,7 @@ function draw() {
   if (page === 'team' && admin) return drawTeam();
   if (page === 'games' && admin) return drawGames();
   if (page === 'settings' && admin) return drawSettings();
+  if (page === 'security' && admin) return drawSecurity();
   if (page === 'c' && SECTIONS[k] && (admin || !SECTIONS[k].secret)) {
     if (!id || !admin) return drawList(k);
     if (!ready) return bones();
@@ -708,7 +730,7 @@ function draw() {
   drawHome();
 }
 const bones = () => $('main').replaceChildren(el('div', { className: 'card' }, Array.from({ length: 8 }, (_, i) => el('div', { className: 'bone', style: `width:${88 - i % 3 * 17}%` }))));
-const pageIcon = () => { const [p, k] = now(); return p === 'c' ? chip(k) : p === 'review' ? chip('h4', 'inbox') : p === 'team' ? chip('h1', 'team') : p === 'games' ? chip('h5', 'spark') : p === 'settings' ? chip('h1', 'gear') : ''; };
+const pageIcon = () => { const [p, k] = now(); return p === 'c' ? chip(k) : p === 'review' ? chip('h4', 'inbox') : p === 'team' ? chip('h1', 'team') : p === 'games' ? chip('h5', 'spark') : p === 'settings' ? chip('h1', 'gear') : p === 'security' ? chip('h2', 'lock') : ''; };
 const head = (title, hint, ...acts) => el('div', { className: 'head' }, el('div', {}, el('h1', { tabIndex: -1 }, pageIcon(), title), hint && el('p', { className: 'hint' }, hint)), acts.length ? el('div', { className: 'acts' }, ...acts) : '');
 const note = t => el('p', { className: 'note' }, ic('warn'), t);
 const empty = (name, t) => el('div', { className: 'empty' }, chip('h1', name), el('p', {}, t));
@@ -1300,7 +1322,7 @@ function palette() {
   if ($('palette')) return;
   let at = 0, hits = [];
   const list = el('div', { className: 'hits' }), input = el('input', { type: 'search', placeholder: 'ابحث في اللوحة كلها', 'aria-label': 'ابحث في اللوحة كلها' });
-  const pages = [['الرئيسية', 'home', '#/'], ['بانتظار موافقتك', 'inbox', '#/review'], ...Object.entries(SECTIONS).filter(([, s]) => admin || !s.secret).map(([k, s]) => [s.t, LOOK[k][0], '#/c/' + k]), ...(admin ? [['فريق الإدارة', 'team', '#/team'], ['الإعدادات', 'gear', '#/settings']] : [])];
+  const pages = [['الرئيسية', 'home', '#/'], ['بانتظار موافقتك', 'inbox', '#/review'], ...Object.entries(SECTIONS).filter(([, s]) => admin || !s.secret).map(([k, s]) => [s.t, LOOK[k][0], '#/c/' + k]), ...(admin ? [['فريق الإدارة', 'team', '#/team'], ['الألعاب', 'spark', '#/games'], ['الإعدادات', 'gear', '#/settings'], ['حماية الحساب', 'lock', '#/security']] : [])];
   const paint = () => {
     const q = plainText(input.value).trim(); at = 0;
     hits = q ? pages.filter(p => plainText(p[0]).includes(q)).map(([t, i, h]) => [t, 'صفحة', chip('h1', i), h]) : pages.slice(0, 8).map(([t, i, h]) => [t, '', chip('h1', i), h]);
@@ -1310,6 +1332,79 @@ function palette() {
   input.addEventListener('input', paint);
   input.addEventListener('keydown', e => { const a = [...list.querySelectorAll('a')]; if (!a.length) return; if (/Arrow(Up|Down)/.test(e.key)) { e.preventDefault(); a[at].classList.remove('on'); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + a.length) % a.length; a[at].classList.add('on'); a[at].scrollIntoView({ block: 'nearest' }); } else if (e.key === 'Enter') { e.preventDefault(); a[at].click(); } });
   const d = modal(el('div', { className: 'searchbox' }, ic('search'), input), list); d.id = 'palette'; paint(); input.focus();
+}
+
+// ــــ التحقق بخطوتين: كلمة المرور، ثم رمز من هاتف المدير. القاعدة نفسها ترفض حساب المدير بدونه ــــ
+// كبسولة الرمز: ست خانات ينزلق بينها الإطار، ثم «جارٍ التحقق»، ثم خطأ أحمر أو نجاح أخضر. check تعيد نص الخطأ أو لا شيء
+function codePill(check, done, say) {
+  const cells = Array.from({ length: 6 }, () => el('i', {})), frame = el('u', {}), word = el('span', { className: 'word' });
+  const input = el('input', { inputMode: 'numeric', autocomplete: 'one-time-code', maxLength: 12, dir: 'ltr', 'aria-label': 'الرمز المكوّن من 6 أرقام' });
+  const pill = el('div', { className: 'otp', dir: 'ltr' }, el('div', { className: 'cells' }, frame, ...cells), word, input);
+  const paint = () => { const v = input.value; cells.forEach((c, i) => { if (c.textContent !== (v[i] || '')) c.replaceChildren(v[i] ? el('b', {}, v[i]) : ''); }); frame.style.setProperty('--i', Math.min(v.length, 5)); pill.classList.toggle('full', v.length > 5); };
+  const state = (s, ...w) => { pill.dataset.s = s; word.replaceChildren(...w); input.disabled = s !== 'input'; };
+  input.addEventListener('input', async () => {
+    input.value = input.value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, '').slice(0, 6); paint(); if (input.value.length === 1) say('');
+    if (input.value.length < 6) return;
+    say(''); state('wait', el('em', {}), 'جارٍ التحقق');
+    const [bad] = await Promise.all([check(input.value), new Promise(r => setTimeout(r, 600))]);
+    if (bad) { say(bad); state('bad'); setTimeout(() => { input.value = ''; paint(); state('input'); input.focus(); }, 750); return; }
+    state('ok', ic('check'), 'تم التحقق بنجاح');
+    if (!still.matches) for (let i = 0; i < 36; i++) { const a = i / 36 * 2 * Math.PI, d = 46 + Math.random() * 54, p = el('s', { style: `background:${['#1DB054', '#7FD3A6', '#0E7F3D', '#A3E635'][i % 4]}` }); pill.append(p); p.animate([{ transform: `translate(${Math.cos(a) * 60}px,${Math.sin(a) * 16}px)`, opacity: 1 }, { transform: `translate(${Math.cos(a) * (62 + d)}px,${Math.sin(a) * (20 + d * .6)}px) rotate(120deg)`, opacity: 1, offset: .5 }, { transform: `translate(${Math.cos(a) * (62 + d)}px,${Math.sin(a) * (20 + d * .6) + 56}px) rotate(260deg)`, opacity: 0 }], { duration: 950, easing: 'ease-out' }).finished.catch(() => {}).then(() => p.remove()); }
+    setTimeout(done, 1000);
+  });
+  state('input'); paint(); pill.start = () => input.focus({ preventScroll: true }); return pill;
+}
+const codeError = e => /invalid|expired/i.test(e?.message || '') ? 'الرمز غير صحيح أو انتهت مدته. اكتب الرمز الظاهر الآن.' : /rate|many/i.test(e?.message || '') ? 'محاولات كثيرة. انتظر دقيقة ثم حاول مجددًا.' : 'تعذّر التحقق. تأكد من الاتصال وحاول مجددًا.';
+const factorsNow = async () => { const { data: d, error } = await db.auth.mfa.listFactors(); return error ? null : d.totp.filter(f => f.status === 'verified'); };
+// يعود بصواب حين يكون الدخول مكتملًا
+async function secondStep(session) {
+  if (session?.user?.app_metadata?.role !== 'admin') return true;
+  const list = await factorsNow(); if (!list?.length) return true;
+  const { data: l } = await db.auth.mfa.getAuthenticatorAssuranceLevel(); if (l?.currentLevel === 'aal2') return true;
+  return new Promise(done => {
+    const bad = el('p', { className: 'otp-say', role: 'alert' }), end = ok => { form.remove(); $('loginForm').hidden = false; done(ok); };
+    const pill = codePill(async code => {
+      let error; for (const f of list) { ({ error } = await db.auth.mfa.challengeAndVerify({ factorId: f.id, code }).catch(error => ({ error }))); if (!error) return ''; }
+      return codeError(error);
+    }, () => end(true), t => bad.textContent = t);
+    const form = el('form', { id: 'codeForm', on: { submit(e) { e.preventDefault(); } } },
+      el('div', { className: 'brand' }, el('img', { src: 'icon.png', alt: '' }), el('h1', {}, 'التحقق بخطوتين'), el('p', { className: 'hint' }, 'افتح تطبيق الرموز على هاتفك، واكتب الأرقام الستة الظاهرة أمام «دليل كفر سعد البلد».')),
+      pill, bad, el('button', { type: 'button', className: 'btn ghost', on: { async click() { await db.auth.signOut({ scope: 'local' }); end(false); } } }, 'الدخول بحساب آخر'));
+    $('loginForm').hidden = true; $('login').append(form); pill.start();
+  });
+}
+async function drawSecurity() {
+  const title = head('حماية الحساب', 'رمز يتغير كل نصف دقيقة على هاتفك، يُطلب مع كلمة المرور عند الدخول من اللوحة أو التطبيق.');
+  bones(); const list = await factorsNow(); if (now()[0] !== 'security') return;
+  if (!list) return $('main').replaceChildren(title, note('تعذّر تحميل حالة الحماية. اضغط زر التحديث أعلى الصفحة.'));
+  const remove = async f => {
+    if (!await ask('هل تريد إزالة هذا الهاتف؟', list.length > 1 ? 'لن تُقبل رموزه بعد الآن، ويبقى الهاتف الآخر.' : 'سيعود الدخول بكلمة المرور وحدها، ومن يعرفها يستطيع التحكم في التطبيق كله.', 'إزالة')) return;
+    const { error } = await db.auth.mfa.unenroll({ factorId: f.id }); toast(error ? 'تعذّرت الإزالة. حاول مجددًا' : 'أُزيل الهاتف'); drawSecurity();
+  };
+  const on = list.length > 0;
+  $('main').replaceChildren(title, el('section', { className: 'card pad guard' },
+    el('div', { className: 'item' }, chip(on ? 'h2' : 'h3', on ? 'check' : 'warn'), el('div', {}, el('b', {}, on ? 'التحقق بخطوتين مفعّل' : 'التحقق بخطوتين غير مفعّل'), el('small', {}, on ? 'لا تكفي كلمة المرور وحدها للدخول إلى حساب المدير.' : 'من يعرف كلمة المرور يستطيع الآن التحكم في كل شيء.'))),
+    ...list.map((f, i) => el('div', { className: 'item' }, chip('h1', 'device'), el('div', {}, el('b', {}, f.friendly_name || 'هاتف ' + num(i + 1)), el('small', {}, 'أُضيف في ' + day(f.created_at))), btn('إزالة', 'trash', () => remove(f), 'small'))),
+    on && list.length < 2 && note('أضف هاتفًا ثانيًا احتياطيًا، حتى لا يتوقف دخولك إذا ضاع الأول.'),
+    el('div', { className: 'bar' }, btn(on ? 'إضافة هاتف آخر' : 'تفعيل التحقق بخطوتين', on ? 'plus' : 'lock', () => addPhone(list.length), 'main'))));
+}
+async function addPhone(have) {
+  // محاولات سابقة لم تكتمل
+  const { data: old } = await db.auth.mfa.listFactors(); for (const f of old?.all || []) if (f.status !== 'verified') await db.auth.mfa.unenroll({ factorId: f.id });
+  const { data: f, error } = await db.auth.mfa.enroll({ factorType: 'totp', issuer: 'دليل كفر سعد البلد', friendlyName: ['هاتف المدير', 'الهاتف الاحتياطي', ...Array.from({ length: 9 }, (_, i) => 'هاتف إضافي ' + (i + 1))].find(n => !(old?.totp || []).some(x => x.friendly_name === n)) });
+  if (error) return toast('تعذّر بدء التفعيل. تحقق من الاتصال وحاول مجددًا');
+  let done = false; const bad = el('p', { className: 'otp-say', role: 'alert' });
+  const pill = codePill(async code => { const { error } = await db.auth.mfa.challengeAndVerify({ factorId: f.id, code }).catch(error => ({ error })); done = !error; return error ? codeError(error) : ''; },
+    () => { d.close(); toast(have ? 'أُضيف الهاتف الاحتياطي' : 'تم تفعيل التحقق بخطوتين'); drawSecurity(); }, t => bad.textContent = t);
+  const step = (n, t, ...more) => el('div', { className: 'gstep' }, el('b', {}, num(n)), el('div', {}, el('p', {}, t), ...more));
+  const d = modal(el('h2', {}, have ? 'إضافة هاتف آخر' : 'تفعيل التحقق بخطوتين'),
+    step(1, 'ثبّت على هاتفك تطبيق رموز مجانيًا، مثل Google Authenticator.'),
+    step(2, 'اضغط فيه علامة الإضافة، ثم امسح هذا المربع.', el('div', { className: 'qr' }, el('img', { src: f.totp.qr_code, alt: 'رمز الإضافة إلى تطبيق الرموز' })),
+      el('details', {}, el('summary', {}, 'لا يمكنك المسح؟ انسخ المفتاح'), el('p', { className: 'hint' }, 'لا ترسل هذا المفتاح إلى أحد.'), el('code', { dir: 'ltr' }, f.totp.secret), btn('نسخ المفتاح', '', () => navigator.clipboard.writeText(f.totp.secret).then(() => toast('نُسخ المفتاح')), 'small'))),
+    step(3, 'اكتب الأرقام الستة التي ظهرت على هاتفك.'), pill, bad,
+    el('div', { className: 'bar' }, btn('رجوع', '', () => d.close())));
+  d.classList.add('guardbox'); pill.start();
+  d.addEventListener('close', () => { if (!done) db.auth.mfa.unenroll({ factorId: f.id }); });
 }
 
 // ــــ الدخول والتشغيل ــــ
@@ -1333,7 +1428,7 @@ $('loginForm').addEventListener('submit', async e => {
   const { data: d, error } = await db.auth.signInWithPassword({ email: loginEmail($('email').value), password: $('pass').value }).catch(error => ({ error }));
   b.disabled = false; b.textContent = 'دخول';
   if (error) { $('loginError').textContent = /invalid/i.test(error.message) ? 'اسم المستخدم أو كلمة المرور غير صحيحة.' : 'تعذّر تسجيل الدخول. تحقق من الاتصال وحاول مجددًا.'; $('loginError').hidden = false; return; }
-  $('pass').value = ''; enter(d.session);
+  $('pass').value = ''; if (await secondStep(d.session)) enter(d.session);
 });
 $('peek').addEventListener('click', () => enter(null));
 $('refresh').addEventListener('click', () => load());
@@ -1350,7 +1445,7 @@ addEventListener('keydown', e => {
 // بعد غياب خمس دقائق تُحدَّث البيانات تلقائيًا
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ready && !editing && Date.now() - loadedAt > 3e5) load(); });
 if (!db) { $('loginError').textContent = 'تحتاج اللوحة إلى اتصال بالإنترنت. تحقق من الاتصال ثم أعد فتحها.'; $('loginError').hidden = false; }
-else db.auth.getSession().then(({ data: d }) => { if (d.session) enter(d.session); });
+else db.auth.getSession().then(({ data: d }) => { if (d.session) secondStep(d.session).then(ok => ok && enter(d.session)); });
 </script>
 </body>
 </html>

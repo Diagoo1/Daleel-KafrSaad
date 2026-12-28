@@ -330,6 +330,15 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}input[type=num
 /* صور الناس وشعارات المحلات تظهر كاملة، وما حولها نسخة ضبابية منها */
 .thumb,.logo,.look .face{object-fit:contain}.look .cover,.review .side-pic{overflow:hidden}.look .cover img,.review .side-pic img,.pair img{object-fit:contain}.look .cover img.soft,.review .side-pic img.soft{object-fit:cover;filter:blur(18px);transform:scale(1.15)}.pair img{background:var(--soft2)}
 .in-ic input[dir=ltr]{padding-right:46px;padding-left:14px}
+
+/* الألعاب */
+.glist{display:grid}.grow{display:flex;align-items:center;gap:18px;padding:9px 0;transition:opacity .2s}.grow b{flex:1;min-width:0;font-size:14.5px}.grow label{display:flex;align-items:center;gap:8px;cursor:pointer}.grow small{color:var(--muted);font-size:13px}.grow.dim{opacity:.5}.gnames small{width:46px;flex:none;text-align:center}.gnames{padding:0}
+.gready{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.cols .form.gform{grid-template-columns:1fr}
+.gcard{max-width:330px;margin:4px auto 0;border-radius:26px;overflow:hidden;background:var(--card);box-shadow:var(--float);text-align:center;transition:opacity .25s,filter .25s}.gcard.off{opacity:.55;filter:saturate(.5)}
+.gtop{display:grid;place-items:center;padding:22px;background:color-mix(in srgb,var(--accent) 13%,var(--card));color:var(--accent)}.gtop svg{width:44px;height:44px}
+.gin{padding:18px 20px 22px;display:grid;gap:8px;justify-items:center}.gin b{font-size:18px;line-height:1.5}.gin p{color:var(--muted);line-height:1.75;font-size:14.5px;overflow-wrap:anywhere}.gin span{margin-top:6px;padding:6px 14px;border-radius:14px;color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,var(--card));font-size:14px}
+.gstate{text-align:center;color:var(--muted);font-size:13.5px;margin-top:16px}
+@media(max-width:420px){.grow{gap:12px}}
 </style>
 </head>
 <body>
@@ -607,6 +616,7 @@ async function load(only) {
   if (!only) { jobs.push((async () => {
     const { data: st } = await db.from('app_settings').select('value').eq('key', 'review').maybeSingle(); settings = st ? st.value : null;
     if (!admin) return;
+    const g = await db.from('app_settings').select('value').eq('key', 'games').maybeSingle(); games = g.error ? null : g.data ? g.data.value : {};
     const [e, a, b, w, t, l, s] = await Promise.all([
       db.from('provider_edits').select('*,page:providers(*)').eq('state', 'pending').order('created_at'),
       db.from('ad_requests').select('*,page:providers(name,cover_url),who:profiles(full_name,phone)').eq('state', 'pending').order('created_at'),
@@ -676,7 +686,7 @@ function drawNav() {
   const nav = $('nav'), y = nav.scrollTop;
   nav.replaceChildren(a('#/', 'home', 'الرئيسية', page === 'home'), a('#/review', 'inbox', 'بانتظار موافقتك', page === 'review', n, true),
     ...GROUPS.flatMap(([t, keys]) => { const show = keys.filter(x => admin || !SECTIONS[x].secret); return show.length ? [el('p', {}, t), ...show.map(x => a('#/c/' + x, LOOK[x][0], SECTIONS[x].t, page === 'c' && k === x, (data[x] || []).length, false, HUE[x]))] : []; }),
-    ...(admin ? [el('p', {}, 'الإدارة'), a('#/team', 'team', 'فريق الإدارة', page === 'team', (team || []).length), a('#/settings', 'gear', 'الإعدادات', page === 'settings')] : []));
+    ...(admin ? [el('p', {}, 'الإدارة'), a('#/team', 'team', 'فريق الإدارة', page === 'team', (team || []).length), a('#/games', 'spark', 'الألعاب', page === 'games'), a('#/settings', 'gear', 'الإعدادات', page === 'settings')] : []));
   nav.scrollTop = y; navAt = glide(nav, nav.querySelector('[aria-current=page]'), navAt);
   document.title = (n && admin ? `(${n}) ` : '') + 'لوحة تحكم دليل كفر سعد البلد';
 }
@@ -686,6 +696,7 @@ function draw() {
   if (page === 'review' && k === 'edit') { const e = edits.find(x => x.id === id); return e ? editor('providers', { ...e.page, ...e.changes }, { back: '#/review', how: acceptEdit(e) }) : ready ? go('#/review') : bones(); }
   if (page === 'review') return drawReview();
   if (page === 'team' && admin) return drawTeam();
+  if (page === 'games' && admin) return drawGames();
   if (page === 'settings' && admin) return drawSettings();
   if (page === 'c' && SECTIONS[k] && (admin || !SECTIONS[k].secret)) {
     if (!id || !admin) return drawList(k);
@@ -697,7 +708,7 @@ function draw() {
   drawHome();
 }
 const bones = () => $('main').replaceChildren(el('div', { className: 'card' }, Array.from({ length: 8 }, (_, i) => el('div', { className: 'bone', style: `width:${88 - i % 3 * 17}%` }))));
-const pageIcon = () => { const [p, k] = now(); return p === 'c' ? chip(k) : p === 'review' ? chip('h4', 'inbox') : p === 'team' ? chip('h1', 'team') : p === 'settings' ? chip('h1', 'gear') : ''; };
+const pageIcon = () => { const [p, k] = now(); return p === 'c' ? chip(k) : p === 'review' ? chip('h4', 'inbox') : p === 'team' ? chip('h1', 'team') : p === 'games' ? chip('h5', 'spark') : p === 'settings' ? chip('h1', 'gear') : ''; };
 const head = (title, hint, ...acts) => el('div', { className: 'head' }, el('div', {}, el('h1', { tabIndex: -1 }, pageIcon(), title), hint && el('p', { className: 'hint' }, hint)), acts.length ? el('div', { className: 'acts' }, ...acts) : '');
 const note = t => el('p', { className: 'note' }, ic('warn'), t);
 const empty = (name, t) => el('div', { className: 'empty' }, chip('h1', name), el('p', {}, t));
@@ -1210,6 +1221,76 @@ function drawSettings() {
       el('section', { className: 'card pad' }, h2('نجمة التوثيق والعروض المباشرة'), el('p', { className: 'hint' }, 'تحصل الصفحة على النجمة منك، أو تلقائيًا عند بلوغ التقييمات والقلوب معًا. وتظهر عروض الصفحة الموثّقة مباشرة عند بلوغ عدد المنشورات أو القلوب.'),
         el('div', { className: 'form' }, n('stars', 'النجمة: عدد تقييمات 5 نجوم', 150, 'star'), n('likes', 'النجمة: عدد القلوب', 100, 'heart'), n('posts', 'العرض المباشر: عدد المنشورات', 10, 'offer'), n('post_likes', 'العرض المباشر: أو عدد القلوب', 50, 'heart'))),
       el('section', { className: 'card pad' }, h2('الصور المحفوظة'), room, btn('عرض الصور وأصحابها', 'images', storeroom)))), guard,
+    dock('تراجع', () => { dirty = false; draw(); }, true));
+  $('main').replaceChildren(form); paint();
+}
+
+// ــــ الألعاب: فتحها وإغلاقها، والشات، والرسالة التي يقرؤها الناس ــــ
+let games = null, line = null;
+// خط فوري بين اللوحة والتطبيق: يقول «تغيّر شيء» فقط، والقيمة نفسها تُقرأ من القاعدة
+function followGames() {
+  if (line) return;
+  line = db.channel('sadiqni-games-rules', { config: { broadcast: { self: false } } }).on('broadcast', { event: 'm' }, async () => {
+    const g = await db.from('app_settings').select('value').eq('key', 'games').maybeSingle();
+    if (g.error || !g.data || JSON.stringify(g.data.value) === JSON.stringify(games)) return;
+    if (now()[0] !== 'games') { games = g.data.value; return; }
+    if (dirty) return toast('تغيّرت إعدادات الألعاب من التطبيق الآن، ولن يضيع أي من التعديلين عند الحفظ.');
+    games = g.data.value; drawGames(); toast('حُدّثت الإعدادات من التطبيق');
+  });
+  line.subscribe();
+}
+const GAMES = { chess: 'شطرنج', dominoes: 'دومينو', basra: 'بصرة', ludo: 'لودو', quiz: 'اختبر معلوماتك', xo: 'إكس أو', four: 'أربعة في صف', snakes: 'السلم والثعبان', bluff: 'صدّقني', crossword: 'كلمات متقاطعة', riddles: 'ألغاز', proverbs: 'أمثال وتراث' };
+const MESSAGES = [['وقت الامتحانات', 'ركّز في مذاكرتك الآن، وستجد الألعاب في انتظارك بعد الامتحانات. بالتوفيق للجميع.'], ['صيانة قصيرة', 'نجهّز لكم ألعابًا أفضل، ونعود خلال وقت قصير.'], ['العشر الأواخر من رمضان', 'نغلق الألعاب في هذه الأيام المباركة، وتعود بعد العيد. تقبّل الله منا ومنكم.']];
+function drawGames() {
+  if (!ready) return bones();
+  if (!games) return $('main').replaceChildren(head('الألعاب'), note('تعذّر تحميل إعدادات الألعاب. اضغط زر التحديث أعلى الصفحة.'));
+  editing = true; dirty = false; followGames();
+  const g = { open: true, chat: true, title: '', message: '', until: '', ...games }, closed = new Set(g.closed), quiet = new Set(g.quiet);
+  const day = v => v ? new Date(v + 'T00:00').toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long' }) : '';
+  const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+  if (!g.open && g.until && g.until <= today()) { g.open = true; g.until = ''; } // عاد يوم العودة ففُتحت وحدها
+  const sw = (on, label, set) => el('input', { type: 'checkbox', className: 'switch', checked: on, 'aria-label': label, on: { change(e) { set(e.target.checked); touch(); paint(); } } });
+  const big = (title, tip, on, set, hue, name) => el('label', { className: 'tog' }, el('span', { className: 'chip ' + hue, style: 'flex:none' }, ic(name)), el('span', {}, title, el('small', {}, tip)), sw(on, title, set));
+  const title = el('input', { id: 'g_title', maxLength: 60, value: g.title, placeholder: 'الألعاب مغلقة مؤقتًا' }), message = el('textarea', { id: 'g_message', maxLength: 300, rows: 4, value: g.message, placeholder: 'اكتب السبب كما تحب أن يقرأه الناس' }), until = el('input', { id: 'g_until', type: 'date', min: today(), value: g.until || '' });
+  const f = (id, t, input, tip) => el('div', { className: 'f' }, el('label', { htmlFor: id }, t), input, tip && el('p', { className: 'hint' }, tip));
+  const face = el('div', { className: 'gcard' }), state = el('p', { className: 'gstate' }), rows = el('div', { className: 'glist' });
+  const paint = () => {
+    const shut = !g.open;
+    face.classList.toggle('off', !shut);
+    face.replaceChildren(el('div', { className: 'gtop' }, ic('lock')), el('div', { className: 'gin' }, el('b', {}, title.value.trim() || title.placeholder), el('p', {}, message.value.trim() || 'ستعود الألعاب قريبًا إن شاء الله.'), until.value && el('span', {}, 'العودة يوم ' + day(until.value))));
+    state.textContent = shut ? until.value ? 'بعد الحفظ تُغلق الألعاب حتى يوم ' + day(until.value) + '، ثم تُفتح وحدها.' : 'بعد الحفظ تُغلق الألعاب حتى تفتحها بنفسك.' : 'الألعاب مفتوحة. تظهر هذه البطاقة عند إغلاقها فقط.';
+    for (const r of rows.children) r.classList.toggle('dim', shut);
+  };
+  rows.append(...Object.entries(GAMES).map(([id, t]) => el('div', { className: 'grow' }, el('b', {}, t),
+    el('label', {}, sw(!closed.has(id), 'فتح لعبة ' + t, on => on ? closed.delete(id) : closed.add(id))),
+    el('label', {}, sw(!quiet.has(id), 'شات لعبة ' + t, on => on ? quiet.delete(id) : quiet.add(id))))));
+  let busy = false;
+  const submit = async e => {
+    e.preventDefault(); if (busy) return; if (!dirty) return toast('لا توجد تعديلات لحفظها');
+    if (!g.open && until.value && until.value <= today()) return toast('اختر يوم عودة بعد اليوم');
+    busy = true; saving(true);
+    const value = { open: g.open, chat: g.chat, title: title.value.trim(), message: message.value.trim(), until: until.value || null, closed: [...closed], quiet: [...quiet] };
+    // ما تغيّر من الهاتف أثناء الكتابة يبقى كما هو: نحفظ ما تغيّر هنا فقط
+    const was = { open: true, chat: true, title: '', message: '', until: null, closed: [], quiet: [], ...games }, now = await db.from('app_settings').select('value').eq('key', 'games').maybeSingle();
+    if (!now.error && now.data) for (const k of Object.keys(value)) {
+      const live = now.data.value[k] ?? was[k];
+      if (Array.isArray(value[k])) value[k] = [...new Set([...live.filter(x => !was[k].includes(x) || value[k].includes(x)), ...value[k].filter(x => !was[k].includes(x))])];
+      else if ((value[k] || '') === (was[k] || '')) value[k] = live;
+    }
+    const { data: out, error } = now.error ? now : await db.from('app_settings').upsert({ key: 'games', value }, { onConflict: 'key' }).select('key');
+    busy = false; saving(false);
+    if (error || !out || !out.length) return toast('تعذّر الحفظ. تحقق من الاتصال وحاول مجددًا.');
+    line && line.send({ type: 'broadcast', event: 'm', payload: { k: 'rules' } });
+    games = value; dirty = false; form.querySelector('.dock').classList.remove('dirty'); toast(value.open ? 'تم الحفظ، والألعاب مفتوحة' : 'تم الحفظ، وأُغلقت الألعاب'); drawGames();
+  };
+  const form = el('form', { id: 'editor', on: { submit, input() { touch(); paint(); } } }, head('الألعاب', 'افتح الألعاب أو أغلقها، واكتب الرسالة التي تظهر للناس. يصل التغيير إلى الهواتف فورًا، ويمكنك فعل ذلك من التطبيق أيضًا.'), el('div', { className: 'cols even' },
+    el('div', { className: 'stack' },
+      el('section', { className: 'card pad' }, h2('قسم الألعاب'), big('الألعاب مفتوحة للجميع', 'أوقفه وقت الامتحانات مثلًا، فتظهر رسالتك بدلًا من الألعاب.', g.open, on => { g.open = on; }, 'h1', 'spark'), big('الشات في الألعاب', 'تعبيرات متحركة يرسلها اللاعبون، دون أي كتابة.', g.chat, on => { g.chat = on; }, 'h2', 'chat')),
+      el('section', { className: 'card pad' }, h2('كل لعبة على حدة'), el('div', { className: 'grow gnames', 'aria-hidden': 'true' }, el('b', {}), el('small', {}, 'اللعبة'), el('small', {}, 'الشات')), rows)),
+    el('div', { className: 'stack' },
+      el('section', { className: 'card pad' }, h2('رسالة الإغلاق'), el('div', { className: 'gready' }, MESSAGES.map(([t, m]) => btn(t, '', () => { title.value = t; message.value = m; touch(); paint(); }, 'small'))),
+        el('div', { className: 'form gform' }, f('g_title', 'العنوان', title), f('g_message', 'السبب', message), f('g_until', 'يوم العودة (اختياري)', until, 'تُفتح الألعاب وحدها في هذا اليوم.'))),
+      el('section', { className: 'card pad' }, h2('كما تظهر في التطبيق'), face, state))),
     dock('تراجع', () => { dirty = false; draw(); }, true));
   $('main').replaceChildren(form); paint();
 }

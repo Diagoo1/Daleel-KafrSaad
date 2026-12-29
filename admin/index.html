@@ -515,7 +515,9 @@ function pop(anchor, items) {
   p.firstChild.focus({ preventScroll: true });
 }
 
-const AREA = ['area', 'المنطقة'], PHONE = ['phone', 'الهاتف', 'phone', 1], WA = ['whatsapp', 'واتساب (يُستخدم رقم الهاتف إذا تُرك فارغًا)', 'wa'];
+// هي نفسها مناطق التطبيق
+const AREAS = ['طريق البحر','شارع الوحدة','الشارع التجاري','الشارع الرئيسي','شارع مركز الشباب','الزاوية','المحطة','السوق','مول الريفي','الجامع الكبير','الجامع الصغير','الموقف','الطريق السريع','شارع الصيري'];
+const AREA = ['area', 'المنطقة في البلد (تظهر تحت الاسم في التطبيق)', 'area'], PHONE = ['phone', 'الهاتف', 'phone', 1], WA = ['whatsapp', 'واتساب (يُستخدم رقم الهاتف إذا تُرك فارغًا)', 'wa'];
 const ON = ['is_active', 'ظاهر في التطبيق', 'bool'], SORT = ['sort_order', 'الترتيب', 'number'];
 // [اسم الخانة، العنوان، النوع، لازم تتكتب، الاختيارات]
 const SECTIONS = {
@@ -530,17 +532,17 @@ const SECTIONS = {
     ['title','العرض',,1], ['provider_id','النشاط (يظهر العرض في قسمه)','provider'], ['provider_name','صاحب العرض',,1], PHONE, WA, ['old_price','السعر قبل الخصم'], ['new_price','السعر بعد الخصم'], ['discount_badge','عبارة على العرض'], ['valid_until','سارٍ حتى'],
     ['description','التفاصيل','long'], ['cover_url','الصورة','image'], ON ] },
   jobs: { t:'الوظائف', one:'وظيفة', name:'title', sub:r=>[r.type, r.employer, r.salary], f:[
-    ['type','النوع','select',1,{'وظيفة شاغرة':'وظيفة شاغرة','باحث عن عمل':'باحث عن عمل'}], ['title','المسمى',,1], ['employer','الجهة أو الاسم',,1], PHONE, AREA, ['salary','الراتب'], ['shift','الدوام'], ['details','التفاصيل','long'], ON ] },
+    ['type','النوع','select',1,{'وظيفة شاغرة':'وظيفة شاغرة','باحث عن عمل':'باحث عن عمل'}], ['title','المسمى',,1], ['employer','الجهة أو الاسم',,1], PHONE, AREA, ['salary','الراتب'], ['shift','الدوام'], ['details','التفاصيل','long'], ['ends_at','آخر يوم للظهور (المدة المعتادة لنوعه إذا تُرك فارغًا)','dayEnd'], ON ] },
   town_events: { t:'المناسبات', one:'مناسبة', name:'title', pic:'cover_url', sub:r=>[r.type, r.date_label, r.location], f:[
     ['type','النوع','select',1,Object.fromEntries(['أفراح وزفاف','خطوبة وقران','نجاح وتفوق','مواليد جدد','افتتاحات','عزاء ومواساة','أخبار البلد'].map(x=>[x,x]))],
-    ['title','العنوان',,1], ['host_name','صاحب المناسبة'], ['date_label','الموعد'], ['location','المكان'], ['phone','الهاتف','phone'], ['details','التفاصيل','long'], ['cover_url','الصورة','image'], ON ] },
+    ['title','العنوان',,1], ['host_name','صاحب المناسبة'], ['date_label','الموعد'], ['location','المكان'], ['phone','الهاتف','phone'], ['details','التفاصيل','long'], ['cover_url','الصورة','image'], ['ends_at','آخر يوم للظهور (المدة المعتادة لنوعه إذا تُرك فارغًا)','dayEnd'], ON ] },
   town_news: { t:'أخبار البلد', one:'خبر', name:'title', pic:'cover_url', sub:r=>[r.category, r.date_label], f:[
     ['title','العنوان',,1], ['category','التصنيف'], ['date_label','التاريخ'], ['summary','الملخص','long'], ['content','الخبر كامل','long'], ['cover_url','الصورة','image'], ON ] },
   stories: { t:'القصص', one:'قصة', name:'title', pic:'media_url', sub:r=>[r.author_name, r.body], f:[
     ['title','العنوان',,1], ['author_name','الناشر',,1], ['author_role','صفته'], ['badge','عبارة مميزة'], ['phone','الهاتف','phone'], WA, ['body','النص','long'], ['media_url','الصورة','image'], ON ] },
   market_listings: { t:'السوق', one:'إعلان', name:'title', pic:'cover_url', sub:r=>[r.category, r.price, r.seller_name], f:[
     ['title','العنوان',,1], ['category','القسم','select',1,{"أجهزة وأثاث": "أجهزة وأثاث", "موبايلات": "موبايلات", "عقارات": "عقارات", "ملابس": "ملابس", "أخرى": "أخرى"}], ['price','السعر',,1], ['condition','الحالة (جديد / مستعمل)'], ['seller_name','البائع',,1], PHONE, AREA, ['is_negotiable','السعر قابل للتفاوض','bool'],
-    ['description','الوصف','long'], ['cover_url','الصورة','image'], ['status','ظهوره','select',1,{active:'ظاهر في التطبيق',sold:'تم البيع',hidden:'مخفي'}] ] },
+    ['description','الوصف','long'], ['cover_url','الصورة','image'], ['ends_at','آخر يوم للظهور (المدة المعتادة لنوعه إذا تُرك فارغًا)','dayEnd'], ['status','ظهوره','select',1,{active:'ظاهر في التطبيق',sold:'تم البيع',hidden:'مخفي'}] ] },
   banners: { t:'الإعلانات', one:'إعلان', name:'title', pic:'cover_url', order:'sort_order', sub:adLine,
     hint:'يظهر الإعلان في مكانين فقط: شريط الصفحة الرئيسية، وبطاقة واحدة هادئة بين نتائج الأقسام. ويظهر الإعلان المميز في المكانين وقبل غيره، ويختفي تلقائيًا عند انتهاء مدته.', f:[
     ['title','العنوان',,1], ['subtitle','الوصف القصير'], ['badge','عبارة مميزة'], ['cover_url','الصورة','image'],
@@ -557,7 +559,10 @@ const SECTIONS = {
   train_schedules: { t:'مواعيد القطارات', one:'قطار', name:'train_number', order:'sort_order', sub:r=>[r.origin + ' ← ' + r.destination, r.departure_time], f:[
     ['train_number','رقم القطار',,1], ['train_type','نوعه'], ['origin','من',,1], ['destination','إلى',,1], ['direction','الاتجاه',,1], ['departure_time','القيام من كفر سعد البلد',,1], ['arrival_time','الوصول',,1], ['ticket_price','التذكرة'], ['days','الأيام'], ['notes','ملاحظات','long'], SORT, ON ] },
   town_contacts: { t:'أرقام مهمة', one:'رقم', name:'name', order:'sort_order', sub:r=>[r.phone, r.description], f:[
-    ['name','الاسم',,1], ['kind','النوع','select',1,{emergency:'طوارئ',complaints:'شكاوى',donations:'تبرعات',services:'إكرام الموتى'}], PHONE, ['whatsapp','واتساب','phone'], ['description','الوصف','long'], ['is_national','رقم على مستوى الجمهورية','bool'], SORT, ON ] },
+    ['name','الاسم',,1], ['kind','النوع','select',1,{emergency:'طوارئ',complaints:'شكاوى',donations:'تبرعات',services:'إكرام الموتى'}], PHONE, ['whatsapp','واتساب','phone'],
+    ['responsible_name','المسؤول عن الخدمة'], ['more_contacts','أشخاص آخرون للاتصال (شخص في كل سطر: الاسم - الرقم)','long'], ['facebook_url','صفحة فيسبوك','url'],
+    ['vodafone_cash','فودافون كاش للتبرع (افصل بين الرقمين بفاصلة)'], ['instapay','إنستا باي للتبرع'], ['working_hours','مواعيد الخدمة'], ['address','العنوان'],
+    ['description','الوصف','long'], ['is_national','رقم على مستوى الجمهورية','bool'], SORT, ON ] },
   categories: { t:'أقسام الدليل', one:'قسم', name:'name', order:'sort_order', noAdd:1, noDelete:1, hint:'الأقسام ثابتة في التطبيق، ويمكنك تغيير الاسم والترتيب أو إخفاء القسم.', sub:r=>[r.group_name, r.subtitle], f:[
     ['name','الاسم',,1], ['subtitle','الوصف القصير'], SORT, ON ] },
   provider_reviews: { t:'التقييمات', one:'تقييم', name:'author_name', noAdd:1, noEdit:1, sub:r=>[r.is_hidden && 'مخفي', r.rating + ' من 5', r.comment], f:[] },
@@ -607,7 +612,7 @@ const chip = (k, name) => el('span', { className: 'chip ' + (HUE[k] || k) }, ic(
 // عنوان كل بطاقة مع أيقونتها
 const SEC = {
   'أحدث الإضافات': ['h1', 'clock'], 'أكبر أقسام الدليل': ['h2', 'grid'], 'يحتاج إلى إكمال': ['h4', 'list'], 'الأكثر مشاهدة': ['h3', 'trend'],
-  'البيانات الأساسية': ['h1', 'card'], 'التواصل': ['h2', 'call'], 'المكان والمواعيد': ['h5', 'pin'], 'التفاصيل': ['h3', 'text'], 'عند الضغط على الإعلان': ['h2', 'link'], 'قائمة الطعام أو الأسعار': ['h4', 'coins'],
+  'البيانات الأساسية': ['h1', 'card'], 'التواصل': ['h2', 'call'], 'حسابات التبرع': ['h4', 'coins'], 'المكان والمواعيد': ['h5', 'pin'], 'التفاصيل': ['h3', 'text'], 'عند الضغط على الإعلان': ['h2', 'link'], 'قائمة الطعام أو الأسعار': ['h4', 'coins'],
   'النشر': ['h1', 'sliders'], 'الصور': ['h3', 'image'], 'الصورة': ['h3', 'image'], 'المعاينة': ['h5', 'device'], 'معلومات': ['h2', 'info'],
   'الأعضاء': ['h1', 'team'], 'إضافة عضو': ['h2', 'user'], 'ما فعله الفريق': ['h5', 'clock'], 'ما يحتاج إلى موافقتك': ['h1', 'list'], 'التعليقات والحسابات': ['h2', 'chat'], 'الصور المحفوظة': ['h5', 'images'], 'نجمة التوثيق والعروض المباشرة': ['h4', 'seal'],
 };
@@ -664,6 +669,7 @@ async function load(only) {
       db.from('content_reports').select('*').eq('state', 'pending').order('created_at'), db.from('blocked_words').select('word').order('word'),
       db.from('team_members').select('*').order('created_at'), db.from('team_log').select('*').order('created_at', { ascending: false }).limit(100),
       db.from('app_settings').select('value').eq('key', 'trust').maybeSingle()]);
+    const lt = await db.from('post_lifetimes').select('*'); lifetimes = lt.error ? null : lt.data;
     edits = (e.data || []).filter(x => x.page); requests = a.data || []; reports = b.data || []; words = (w.data || []).map(x => x.word);
     team = t.error ? null : t.data; log = l.data || []; trust = s.data ? s.data.value : null;
   })()); loadedAt = Date.now(); }
@@ -727,7 +733,7 @@ function drawNav() {
   const nav = $('nav'), y = nav.scrollTop;
   nav.replaceChildren(a('#/', 'home', 'الرئيسية', page === 'home'), a('#/review', 'inbox', 'بانتظار موافقتك', page === 'review', n, true),
     ...GROUPS.flatMap(([t, keys]) => { const show = keys.filter(x => admin || !SECTIONS[x].secret); return show.length ? [el('p', {}, t), ...show.map(x => a('#/c/' + x, LOOK[x][0], SECTIONS[x].t, page === 'c' && k === x, (data[x] || []).length, false, HUE[x]))] : []; }),
-    ...(admin ? [el('p', {}, 'الإدارة'), a('#/team', 'team', 'فريق الإدارة', page === 'team', (team || []).length), a('#/games', 'spark', 'الألعاب', page === 'games'), a('#/settings', 'gear', 'الإعدادات', page === 'settings'), a('#/security', 'lock', 'حماية الحساب', page === 'security')] : []));
+    ...(admin ? [el('p', {}, 'الإدارة'), a('#/team', 'team', 'فريق الإدارة', page === 'team', (team || []).length), a('#/visitors', 'users', 'الزوار', page === 'visitors'), a('#/games', 'spark', 'الألعاب', page === 'games'), a('#/settings', 'gear', 'الإعدادات', page === 'settings'), a('#/security', 'lock', 'حماية الحساب', page === 'security')] : []));
   nav.scrollTop = y; navAt = glide(nav, nav.querySelector('[aria-current=page]'), navAt);
   document.title = (n && admin ? `(${n}) ` : '') + 'لوحة تحكم دليل كفر سعد البلد';
 }
@@ -737,6 +743,7 @@ function draw() {
   if (page === 'review' && k === 'edit') { const e = edits.find(x => x.id === id); return e ? editor('providers', { ...e.page, ...e.changes }, { back: '#/review', how: acceptEdit(e) }) : ready ? go('#/review') : bones(); }
   if (page === 'review') return drawReview();
   if (page === 'team' && admin) return drawTeam();
+  if (page === 'visitors' && admin) return drawVisitors();
   if (page === 'games' && admin) return drawGames();
   if (page === 'settings' && admin) return drawSettings();
   if (page === 'security' && admin) return drawSecurity();
@@ -1016,9 +1023,9 @@ function preview(k, box) {
   box.replaceChildren(el('div', { className: 'cover' }, val(badge) && el('span', { className: 'badge' }, val(badge)), pic ? [el('img', { src: pic, alt: '', className: 'soft' }), el('img', { src: pic, alt: '' })] : ic(LOOK[k][0])), el('div', { className: 'in' }, face && el('img', { className: 'face', src: face, alt: '' }), el('b', {}, val(s.name) || 'العنوان'), val(sub) && el('p', {}, val(sub)), val(text) && el('p', {}, val(text)), val(cost) && el('span', { className: 'cost' }, val(cost), val(old) && el('s', {}, val(old)))));
 }
 // أيقونة كل خانة، والبطاقة التي تقع فيها
-const FIELD = { name: 'edit', title: 'edit', category_id: 'grid', target_category_id: 'grid', category: 'grid', kind: 'grid', type: 'grid', specialty: 'job', phone: 'phone', whatsapp: 'wa', facebook_url: 'fb', link_url: 'link', area: 'sign', address: 'house', location: 'pin', place: 'pin', working_hours: 'clock', hours: 'clock', day: 'date', repeat_days: 'refresh', shift: 'clock', price_or_badge: 'spark', badge: 'spark', discount_badge: 'spark', condition: 'spark', old_price: 'coins', new_price: 'offer', price: 'coins', salary: 'coins', fare: 'coins', ticket_price: 'coins', valid_until: 'timer', duration: 'timer', opened_on: 'date', starts_at: 'date', ends_at: 'timer', date_label: 'date', days: 'date', owner_id: 'user', host_name: 'user', seller_name: 'user', author_name: 'user', author_role: 'card', employer: 'store', provider_id: 'store', provider_name: 'store', status: 'eye', placement: 'device', sort_order: 'sort', is_active: 'eye', is_verified: 'seal', is_featured: 'star', is_premium: 'star', is_negotiable: 'coins', is_national: 'flag', has_delivery: 'truck', destination: 'pin', from_stop: 'sign', to_stop: 'sign', origin: 'sign', direction: 'sign', first_time: 'clock', last_time: 'clock', departure_time: 'clock', arrival_time: 'clock', train_number: 'train', train_type: 'train', note: 'text', notes: 'text', subtitle: 'text', summary: 'text', content: 'text', description: 'text', details: 'text', body: 'text' };
+const FIELD = { responsible_name: 'user', vodafone_cash: 'coins', instapay: 'coins', name: 'edit', title: 'edit', category_id: 'grid', target_category_id: 'grid', category: 'grid', kind: 'grid', type: 'grid', specialty: 'job', phone: 'phone', whatsapp: 'wa', facebook_url: 'fb', link_url: 'link', area: 'sign', address: 'house', location: 'pin', place: 'pin', working_hours: 'clock', hours: 'clock', day: 'date', repeat_days: 'refresh', shift: 'clock', price_or_badge: 'spark', badge: 'spark', discount_badge: 'spark', condition: 'spark', old_price: 'coins', new_price: 'offer', price: 'coins', salary: 'coins', fare: 'coins', ticket_price: 'coins', valid_until: 'timer', duration: 'timer', opened_on: 'date', starts_at: 'date', ends_at: 'timer', date_label: 'date', days: 'date', owner_id: 'user', host_name: 'user', seller_name: 'user', author_name: 'user', author_role: 'card', employer: 'store', provider_id: 'store', provider_name: 'store', status: 'eye', placement: 'device', sort_order: 'sort', is_active: 'eye', is_verified: 'seal', is_featured: 'star', is_premium: 'star', is_negotiable: 'coins', is_national: 'flag', has_delivery: 'truck', destination: 'pin', from_stop: 'sign', to_stop: 'sign', origin: 'sign', direction: 'sign', first_time: 'clock', last_time: 'clock', departure_time: 'clock', arrival_time: 'clock', train_number: 'train', train_type: 'train', note: 'text', notes: 'text', subtitle: 'text', summary: 'text', content: 'text', description: 'text', details: 'text', body: 'text' };
 const HUES = { is_active: 'h2', is_verified: 'h1', is_featured: 'h4', is_premium: 'h4', has_delivery: 'h5', is_negotiable: 'h2', is_national: 'h3' };
-const PART = { 'التواصل': ['phone', 'whatsapp', 'facebook_url'], 'المكان والمواعيد': ['area', 'address', 'location', 'place', 'working_hours', 'date_label', 'valid_until', 'from_stop', 'to_stop', 'first_time', 'last_time', 'duration', 'departure_time', 'arrival_time', 'days', 'shift'], 'عند الضغط على الإعلان': ['target_category_id', 'link_url'] };
+const PART = { 'التواصل': ['phone', 'whatsapp', 'facebook_url'], 'حسابات التبرع': ['vodafone_cash', 'instapay'], 'المكان والمواعيد': ['area', 'address', 'location', 'place', 'working_hours', 'date_label', 'valid_until', 'from_stop', 'to_stop', 'first_time', 'last_time', 'duration', 'departure_time', 'arrival_time', 'days', 'shift'], 'عند الضغط على الإعلان': ['target_category_id', 'link_url'] };
 const partOf = (k, key, type) => type === 'long' || key === 'note' ? 'التفاصيل' : k === 'banners' && key === 'provider_id' ? 'عند الضغط على الإعلان' : (Object.entries(PART).find(([, keys]) => keys.includes(key)) || ['البيانات الأساسية'])[0];
 let PICS = {};
 const ASIDE = ['status', 'owner_id', 'sort_order', 'placement', 'starts_at', 'ends_at', 'opened_on'];
@@ -1030,6 +1037,9 @@ function editor(k, r, { back = '#/c/' + k, how, fresh } = {}) {
   const s = SECTIONS[k], read = [], parts = { main: {}, pics: [], menu: [], aside: [] };
   for (const [key, label, type = 'text', must, opts] of s.f) {
     if (!settings && NEW_FIELDS.includes(key)) continue;
+    if (key === 'ends_at' && k !== 'banners' && !lifetimes) continue;
+    // أعمدة لم تُضف إلى قاعدة البيانات بعد: لا تظهر، فلا يتعطل الحفظ
+    if (k === 'town_contacts' && data[k]?.length && !(key in data[k][0])) continue;
     const old = r ? r[key] : null, id = 'f_' + key, [, title, tip] = /^([^(]*?)\s*(?:\((.*)\))?$/.exec(label) || [, label];
     const need = !!must && !(r && !fresh && !old && type === 'phone'); // كثير من الصفحات القديمة بلا رقم، فلا يُمنع تعديلها
     let input, extra;
@@ -1045,6 +1055,7 @@ function editor(k, r, { back = '#/c/' + k, how, fresh } = {}) {
     }
     else if (type === 'provider') input = combo(id, (data.providers || []).map(p => [p.id, p.name]).sort((a, b) => a[1].localeCompare(b[1], 'ar')), old, 'بدون');
     else if (type === 'category' || type === 'categoryOrNone') input = combo(id, (data.categories || []).map(c => [c.id, c.name]), old, type === 'category' ? '' : 'كل الأقسام');
+    else if (type === 'area') { const list = AREAS.map(a => [a, a]); if (old && old !== 'كفر سعد البلد' && !AREAS.includes(old)) list.push([old, old]); input = combo(id, list, old === 'كفر سعد البلد' ? null : old, 'غير محددة'); }
     else if (type === 'select') { const list = Object.entries(opts); if (old && !list.some(o => o[0] === old)) list.push([old, old]); input = combo(id, list, old || list[0][0], '', true); }
     else if (['date', 'day', 'dayEnd'].includes(type)) input = el('input', { id, type: 'date', value: !old ? '' : type === 'date' ? old : new Date(old).toLocaleDateString('en-CA') });
     else input = el('input', { id, type: type === 'number' ? 'number' : 'text', step: 'any', min: type === 'number' ? 0 : undefined, inputMode: type === 'phone' || type === 'wa' ? 'tel' : type === 'url' ? 'url' : undefined, dir: ['phone', 'wa', 'url', 'place'].includes(type) ? 'ltr' : 'auto',
@@ -1063,6 +1074,7 @@ function editor(k, r, { back = '#/c/' + k, how, fresh } = {}) {
       const v = type === 'bool' ? input.checked : input.value.trim();
       if (need && v === '') throw Error('هذه الخانة مطلوبة');
       if (type === 'place') { if (!v) { if (r && placed(r)) [out.lat, out.lng] = NOWHERE; } else { const p = place(v); if (!p) throw Error('لم نتعرف على المكان. الصق رابط خرائط جوجل الكامل أو الإحداثيات، على أن يكون المكان داخل مصر.'); Object.assign(out, p); } }
+      else if (type === 'area') out[key] = v || 'كفر سعد البلد';
       else if (type === 'date') out[key] = v || null;
       else if (type === 'number') { if (v !== '' && !(Number(v) >= 0)) throw Error('اكتب رقمًا صحيحًا'); out[key] = v === '' ? 0 : Number(v); }
       else if (type === 'day') out[key] = v ? new Date(v + 'T00:00:00').toISOString() : null;
@@ -1100,7 +1112,7 @@ function editor(k, r, { back = '#/c/' + k, how, fresh } = {}) {
     el('div', { className: 'savebar head' }, el('div', {}, el('nav', { className: 'crumb', 'aria-label': 'المسار' }, el('a', { href: back }, how ? 'بانتظار موافقتك' : s.t), ic('fwd'), el('span', {}, kept ? 'تعديل' : 'إضافة')), el('h1', { tabIndex: -1 }, chip(k), name, kept && !how ? pill(state(k, r)) : '')),
       el('div', { className: 'acts' }, step(-1, 'back', 'العنصر السابق في القائمة'), step(1, 'fwd', 'العنصر التالي في القائمة'), rest)),
     how ? note('عند الحفظ تُطبَّق هذه البيانات على الصفحة وتظهر للجمهور مباشرة.') : r && r.review_note && r.review_state === 'rejected' ? note('سبب الرفض: ' + r.review_note) : '',
-    el('div', { className: 'editor', style: parts.aside.length || parts.pics.length || kept ? '' : 'grid-template-columns:1fr' }, el('div', {}, ['البيانات الأساسية', 'التواصل', 'المكان والمواعيد', 'عند الضغط على الإعلان', 'التفاصيل'].map(t => card(t, parts.main[t] || [])), card('قائمة الطعام أو الأسعار', parts.menu)),
+    el('div', { className: 'editor', style: parts.aside.length || parts.pics.length || kept ? '' : 'grid-template-columns:1fr' }, el('div', {}, ['البيانات الأساسية', 'التواصل', 'حسابات التبرع', 'المكان والمواعيد', 'عند الضغط على الإعلان', 'التفاصيل'].map(t => card(t, parts.main[t] || [])), card('قائمة الطعام أو الأسعار', parts.menu)),
       el('aside', {}, look && el('section', { className: 'card pad' }, h2('المعاينة'), el('p', { className: 'hint' }, 'شكل تقريبي لظهوره في التطبيق.'), look), card('النشر', parts.aside, false), card(parts.pics.length > 1 ? 'الصور' : 'الصورة', parts.pics, false),
         kept ? el('section', { className: 'card pad' }, h2('معلومات'), el('div', { className: 'info' }, fact('أُضيف', r.created_at && ago(r.created_at)), fact('المشاهدات', r.views_count != null ? num(r.views_count) : null), fact('مرات الفتح', r.clicks_count != null ? num(r.clicks_count) : null), fact('التقييم', r.reviews_count ? `${r.rating} من 5 (${num(r.reviews_count)})` : null), fact('القلوب', r.likes_count ? num(r.likes_count) : null),
           k === 'complaints' && [fact('النوع', r.category), fact('المكان', r.street), el('p', { style: 'white-space:pre-line' }, r.details)])) : '')), dock('رجوع', () => go(back)));
@@ -1194,6 +1206,29 @@ function memberForm(p) {
     el('div', { className: 'bar' }, el('button', { className: 'btn main' }, 'حفظ'), btn('رجوع', '', () => d.close()),
       old && btn('إخراج من الفريق', '', async () => { if (!await ask('هل تريد إخراجه من الفريق؟', 'تتوقف صلاحياته فورًا، ويبقى حسابه كما هو.', 'إخراج من الفريق')) return; const { error } = await db.from('team_members').delete().eq('user_id', p.id); done(error, 'خرج من الفريق'); }, 'bad'))));
 }
+// ــــ الزوار بلا حساب: الاسم والهاتف وعدد مرات فتح كل قسم، ثم تُحذف بعد 30 يومًا من آخر زيارة ــــ
+let lifetimes = null; // null: قاعدة البيانات بلا مدد للمنشورات
+const DID = { home: 'الرئيسية', sections: 'الأقسام', town: 'البلد', religious: 'الصفحة الدينية', account: 'الحساب', page: 'صفحات الأنشطة', call: 'الاتصال', whatsapp: 'واتساب', quran: 'القرآن', radio: 'الراديو والألعاب', sports: 'الرياضة' };
+async function drawVisitors() {
+  const title = head('الزوار', 'من دخل التطبيق باسمه ورقمه من دون حساب. تُحذف بيانات كل زائر تلقائيًا بعد 30 يومًا من آخر زيارة، أو فور إنشائه حسابًا.');
+  bones(); const { data: rows, error } = await db.rpc('admin_visitors'); if (now()[0] !== 'visitors') return;
+  if (error) return $('main').replaceChildren(title, note('هذه الصفحة غير متاحة بعد. تعمل بعد تحديث قاعدة البيانات.'));
+  const since = d => rows.filter(r => Date.now() - new Date(r.last_at) < d * 864e5).length, sum = {};
+  for (const r of rows) for (const [k, v] of Object.entries(r.did || {})) sum[k] = (sum[k] || 0) + v;
+  const most = Object.entries(sum).sort((a, b) => b[1] - a[1]), top = most[0]?.[1] || 1;
+  const did = r => Object.entries(r.did || {}).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${DID[k] || k} ${num(v)}`).join('، ') || 'لم يفتح قسمًا بعد';
+  const list = el('div'), search = el('input', { type: 'search', placeholder: 'ابحث بالاسم أو الهاتف', 'aria-label': 'بحث عن زائر', on: { input: () => paint() } });
+  const paint = () => {
+    const q = plainText(search.value).trim(), hits = rows.filter(r => !q || plainText(r.name + ' ' + r.phone).includes(q)).slice(0, 200);
+    list.replaceChildren(...(hits.length ? hits.map(r => el('div', { className: 'item long' }, el('span', { className: 'avatar' }, r.name.trim()[0]), el('div', {}, el('b', {}, r.name), el('small', {}, el('bdi', { dir: 'ltr' }, r.phone), ` • ${r.opens === 1 ? 'زيارة واحدة' : r.opens === 2 ? 'زيارتان' : num(r.opens) + (r.opens < 11 ? ' زيارات' : ' زيارة')}`, el('br'), did(r))), el('span', { className: 'when' }, ago(r.last_at)))) : [empty('users', rows.length ? 'لا توجد نتائج.' : 'لا يوجد زوار بعد.')]));
+  };
+  const box = (t, n, hue, name) => el('div', { className: 'card stat ' + hue }, chip(hue, name), el('b', {}, num(n)), el('span', {}, t));
+  $('main').replaceChildren(title, el('div', { className: 'stats', style: 'grid-template-columns:repeat(3,minmax(0,1fr))' }, box('اليوم', since(1), 'h1', 'clock'), box('هذا الأسبوع', since(7), 'h2', 'date'), box('خلال 30 يومًا', rows.length, 'h5', 'users')),
+    el('div', { className: 'cols' }, el('section', { className: 'card pad' }, h2('آخر الزوار'), el('div', { className: 'searchbox', style: 'margin:10px 0' }, ic('search'), search), list),
+      el('section', { className: 'card pad' }, h2('أكثر ما يفتحونه'), most.length ? most.map(([k, v]) => el('div', { style: 'padding:9px 0' }, el('div', { style: 'display:flex;justify-content:space-between;gap:12px;margin-bottom:6px' }, el('span', {}, DID[k] || k), el('b', {}, num(v))), el('div', { style: 'height:8px;border-radius:99px;background:var(--field);overflow:hidden' }, el('div', { style: `height:100%;border-radius:99px;width:${Math.max(3, v / top * 100)}%;background:color-mix(in srgb,var(--accent) 55%,var(--card))` })))) : empty('trend', 'تظهر هنا الأقسام بعد أول زيارة.'))));
+  paint();
+}
+
 function drawTeam() {
   const title = head('فريق الإدارة', 'يعمل المشرف والمراقب من داخل التطبيق، في صفحة «إدارة الدليل» من حسابه. ما يزيله أحدهم يختفي عن الناس، ويبقى عندك ويمكنك إظهاره.');
   if (!ready) return bones();
@@ -1246,6 +1281,7 @@ function drawSettings() {
     const limits = Object.fromEntries([...form.querySelectorAll('[name]')].map(i => [i.name, Math.max(1, Math.round(+i.value))])), done = [];
     if (JSON.stringify(next) !== JSON.stringify(settings)) { const ok = await put('review', next); done.push(ok); if (ok) settings = next; }
     if (JSON.stringify(limits) !== JSON.stringify(trust)) { const ok = await put('trust', limits); done.push(ok); if (ok) trust = limits; }
+    for (const i of form.querySelectorAll('[data-kind]')) { const x = lifetimes.find(l => l.kind === i.dataset.kind), days = Math.min(365, Math.max(1, Math.round(+i.value))); if (days === x.days) continue; const { data: d, error } = await db.from('post_lifetimes').update({ days }).eq('kind', x.kind).select('kind'); const ok = !error && d.length > 0; done.push(ok); if (ok) x.days = days; }
     if (gone.size) { const { error } = await db.from('blocked_words').delete().in('word', [...gone]); done.push(!error); if (!error) { words = words.filter(w => !gone.has(w)); gone.clear(); } }
     if (added.size) { const { error } = await db.from('blocked_words').insert([...added].map(word => ({ word }))); done.push(!error); if (!error) { words = [...added, ...words]; added.clear(); } }
     busy = false; saving(false); paint();
@@ -1254,6 +1290,8 @@ function drawSettings() {
   };
   const room = el('p', { className: 'hint' }, 'جارٍ حساب المساحة…');
   mediaList().then(r => { room.textContent = r ? `${r.length} صورة، بحجم ${weigh(r.reduce((a, x) => a + x.bytes, 0))}. تُحذف صور القصص بعد انتهائها، والصور القديمة بعد استبدالها، تلقائيًا.` : 'تعذّر حساب المساحة الآن.'; });
+  const spans = lifetimes && el('section', { className: 'card pad' }, h2('مدة ظهور المنشورات'), el('p', { className: 'hint' }, 'بالأيام. يختفي المنشور تلقائيًا بعد انتهاء مدة نوعه، ما لم يحدد صاحبه مدة أخرى.'),
+    el('div', { className: 'form' }, lifetimes.map((x, i) => { const input = el('input', { type: 'number', min: 1, max: 365, required: true, value: x.days, id: 'l_' + i }); input.dataset.kind = x.kind; return el('div', { className: 'f' }, el('label', { htmlFor: 'l_' + i }, x.kind), el('div', { className: 'in-ic' }, ic('timer'), input, stepper(input))); })));
   const form = el('form', { id: 'editor', on: { submit, input: touch } }, head('الإعدادات', 'غيّر ما تشاء، ثم احفظ كل التعديلات مرة واحدة.'), el('div', { className: 'cols even' },
     el('div', { className: 'stack' }, el('section', { className: 'card pad' }, h2('ما يحتاج إلى موافقتك'), el('p', { className: 'hint' }, 'تحتاج الأنشطة إلى موافقتك دائمًا. أوقف أي مفتاح لينشر أصحابه مباشرة.'), [...POSTS.slice(1), 'daily_prices'].map(k => tog(k === 'daily_prices' ? 'أسعار البقالة والخضار اليومية' : SECTIONS[k].t, '', settings[k] !== false, on => ({ ...next, [k]: on }), k === 'daily_prices' ? 'h2' : HUE[k], k === 'daily_prices' ? 'coins' : LOOK[k][0]))),
       el('section', { className: 'card pad' }, h2('التعليقات والحسابات'), tog('السماح بكتابة التعليقات', 'عند الإيقاف يبقى التقييم بالنجوم متاحًا، وتبقى التعليقات السابقة ظاهرة.', settings.comments_off !== true, on => ({ ...next, comments_off: !on }), 'h2', 'chat'),
@@ -1262,7 +1300,7 @@ function drawSettings() {
     el('div', { className: 'stack' },
       el('section', { className: 'card pad' }, h2('نجمة التوثيق والعروض المباشرة'), el('p', { className: 'hint' }, 'تحصل الصفحة على النجمة منك، أو تلقائيًا عند بلوغ التقييمات والقلوب معًا. وتظهر عروض الصفحة الموثّقة مباشرة عند بلوغ عدد المنشورات أو القلوب.'),
         el('div', { className: 'form' }, n('stars', 'النجمة: عدد تقييمات 5 نجوم', 150, 'star'), n('likes', 'النجمة: عدد القلوب', 100, 'heart'), n('posts', 'العرض المباشر: عدد المنشورات', 10, 'offer'), n('post_likes', 'العرض المباشر: أو عدد القلوب', 50, 'heart'))),
-      el('section', { className: 'card pad' }, h2('الصور المحفوظة'), room, btn('عرض الصور وأصحابها', 'images', storeroom)))), guard,
+      el('section', { className: 'card pad' }, h2('الصور المحفوظة'), room, btn('عرض الصور وأصحابها', 'images', storeroom)))), spans || '', guard,
     dock('تراجع', () => { dirty = false; draw(); }, true));
   $('main').replaceChildren(form); paint();
 }
@@ -1304,8 +1342,7 @@ function drawGames() {
     for (const r of rows.children) r.classList.toggle('dim', shut);
   };
   rows.append(...Object.entries(GAMES).map(([id, t]) => el('div', { className: 'grow' }, el('b', {}, t),
-    el('label', {}, sw(!closed.has(id), 'فتح لعبة ' + t, on => on ? closed.delete(id) : closed.add(id))),
-    el('label', {}, sw(!quiet.has(id), 'شات لعبة ' + t, on => on ? quiet.delete(id) : quiet.add(id))))));
+    el('label', {}, sw(!closed.has(id), 'فتح لعبة ' + t, on => on ? closed.delete(id) : closed.add(id))))));
   let busy = false;
   const submit = async e => {
     e.preventDefault(); if (busy) return; if (!dirty) return toast('لا توجد تعديلات لحفظها');
@@ -1327,8 +1364,8 @@ function drawGames() {
   };
   const form = el('form', { id: 'editor', on: { submit, input() { touch(); paint(); } } }, head('الألعاب', 'افتح الألعاب أو أغلقها، واكتب الرسالة التي تظهر للناس. يصل التغيير إلى الهواتف فورًا، ويمكنك فعل ذلك من التطبيق أيضًا.'), el('div', { className: 'cols even' },
     el('div', { className: 'stack' },
-      el('section', { className: 'card pad' }, h2('قسم الألعاب'), big('الألعاب مفتوحة للجميع', 'أوقفه وقت الامتحانات مثلًا، فتظهر رسالتك بدلًا من الألعاب.', g.open, on => { g.open = on; }, 'h1', 'spark'), big('الشات في الألعاب', 'تعبيرات متحركة يرسلها اللاعبون، دون أي كتابة.', g.chat, on => { g.chat = on; }, 'h2', 'chat')),
-      el('section', { className: 'card pad' }, h2('كل لعبة على حدة'), el('div', { className: 'grow gnames', 'aria-hidden': 'true' }, el('b', {}), el('small', {}, 'اللعبة'), el('small', {}, 'الشات')), rows)),
+      el('section', { className: 'card pad' }, h2('قسم الألعاب'), big('الألعاب مفتوحة للجميع', 'أوقفه وقت الامتحانات مثلًا، فتظهر رسالتك بدلًا من الألعاب.', g.open, on => { g.open = on; }, 'h1', 'spark'), big('التعبيرات في الغرف', 'يتبادلها اللاعبون عبر الإنترنت، دون أي كتابة.', g.chat, on => { g.chat = on; if (on) quiet.delete('bluff'); }, 'h2', 'chat')),
+      el('section', { className: 'card pad' }, h2('كل لعبة على حدة'), el('div', { className: 'grow gnames', 'aria-hidden': 'true' }, el('b', {}), el('small', {}, 'اللعبة')), rows)),
     el('div', { className: 'stack' },
       el('section', { className: 'card pad' }, h2('رسالة الإغلاق'), el('div', { className: 'gready' }, MESSAGES.map(([t, m]) => btn(t, '', () => { title.value = t; message.value = m; touch(); paint(); }, 'small'))),
         el('div', { className: 'form gform' }, f('g_title', 'العنوان', title), f('g_message', 'السبب', message), f('g_until', 'يوم العودة (اختياري)', until, 'تُفتح الألعاب وحدها في هذا اليوم.'))),

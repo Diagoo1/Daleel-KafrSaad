@@ -262,9 +262,9 @@ input[type=date]{position:relative}input[type=date]::-webkit-calendar-picker-ind
 @media(min-width:941px) and (max-width:1000px){td.who{min-width:160px}}
 .sec+.hint{margin-top:9px}
 /* هوية الفاتح والداكن: كل طبقة أوضح من التي تحتها */
-:root{--field:#f1f3fa;--hover:#e6e3fb;--line:#eceef6;--shade:0 1px 2px rgba(52,48,120,.05),0 10px 28px rgba(52,48,120,.07);--float:0 4px 14px rgba(40,36,100,.08),0 20px 56px rgba(40,36,100,.18);--lift:0 1px 2px rgba(52,48,120,.1),0 4px 14px rgba(82,72,180,.16)}
+:root{--field:#f1f3fa;--hover:#e6e3fb;--line:#eceef6;--shade:0 1px 3px rgba(52,48,120,.05);--float:0 6px 24px rgba(40,36,100,.1);--lift:none}
 :root[data-theme=dark]{--bg:#191b27;--side:#202332;--card:#292c3f;--soft:#363a54;--soft2:#454a69;--field:#1f2231;--text:#f1f2fa;--muted:#b3b8d0;--accent:#cbc5fb;--accent-soft:#424070;--hover:#40426a;--line:#343850;--good:#a4e8c8;--good-soft:#28493f;--warn:#f2d9a4;--warn-soft:#4b4330;--bad:#f8bac5;--bad-soft:#553544;
---shade:inset 0 1px 0 rgba(255,255,255,.045),0 10px 28px rgba(8,9,20,.26);--float:inset 0 1px 0 rgba(255,255,255,.08),0 6px 18px rgba(6,7,16,.3),0 24px 60px rgba(6,7,16,.46);--lift:inset 0 1px 0 rgba(255,255,255,.1),0 4px 14px rgba(6,7,16,.34)}
+--shade:none;--float:0 6px 24px rgba(6,7,16,.28);--lift:none}
 input,select,textarea,.drop,.tabs,.menu section,.change,.look{background-color:var(--field)}input:hover,select:hover,textarea:hover{background-color:color-mix(in srgb,var(--hover) 45%,var(--field))}
 .menu section input{background-color:var(--card)}
 .btn:hover,.quick .btn:hover,.pop button:hover,.pop button:focus-visible,a.item:hover,.words button:hover{background:var(--hover)}.btn.ghost:hover{background:var(--hover);color:var(--accent)}
@@ -364,6 +364,19 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}input[type=num
 .codes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:14px 0}.codes code{background:var(--field);border-radius:14px;padding:11px;text-align:center;font-size:16px;letter-spacing:.06em}
 .guard h2{margin:0 0 4px}.guardbox label{display:grid;gap:6px;font-size:14px}.guardbox .passbox{margin-top:0}
 .guard .item small{white-space:normal;overflow:visible;line-height:1.6}.codes code{font-family:inherit}
+/* مسطح كله: لون هادئ وحواف منحنية، بلا تدرج ولا لمعة ولا ظل على الأزرار والشارات */
+.stat{background:color-mix(in srgb,var(--h) 9%,var(--card));box-shadow:none}
+.find,.quick .btn,.words span,.tabs button[aria-pressed=true],.tabs .glide{box-shadow:none}
+.me{background:var(--soft)}[data-theme=dark] .find{background:var(--card)}
+.switch::after{box-shadow:none}
+/* القائمة الجانبية: كل قسم في سطر واحد */
+.side{width:280px}.side nav{padding-inline:10px}.side nav a{padding-inline:14px;gap:10px}.side nav a span{white-space:nowrap;overflow-x:clip;text-overflow:ellipsis}.side nav a :is(svg,.count){flex:none}
+@media(min-width:941px){.page{margin-inline-start:280px}}
+/* تبديل المظهر: تلاشٍ واحد للصفحة كلها */
+.swap,.swap *,.swap *::before,.swap *::after{transition:none!important}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.28s;animation-timing-function:ease}
+/* الاسم يأخذ المساحة الفارغة في الجدول، والقسم على قدر كلامه */
+@media(min-width:1001px){td.who{width:99%;max-width:0}.wrap th:nth-child(2){width:auto}}
 </style>
 </head>
 <body>
@@ -1496,7 +1509,11 @@ function enter(session) {
 for (const n of document.querySelectorAll('[data-ic]')) n.prepend(ic(n.dataset.ic));
 function theme(t) { document.documentElement.dataset.theme = t; $('theme').replaceChildren(ic(t === 'dark' ? 'sun' : 'moon')); $('theme').title = t === 'dark' ? 'المظهر الفاتح' : 'المظهر الداكن'; $('theme').setAttribute('aria-label', $('theme').title); }
 theme(document.documentElement.dataset.theme);
-$('theme').addEventListener('click', () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; theme(t); try { localStorage.setItem('daleel-theme', t); } catch {} });
+$('theme').addEventListener('click', () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('daleel-theme', t); } catch {}
+  // الصفحة كلها تتحول معًا: بلا هذا يتأخر كل عنصر له حركة خاصة عن بقية الصفحة
+  const swap = () => { const c = document.documentElement.classList; c.add('swap'); theme(t); void document.body.offsetWidth; c.remove('swap'); };
+  if (still.matches || !document.startViewTransition) swap(); else document.startViewTransition(swap).ready.catch(() => {});
+});
 $('see').addEventListener('click', () => { const p = $('pass'), on = p.type === 'password'; p.type = on ? 'text' : 'password'; $('see').replaceChildren(ic(on ? 'hide' : 'eye')); $('see').title = on ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'; $('see').setAttribute('aria-label', $('see').title); });
 $('loginForm').addEventListener('submit', async e => {
   e.preventDefault(); const b = $('enter'); $('loginError').hidden = true; b.disabled = true; b.textContent = 'جارٍ الدخول…';

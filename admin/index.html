@@ -377,6 +377,8 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield}input[type=num
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.28s;animation-timing-function:ease}
 /* الاسم يأخذ المساحة الفارغة في الجدول، والقسم على قدر كلامه */
 @media(min-width:1001px){td.who{width:99%;max-width:0}.wrap th:nth-child(2){width:auto}}
+/* مسافة بين العنوان ووصفه، وحقول بلا مقبض تمديد، والتاريخ من اليمين */
+.head h1:has(.chip)~p{margin-top:8px}textarea{resize:none}input[type=date]{text-align:right}
 </style>
 </head>
 <body>

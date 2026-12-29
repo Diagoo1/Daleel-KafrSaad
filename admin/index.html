@@ -408,6 +408,7 @@ main{max-width:2100px}
 .fault{border-radius:20px;padding:12px 10px}.fault+.fault{box-shadow:inset 0 1px var(--soft)}.fault summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}.fault summary>div{flex:1;min-width:0}.fault summary b{display:block;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.fault summary small{color:var(--muted);font-size:13.5px}.fault .pill{flex:none}.fault summary b{text-align:right}.gapform .hint a{color:var(--accent)}
 .fault pre{margin:12px 0;padding:14px;border-radius:16px;background:var(--field);max-height:280px;overflow:auto;font-size:12.5px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}.fault .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:flex-start}
 @media(max-width:700px){.gap{padding:0 6px}.gap .gaptags{flex:1 1 100%;order:1;justify-content:flex-start}.fault summary{flex-wrap:wrap}}
+.change a{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
 </style>
 </head>
 <body>
@@ -1356,9 +1357,11 @@ function postCard([k, r]) {
 }
 // تعديل على صفحة ظاهرة: القديم بجانب الجديد، والصفحة كما هي حتى الموافقة
 function editCard(e) {
+  const spot = (p, t) => el('a', { href: `https://www.google.com/maps/search/?api=1&query=${+p.lat},${+p.lng}`, target: '_blank', rel: 'noopener' }, t);
   const old = e.page, label = Object.fromEntries(SECTIONS.providers.f.map(([k, t]) => [k, t.split(' (')[0]]));
   const pic = (t, src) => el('figure', {}, el('figcaption', {}, t), safe(src) ? el('img', { src: safe(src), alt: t }) : el('p', {}, 'بدون صورة'));
-  return card('', 'تعديل على صفحة', e.created_at, old.name, Object.entries(e.changes).map(([k, v]) => el('div', { className: 'change' }, el('b', {}, label[k] || k), ...(
+  return card('', 'تعديل على صفحة', e.created_at, old.name, Object.entries(e.changes).filter(([k]) => k !== 'lng').map(([k, v]) => el('div', { className: 'change' }, el('b', {}, k === 'lat' ? 'المكان على الخريطة' : label[k] || k), ...(
+    k === 'lat' ? [el('p', {}, el('span', {}, 'السابق: '), placed(old) ? spot(old, 'عرض المكان السابق') : 'فارغ'), el('p', {}, el('span', {}, 'الجديد: '), spot(e.changes, 'عرض المكان الجديد'))] :
     k.endsWith('_url') && k !== 'facebook_url' ? [el('div', { className: 'pair' }, pic('القديمة', old[k]), pic('الجديدة', v))]
     : k === 'menu_sections' ? menuDiff(old[k], v).map(t => el('p', {}, t))
     : k === 'has_delivery' ? [el('p', {}, v ? 'أصبحت خدمة التوصيل متوفرة' : 'لم تعد خدمة التوصيل متوفرة')]

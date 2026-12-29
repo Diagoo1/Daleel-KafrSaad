@@ -581,7 +581,7 @@ const SECTIONS = {
   train_schedules: { t:'مواعيد القطارات', one:'قطار', name:'train_number', order:'sort_order', sub:r=>[r.origin + ' ← ' + r.destination, r.departure_time], f:[
     ['train_number','رقم القطار',,1], ['train_type','نوعه'], ['origin','من',,1], ['destination','إلى',,1], ['direction','الاتجاه',,1], ['departure_time','القيام من كفر سعد البلد',,1], ['arrival_time','الوصول',,1], ['ticket_price','التذكرة'], ['days','الأيام'], ['notes','ملاحظات','long'], SORT, ON ] },
   town_contacts: { t:'أرقام مهمة', one:'رقم', name:'name', order:'sort_order', sub:r=>[r.phone, r.description], f:[
-    ['name','الاسم',,1], ['kind','النوع','select',1,{emergency:'طوارئ',complaints:'شكاوى',donations:'تبرعات',services:'إكرام الموتى'}], PHONE, ['whatsapp','واتساب','phone'],
+    ['name','الاسم',,1], ['kind','النوع','select',1,{emergency:'طوارئ',complaints:'شكاوى',donations:'تبرعات',services:'إكرام الموتى'}], PHONE, ['whatsapp','واتساب (افصل بين الرقمين بفاصلة)','phone'],
     ['responsible_name','المسؤول عن الخدمة'], ['more_contacts','أشخاص آخرون للاتصال (شخص في كل سطر: الاسم - الرقم)','long'], ['facebook_url','صفحة فيسبوك','url'],
     ['vodafone_cash','فودافون كاش للتبرع (افصل بين الرقمين بفاصلة)'], ['instapay','إنستا باي للتبرع'], ['working_hours','مواعيد الخدمة'], ['address','العنوان'],
     ['description','الوصف','long'], ['is_national','رقم على مستوى الجمهورية','bool'], SORT, ON ] },

@@ -816,7 +816,7 @@ function drawList(k) {
     : [['all', 'الكل'], ...(POSTS.includes(k) ? [['wait', 'بانتظار موافقتك']] : []), ['on', 'الظاهر'], ['off', 'المخفي']];
   const tabs = el('div', { className: 'tabs', role: 'group', 'aria-label': 'تصفية' }, TABS.map(([id, t]) => el('button', { type: 'button', 'aria-pressed': String(v.tab === id), on: { click(e) { v.tab = id; for (const b of tabs.children) b.setAttribute?.('aria-pressed', String(b === e.currentTarget)); at = glide(tabs, e.currentTarget, at); refresh(); } } }, t, el('small', {}, num((rowsAll || []).filter(r => inTab(r, id)).length)))));
   let wait; const search = el('input', { type: 'search', placeholder: 'ابحث بالاسم أو الهاتف أو أي كلمة', value: v.q, 'aria-label': 'بحث', on: { input() { clearTimeout(wait); wait = setTimeout(() => { v.q = search.value; refresh(); }, 120); } } });
-  const cats = k === 'providers' && combo('byCat', (data.categories || []).map(c => [c.id, c.name]), v.cat, 'كل الأقسام');
+  const cats = k === 'providers' && combo('byCat', openSections(v.cat), v.cat, 'كل الأقسام');
   if (cats) { cats.classList.add('narrow'); cats.addEventListener('input', () => { v.cat = cats.value; refresh(); }); }
   $('main').replaceChildren(head(s.t, s.hint, ...(admin && (rowsAll || []).length ? [icon('download', 'تنزيل القائمة كجدول', () => sheet(k), '')] : []), ...(admin && !s.noAdd ? [btn('إضافة ' + s.one, 'plus', () => go(`#/c/${k}/new`), 'main')] : [])),
     !admin ? note('أنت في وضع العرض فقط. للإضافة أو التعديل أو الحذف، سجّل الدخول بحساب المدير.') : '', failed[k] ? note('تعذّر تحميل هذا القسم. تحقق من الاتصال ثم اضغط زر التحديث أعلى الصفحة.') : '',
@@ -959,6 +959,8 @@ function menuEditor(old) {
   return box;
 }
 // قائمة منسدلة واحدة للوحة كلها: يُكتب في الطويلة منها للبحث، وتنزل وتطلع بالهدوء نفسه
+// أقسام الاختيار: الظاهرة فقط، ومعها قسم النشاط نفسه إن كان مخفيًا
+const openSections = now => (data.categories || []).filter(c => c.is_active !== false || c.id === now).map(c => [c.id, c.name]);
 function combo(id, options, old, none, fixed) {
   let value = old || '', at = -1, opened = 0;
   const nameOf = v => (options.find(o => o[0] === v) || [, v || ''])[1];
@@ -1159,7 +1161,7 @@ function editor(k, r, { back = '#/c/' + k, how, fresh } = {}) {
       input.addEventListener('input', () => { const p = all.find(p => p.id === input.value); if (p) for (const key of ['name', 'phone', 'address']) { const f = $('f_' + key); if (f) f.value = p[key] || ''; } });
     }
     else if (type === 'provider') input = combo(id, (data.providers || []).map(p => [p.id, p.name]).sort((a, b) => a[1].localeCompare(b[1], 'ar')), old, 'بدون');
-    else if (type === 'category' || type === 'categoryOrNone') input = combo(id, (data.categories || []).map(c => [c.id, c.name]), old, type === 'category' ? '' : 'كل الأقسام');
+    else if (type === 'category' || type === 'categoryOrNone') input = combo(id, openSections(old), old, type === 'category' ? '' : 'كل الأقسام');
     else if (type === 'area') { const list = AREAS.map(a => [a, a]); if (old && old !== 'كفر سعد البلد' && !AREAS.includes(old)) list.push([old, old]); input = combo(id, list, old === 'كفر سعد البلد' ? null : old, 'غير محددة'); }
     else if (type === 'select') { const list = Object.entries(opts); if (old && !list.some(o => o[0] === old)) list.push([old, old]); input = combo(id, list, old || list[0][0], '', true); }
     else if (['date', 'day', 'dayEnd'].includes(type)) input = el('input', { id, type: 'date', value: !old ? '' : type === 'date' ? old : new Date(old).toLocaleDateString('en-CA') });

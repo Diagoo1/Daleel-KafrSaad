@@ -507,7 +507,7 @@ dialog::-webkit-scrollbar-track{margin-block:24px}
 .cols:not(:has(>.stack)){align-items:stretch}.cols>.card:has(>.empty){display:flex;flex-direction:column}.cols>.card>.empty{margin:auto;padding-block:36px}
 /* الجدول: رأس له حافة متساوية من كل جهة، وصفوف بارتفاع واحد، ومسافة أوسع بين الأعمدة */
 .sum{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:10px}.stat .sum small{color:var(--h);font-size:13px;background:none;white-space:nowrap}
-@media(min-width:701px){.wrap{padding:10px 10px 12px}.wrap table{border-spacing:0}th{height:44px;padding-block:0;font-size:13.5px}td{height:64px;padding-block:6px}th,td{padding-inline:12px}th:first-child,td:first-child{padding-inline-start:14px}th:last-child,td:last-child{padding-inline-end:14px}td.who .item{gap:14px}tbody tr:not(:last-child)>td:not(.c){background:linear-gradient(var(--line),var(--line)) bottom/100% 1px no-repeat}tbody tr:is(:hover,.sel)>td{background-image:none}}
+@media(min-width:701px){.wrap{padding:10px 10px 12px}.wrap table{border-spacing:0}th{height:44px;padding-block:0;font-size:13.5px}td{height:64px;padding-block:6px}th,td{padding-inline:12px}th:first-child,td:first-child{padding-inline-start:14px}th:last-child,td:last-child{padding-inline-end:14px}td.who .item{gap:14px}tbody tr:not(:last-child)>td:not(.c){background-image:linear-gradient(var(--line),var(--line));background-position:bottom;background-size:100% 1px;background-repeat:no-repeat}tbody tr:is(:hover,.sel)>td{background-image:none}}
 @media(max-width:700px){.wrap{padding-top:8px}:root{--gap:14px;--edge:18px;--row:58px}.tools{padding:14px}.stat{padding:16px}.stat .sum{margin-top:8px}}
 .form>.span{grid-column:1/-1}.form+.hint{margin-top:12px}.hint+.btn{margin-top:14px}
 .cols+.card{margin-top:var(--gap)}.card+.card.guard{margin-top:var(--gap)}
@@ -524,6 +524,16 @@ dialog::-webkit-scrollbar-track{margin-block:24px}
 .item .when{color:var(--muted);font-size:13.5px;white-space:nowrap}.cols:has(.item.long){align-items:start!important}
 /* الهاتف: معلومتان في السطر، وأزرار القرار في سطر واحد */
 @media(max-width:700px){.review .facts{grid-template-columns:1fr 1fr}.review .bar{flex-wrap:nowrap}.review .bar .btn{min-width:0;padding-inline:8px;gap:6px}.review:has(>div.side-pic){padding:14px;gap:12px}.review:has(>div.side-pic) .bar{margin-inline-start:-64px}.stats[style] .stat .chip{display:none}.stats[style] .stat>div{min-height:0}.item.long>.when{margin-inline-start:62px;margin-top:-6px}.fold>.item>svg:last-child{margin-inline-start:auto}}
+/* وضوح واحد في المظهرين: درجات الفاتح أعمق قليلًا حتى لا يذوب فيه ما يظهر في الداكن */
+:root:not([data-theme=dark]){--accent:#5a4fcb;--accent-soft:#e8e5fb;--muted:#585e75;--soft:#e8e9f2;--soft2:#cdd0df;--good-soft:#d9f0e4;--warn-soft:#faebc8;--bad-soft:#f9dfe4;--hover:#dfdbf8;--good:#07633b;--bad:#a01d31}
+:root:not([data-theme=dark]) .stat{background:color-mix(in srgb,var(--h) 13%,var(--card))}:root:not([data-theme=dark]) .stat::after{background:color-mix(in srgb,var(--h) 12%,transparent)}
+.side nav .count{color:color-mix(in srgb,var(--h,var(--accent)) 68%,var(--text))}.me .avatar{background:color-mix(in srgb,var(--accent) 17%,var(--card))}
+.thumb svg,.review .side-pic svg{opacity:1}
+.fold.on{--soft:color-mix(in srgb,var(--text) 11%,var(--card));--bad-soft:color-mix(in srgb,var(--bad) 20%,var(--card));--warn-soft:color-mix(in srgb,var(--warn) 22%,var(--card));--good-soft:color-mix(in srgb,var(--good) 20%,var(--card))}
+.gcard.off{opacity:1;filter:saturate(.5)}
+:root:not([data-theme=dark]) .stat .chip{background:var(--card)}
+@media(max-width:700px){td.acts .btn.icon{width:40px;min-width:40px;height:40px;min-height:40px}.words span button{width:36px;height:36px}}
+@media(max-width:700px){.inline>.searchbox{flex-basis:100%}}tr.sel .thumb{background-color:var(--card)}
 </style>
 </head>
 <body>
@@ -1053,7 +1063,7 @@ function drawList(k) {
   const TABS = k === 'word_strikes' ? [['all', 'الكل']] : k === 'provider_reviews' || k === 'town_answers' ? [['all', 'الكل'], ['on', 'الظاهر'], ['off', 'المخفي']] : k === 'profiles' ? [['all', 'الكل'], ['team', 'فريق الإدارة'], ['ban', 'الموقوف']] : k === 'complaints' ? [['all', 'الكل'], ['wait', 'قيد المراجعة'], ['sent', 'تم التوجيه'], ['done', 'تم الحل']]
     : [['all', 'الكل'], ...(WAITS.includes(k) ? [['wait', 'بانتظار موافقتك']] : []), ['on', 'الظاهر'], ['off', 'المخفي']];
   const tabs = el('div', { className: 'tabs', role: 'group', 'aria-label': 'تصفية' }, TABS.map(([id, t]) => el('button', { type: 'button', 'aria-pressed': String(v.tab === id), on: { click(e) { v.tab = id; for (const b of tabs.children) b.setAttribute?.('aria-pressed', String(b === e.currentTarget)); at = glide(tabs, e.currentTarget, at); refresh(); } } }, t, el('small', {}, num((rowsAll || []).filter(r => inTab(r, id)).length)))));
-  const search = searchBox(v, 'ابحث بالاسم أو الهاتف أو أي كلمة', refresh);
+  const search = searchBox(v, 'ابحث بالاسم أو الهاتف', refresh);
   SIEVE = sieve('by', v, facetsOf(k), sortsOf(k), () => (data[k] || []).filter(r => inTab(r, v.tab) && (!v.q || matches(k, r, v.q))), refresh);
   const add = admin && !s.noAdd ? [btn('إضافة ' + s.one, 'plus', () => go(`#/c/${k}/new`), 'main')] : [];
   // قسم فارغ أو لم يُحمَّل: رسالة واحدة وزر واحد، بلا بحث ولا تصفية في لا شيء
@@ -1349,7 +1359,7 @@ function drawGaps() {
   const tabs = pick([['all', 'الكل'], ...Object.entries(GAPS).map(([id, x]) => [id, x[1]])].map(([id, t]) => [id, t, of(id).length]), v.tab, id => { if (dirty) { toast('احفظ ما كتبته أولًا'); return false; } v.tab = id; again(); });
   $('main').replaceChildren(head('نواقص الصفحات', 'اضغط على أي نشاط لإكمال ما ينقصه من هنا. ولا يُطلب مكان ولا مواعيد ممن يعمل متنقلًا أو من بيته.'),
     el('section', { className: 'card pad gapsum' }, el('div', {}, el('b', {}, `${num(whole)} من ${num(rows.length)}`), el('span', {}, 'صفحة مكتملة')), el('i', { style: `--w:${rows.length ? whole / rows.length * 100 : 0}%` })),
-    toolCard(searchBox(v, 'ابحث بالاسم أو القسم أو الهاتف أو العنوان', again), s, tabs, total), list);
+    toolCard(searchBox(v, 'ابحث عن نشاط', again), s, tabs, total), list);
   paint(); tabs.start();
 }
 // ليلة النوبة تبدأ السادسة صباحًا، كما في التطبيق
@@ -1393,7 +1403,7 @@ function drawErrors() {
   };
   const s = sieve('err', v, [['kind', 'النوع', x => (FAULT[x.kind] || FAULT.error)[1]], ['version', 'الإصدار', x => x.versions], ['spot', 'المكان', x => PLACE[x.place] || x.place || ''], ['phone', 'الجهاز', x => x.devices], ['age', 'آخر حدوث', age('last_at'), AGES]], [['last_at:1', 'الأحدث حدوثًا'], ['times:1', 'الأكثر تكرارًا'], ['first_at:0', 'الأقدم ظهورًا']], pool, paint);
   const tabs = pick([['open', 'لم تُصلَح'], ['done', 'أُصلحت'], ['all', 'الكل']].map(([id, t]) => [id, t, every.filter(x => inTab(x, id)).length]), v.tab, id => { v.tab = id; paint(); });
-  $('main').replaceChildren(title, toolCard(searchBox(v, 'ابحث في نص العطل أو الإصدار أو الجهاز', paint), s, tabs, total), list);
+  $('main').replaceChildren(title, toolCard(searchBox(v, 'ابحث في الأعطال', paint), s, tabs, total), list);
   paint(); tabs.start();
 }
 
@@ -2018,7 +2028,7 @@ function drawTeam() {
   if (!ready) return bones();
   if (!team) return $('main').replaceChildren(title, note('تعذّر تحميل بيانات الفريق. اضغط زر التحديث أعلى الصفحة.'));
   const KIND = { ...Object.fromEntries(POSTS.map(k => [k, SECTIONS[k].one])), blood_requests: 'نداء دم', service_requests: 'طلب خدمة', ramadan_tables: 'مائدة أو عمل خير', town_questions: 'سؤال', town_answers: 'رد', provider_reviews: 'تعليق', ad_requests: 'طلب إعلان', banners: 'إعلان', town_news: 'خبر', duty_pharmacies: 'صيدلية الليلة', microbus_lines: 'خط ميكروباص', train_schedules: 'قطار', town_contacts: 'رقم مهم', complaints: 'شكوى', content_reports: '' };
-  const found = el('div'), search = el('input', { type: 'search', placeholder: 'اكتب اسم الشخص أو بريده أو هاتفه', 'aria-label': 'بحث عن عضو', on: { input() {
+  const found = el('div'), search = el('input', { type: 'search', placeholder: 'اكتب الاسم أو البريد أو الهاتف', 'aria-label': 'بحث عن عضو', on: { input() {
     const q = plainText(search.value).trim(), hits = q.length < 2 ? [] : (data.profiles || []).filter(p => p.role !== 'admin' && !team.some(m => m.user_id === p.id) && plainText([p.full_name, p.email, p.phone].join(' ')).includes(q)).slice(0, 8);
     found.replaceChildren(...hits.map(p => el('div', { className: 'item' }, face(p), el('div', {}, el('b', {}, p.full_name || 'بدون اسم'), el('small', {}, [p.email, p.phone].filter(Boolean).join(' • '))), btn('ضم إلى الفريق', 'plus', () => memberForm(p), 'good small'))));
     if (q.length > 1 && !hits.length) found.append(el('p', { className: 'hint', style: 'padding:12px 0' }, 'لا توجد نتائج. يجب أن يكون لديه حساب في التطبيق أولًا.'));
@@ -2039,7 +2049,7 @@ function drawSettings() {
   const tog = (title, tip, on, set, hue = 'h1', name = 'gear') => el('label', { className: 'tog' }, el('span', { className: 'chip ' + hue, style: 'flex:none' }, ic(name)), el('span', {}, title, tip && el('small', {}, tip)), el('input', { type: 'checkbox', className: 'switch', checked: on, on: { change(e) { next = set(e.target.checked); } } }));
   const n = (k, t, d, i) => { const input = el('input', { type: 'number', name: k, min: 1, required: true, value: (trust || {})[k] ?? d }); return el('div', { className: 'f' }, el('label', { htmlFor: 't_' + k }, t), el('div', { className: 'in-ic' }, ic(i), (input.id = 't_' + k, input), stepper(input))); };
   // الكلمات محجوبة عن النظر، ويراها المدير حين يطلب
-  const typed = el('input', { className: 'secret', placeholder: 'ابحث عن كلمة أو أضف كلمة جديدة', 'aria-label': 'ابحث عن كلمة أو أضف كلمة جديدة', autocomplete: 'off', spellcheck: false }), chips = el('div', { className: 'words' }), tally = el('p', { className: 'tally' });
+  const typed = el('input', { className: 'secret', placeholder: 'ابحث أو أضف كلمة', 'aria-label': 'ابحث أو أضف كلمة', autocomplete: 'off', spellcheck: false }), chips = el('div', { className: 'words' }), tally = el('p', { className: 'tally' });
   const show = on => { clearTimeout(veilTimer); guard.classList.toggle('seen', on); eye.replaceChildren(ic(on ? 'hide' : 'eye'), el('span', {}, on ? 'حجب الكلمات' : 'إظهار الكلمات')); if (on) veilTimer = setTimeout(() => show(false), 20000); };
   const eye = btn('إظهار الكلمات', 'eye', () => show(!guard.classList.contains('seen')), 'eye');
   const paint = () => {

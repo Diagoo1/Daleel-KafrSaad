@@ -1811,19 +1811,19 @@ function drawReview() {
 
 // ــــ فريق الإدارة: لكل شخص صلاحياته وحده، وقاعدة البيانات هي التي تطبقها ــــ
 const ROLES = { supervisor: 'مشرف', monitor: 'مراقب' };
-const DUTIES = { pages: 'الأنشطة: الموافقة على المتاجر والصفحات وتعديلاتها، وإخفاؤها، وإزالة صورها', posts: 'العروض والسوق والمناسبات والوظائف وطلبات الخدمة والأسئلة: الموافقة والإخفاء', stories: 'القصص: الموافقة والإزالة', comments: 'التعليقات: إخفاء المخالف من التعليقات والردود، ورؤية المخالفات', reports: 'البلاغات: مراجعتها وإغلاقها', complaints: 'الشكاوى: متابعة شكاوى المرافق وتسجيل حلها', town: 'خدمات البلد: الأخبار والصيدليات والمواصلات والأرقام المهمة', ads: 'الإعلانات: الموافقة على الطلبات، وإضافة الإعلانات وإيقافها', verify: 'التوثيق: منح نجمة التوثيق وسحبها' };
+const DUTIES = { pages: 'الأنشطة: الموافقة على المتاجر والصفحات وتعديلاتها، وإخفاؤها، وإزالة صورها', posts: 'العروض والسوق والمناسبات والوظائف وطلبات الخدمة والأسئلة: الموافقة والإخفاء', stories: 'القصص: الموافقة والإزالة', comments: 'التعليقات: إخفاء المخالف من التعليقات والردود، ورؤية المخالفات', reports: 'البلاغات: مراجعتها وإغلاقها', complaints: 'الشكاوى: متابعة شكاوى المرافق وتسجيل حلها', town: 'خدمات البلد: الأخبار والصيدليات والمواصلات والأرقام المهمة', ads: 'الإعلانات: الموافقة على الطلبات، وإضافة الإعلانات وإيقافها', verify: 'التوثيق: منح نجمة التوثيق وسحبها', visits: 'جولة البيانات: تأكيد مكان الصفحات وأرقامها وصورها من التطبيق، ودعوة أصحابها' };
 const START = { supervisor: ['pages', 'posts', 'stories', 'comments', 'reports'], monitor: ['stories', 'comments', 'reports'] };
 function memberForm(p) {
   const old = (team || []).find(m => m.user_id === p.id), boxes = {};
   const role = combo('role', Object.entries(ROLES), old ? old.role : 'supervisor', '', true);
-  const list = Object.entries(DUTIES).map(([k, t]) => { const [a, b] = t.split(': '); boxes[k] = el('input', { type: 'checkbox', className: 'switch', checked: old ? old.can[k] === true : START.supervisor.includes(k) }); return el('label', { className: 'tog' }, chip({ pages: 'h1', posts: 'h3', stories: 'h5', comments: 'h2', reports: 'h3', complaints: 'h2', town: 'h5', ads: 'h4', verify: 'h1' }[k], { pages: 'store', posts: 'offer', stories: 'story', comments: 'chat', reports: 'flag', complaints: 'chat', town: 'home', ads: 'ad', verify: 'seal' }[k]), el('span', {}, a, el('small', {}, b)), boxes[k]); });
+  const list = Object.entries(DUTIES).map(([k, t]) => { const [a, b] = t.split(': '); boxes[k] = el('input', { type: 'checkbox', className: 'switch', checked: old ? old.can[k] === true : START.supervisor.includes(k) }); return el('label', { className: 'tog' }, chip({ pages: 'h1', posts: 'h3', stories: 'h5', comments: 'h2', reports: 'h3', complaints: 'h2', town: 'h5', ads: 'h4', verify: 'h1', visits: 'h2' }[k], { pages: 'store', posts: 'offer', stories: 'story', comments: 'chat', reports: 'flag', complaints: 'chat', town: 'home', ads: 'ad', verify: 'seal', visits: 'pin' }[k]), el('span', {}, a, el('small', {}, b)), boxes[k]); });
   role.addEventListener('input', () => { for (const [k, b] of Object.entries(boxes)) b.checked = START[role.value].includes(k); });
   const done = (error, t) => { toast(error ? 'تعذّر الحفظ. سجّل الدخول بحساب المدير، ثم حاول مجددًا.' : t); if (!error) { d.close(); load(); } };
   const d = modal(el('form', { on: { async submit(e) {
     e.preventDefault();
     const { error } = await db.from('team_members').upsert({ user_id: p.id, role: role.value, can: Object.fromEntries(Object.entries(boxes).map(([k, b]) => [k, b.checked])) });
     done(error, 'حُفظت صلاحيات ' + (p.full_name || 'العضو'));
-  } } }, h2(p.full_name || p.email || 'عضو'), el('p', { className: 'hint' }, 'الشكاوى وخدمات البلد والإعلانات والتوثيق متوقفة لكل عضو حتى تختارها بنفسك.'),
+  } } }, h2(p.full_name || p.email || 'عضو'), el('p', { className: 'hint' }, 'الشكاوى وخدمات البلد والإعلانات والتوثيق وجولة البيانات متوقفة لكل عضو حتى تختارها بنفسك.'),
     el('div', { className: 'f', style: 'margin:16px 0 8px' }, el('label', { htmlFor: 'role' }, 'الصفة'), role), list,
     el('div', { className: 'bar' }, el('button', { className: 'btn main' }, 'حفظ'), btn('رجوع', '', () => d.close()),
       old && btn('إخراج من الفريق', '', async () => { if (!await ask('هل تريد إخراجه من الفريق؟', 'تتوقف صلاحياته فورًا، ويبقى حسابه كما هو.', 'إخراج من الفريق')) return; const { error } = await db.from('team_members').delete().eq('user_id', p.id); done(error, 'خرج من الفريق'); }, 'bad'))));

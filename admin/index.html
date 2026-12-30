@@ -489,6 +489,31 @@ dialog::-webkit-scrollbar-track{margin-block:24px}
 .bone.tall{height:38px;margin:12px 0;border-radius:12px}
 .reveal .card:not(.stat)>*{animation:fade .3s ease-out}
 .in #loginForm{display:none}.in .login::before{content:"";width:68px;height:68px;margin:auto;border-radius:32%;background:url(icon.png) center/cover;animation:fade .4s .5s backwards}
+/* ــــ المقياس: مسافة واحدة بين البطاقات، وحافة واحدة داخلها، وارتفاع واحد لكل نوع ــــ */
+:root{--gap:18px;--edge:24px;--row:62px}
+.stats,.quick,.gapsum,.cols+.cols{margin-bottom:var(--gap)}.stats,.cols,.stack{gap:var(--gap)}.listcard,.cards,.toolcard+.reviews{margin-top:var(--gap)}.cards,.reviews{gap:12px}
+.card.pad,.stat{padding:var(--edge)}.tools{padding:20px var(--edge)}.tools .total{padding-inline-end:0}
+.card>.sec+*,.cols .card .sec+*{margin-top:14px}.sec{margin-bottom:0!important}.card>.sec+.hint{margin:12px 0 10px}.card>.sec+.hint+.form,.card>.sec+.form{margin-top:16px}
+/* سطور البطاقات: كلها بارتفاع واحد، وصورها وأيقوناتها على خط واحد */
+.card.pad .item,.card.pad>.tog,.card.pad .grow{min-height:var(--row);padding-block:7px}.card.pad .grow{min-height:54px}.card.pad .item{margin-inline:-10px}.card.pad>.item:last-child,.card.pad>.tog:last-child,.card.pad .glist>:last-child{margin-bottom:-7px}
+.card.pad .item>.thumb,.card.pad .item>.avatar{width:48px;height:48px}.card.pad .item>.chip{margin-inline:3px}
+.item .count.hot{min-width:38px;padding-inline:8px;line-height:24px}.item b,.item small{line-height:1.55}
+.card .switch{margin-inline:0;flex:none}
+/* الصور المصغرة كلها مربعة وممتلئة */
+.thumb{object-fit:cover}
+/* الخانات والأزرار: 46 داخل النماذج، و44 في شريط الأدوات، و36 داخل السطور */
+.form :is(input:not([type=checkbox]):not([type=file]),select,.combo input),.form .searchbox input{min-height:46px;height:46px}.form .drop input{height:100%}.form .btn.main{min-height:46px}
+/* بطاقتان متجاورتان بلا أعمدة داخلهما تنتهيان عند خط واحد، والرسالة الفارغة في وسطها */
+.cols:not(:has(>.stack)){align-items:stretch}.cols>.card:has(>.empty){display:flex;flex-direction:column}.cols>.card>.empty{margin:auto;padding-block:36px}
+/* الجدول: رأس له حافة متساوية من كل جهة، وصفوف بارتفاع واحد، ومسافة أوسع بين الأعمدة */
+.sum{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:10px}.stat .sum small{color:var(--h);font-size:13px;background:none;white-space:nowrap}
+@media(min-width:701px){.wrap{padding:10px 10px 12px}.wrap table{border-spacing:0}th{height:44px;padding-block:0;font-size:13.5px}td{height:64px;padding-block:6px}th,td{padding-inline:12px}th:first-child,td:first-child{padding-inline-start:14px}th:last-child,td:last-child{padding-inline-end:14px}td.who .item{gap:14px}tbody tr:not(:last-child)>td:not(.c){background:linear-gradient(var(--line),var(--line)) bottom/100% 1px no-repeat}tbody tr:is(:hover,.sel)>td{background-image:none}}
+@media(max-width:700px){.wrap{padding-top:8px}:root{--gap:14px;--edge:18px;--row:58px}.tools{padding:14px}.stat{padding:16px}.stat .sum{margin-top:8px}}
+.form>.span{grid-column:1/-1}.form+.hint{margin-top:12px}.hint+.btn{margin-top:14px}
+.cols+.card{margin-top:var(--gap)}.card+.card.guard{margin-top:var(--gap)}
+/* المدد أعمدة متجاورة بدل خانة بعرض الصفحة لكل رقم */
+.cols~.card.pad>.form{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.cols .form:not(:has(>.span))>.f:last-child:nth-child(odd){grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -768,7 +793,7 @@ const donors = n => n === 0 ? 'لا يوجد متبرع مناسب' : n === 1 ? 
 const HUE = {taraweeh: 'h2', ramadan_tables: 'h4', mosques: 'h2', friday_sermons: 'h1', service_requests: 'h5', town_questions: 'h5', town_answers: 'h2', word_strikes: 'h3', blood_requests: 'h3', providers: 'h1', offers: 'h3', jobs: 'h5', town_events: 'h4', town_news: 'h5', stories: 'h3', market_listings: 'h2', banners: 'h4', town_notifications: 'h3', duty_pharmacies: 'h2', blood_donors: 'h3', microbus_lines: 'h2', train_schedules: 'h5', town_contacts: 'h2', categories: 'h1', provider_reviews: 'h4', complaints: 'h3', profiles: 'h1'};
 const chip = (k, name) => el('span', { className: 'chip ' + (HUE[k] || k) }, ic(name || LOOK[k][0]));
 // عنوان كل بطاقة مع أيقونتها
-const SEC = { 'قسم الألعاب': ['h1', 'spark'], 'كل لعبة على حدة': ['h2', 'grid'], 'رسالة الإغلاق': ['h4', 'chat'], 'كما تظهر في التطبيق': ['h5', 'eye'], 'إذا فقدت الدخول': ['h4', 'lock'], 'آخر الزوار': ['h1', 'users'], 'أكثر ما يفتحونه': ['h2', 'trend'],
+const SEC = { 'مدة ظهور المنشورات': ['h4', 'clock'], 'قسم الألعاب': ['h1', 'spark'], 'كل لعبة على حدة': ['h2', 'grid'], 'رسالة الإغلاق': ['h4', 'chat'], 'كما تظهر في التطبيق': ['h5', 'eye'], 'إذا فقدت الدخول': ['h4', 'lock'], 'آخر الزوار': ['h1', 'users'], 'أكثر ما يفتحونه': ['h2', 'trend'],
   'أحدث الإضافات': ['h1', 'clock'], 'أكبر أقسام الدليل': ['h2', 'grid'], 'يحتاج إلى إكمال': ['h4', 'list'], 'الأكثر مشاهدة': ['h3', 'trend'],
   'البيانات الأساسية': ['h1', 'card'], 'التواصل': ['h2', 'call'], 'حسابات التبرع': ['h4', 'coins'], 'المكان والمواعيد': ['h5', 'pin'], 'التفاصيل': ['h3', 'text'], 'عند الضغط على الإعلان': ['h2', 'link'], 'قائمة الطعام أو الأسعار': ['h4', 'coins'],
   'النشر': ['h1', 'sliders'], 'الصور': ['h3', 'image'], 'الصورة': ['h3', 'image'], 'المعاينة': ['h5', 'device'], 'معلومات': ['h2', 'info'],
@@ -987,17 +1012,18 @@ const empty = (name, t, more) => el('div', { className: 'empty' }, chip('h1', na
 const waitCard = t => el('section', { className: 'card pad' }, h2(t), Array.from({ length: 5 }, () => el('div', { className: 'bone tall' })));
 function drawHome() {
   const p = data.providers || [], h = new Date().getHours();
-  const stat = (href, name, n, t, cls = '') => el('a', { href, className: 'card stat ' + cls }, el('div', {}, chip(cls, name), el('span', {}, t)), counter(t, n));
+  const week = rows => (rows || []).filter(r => Date.now() - new Date(r.created_at) < 7 * 864e5).length;
+  const stat = (href, name, n, t, cls = '', fresh = 0) => el('a', { href, className: 'card stat ' + cls }, el('div', {}, chip(cls, name), el('span', {}, t)), el('div', { className: 'sum' }, counter(t, n), fresh && fresh < n ? el('small', {}, `${num(fresh)} هذا الأسبوع`) : ''));
   const item = (href, src, name, a, b, end) => el('a', { className: 'item', href }, thumb(src, name), el('div', {}, el('b', {}, a), el('small', {}, b)), end);
   const recent = [...POSTS, 'town_news', 'banners'].flatMap(k => (data[k] || []).map(r => [k, r])).sort((a, b) => String(b[1].created_at).localeCompare(String(a[1].created_at))).slice(0, 6);
   const lacks = Object.entries(LACKS).map(([id, [k, t, f]]) => [id, k, t, (data[k] || []).filter(f).length]).filter(x => x[3]);
   const short = live().filter(r => gapsOf(r).length).length, todo = [short && ['#/gaps', 'providers', 'صفحات تحتاج إلى استكمال', short], admin && data.duty_pharmacies && !dutyTonight() && ['#/c/duty_pharmacies/new', 'duty_pharmacies', 'صيدلية الليلة غير مسجلة', 1], admin && ramadanNear() && ['#/ramadan', 'h4', 'اقترب رمضان، ولم يُكتب أول أيامه', 1, 'moon'], admin && sermonsLack() && ['#/c/friday_sermons/new', 'friday_sermons', 'مساجد لم تُكتب خطبتها للجمعة القادمة', sermonsLack()], admin && backupDays() > 7 && ['#/settings', 'h2', backup.saved_at ? 'مضى أكثر من أسبوع على آخر نسخة احتياطية' : 'لم تنزّل نسخة احتياطية بعد', 1, 'download']].filter(Boolean);
   const cats = Object.entries(p.reduce((m, r) => (r.status === 'approved' && (m[r.category_id] = (m[r.category_id] || 0) + 1), m), {})).sort((a, b) => b[1] - a[1]).slice(0, 7);
-  const top = p.filter(r => r.status === 'approved').sort((a, b) => b.views_count - a.views_count).slice(0, 5);
+  const top = p.filter(r => r.status === 'approved').sort((a, b) => b.views_count - a.views_count).slice(0, 6);
   $('main').replaceChildren(head((h < 12 ? 'صباح الخير' : 'مساء الخير') + (me && me.full_name ? '، ' + me.full_name : ''), 'نظرة سريعة على الدليل اليوم.'),
     
-    el('div', { className: 'stats' }, stat('#/review', 'inbox', ready ? waiting() : null, 'بانتظار موافقتك', 'h4'), stat('#/c/providers', 'store', data.providers && p.filter(r => r.status === 'approved').length, 'نشاط ظاهر', 'h1'),
-      stat('#/c/provider_reviews', 'star', data.provider_reviews && data.provider_reviews.length, 'تقييم', 'h3'), admin ? stat('#/c/profiles', 'users', data.profiles && data.profiles.length, 'مستخدم', 'h2') : stat('#/c/offers', 'offer', data.offers && data.offers.length, 'عرض', 'h2')),
+    el('div', { className: 'stats' }, stat('#/review', 'inbox', ready ? waiting() : null, 'بانتظار موافقتك', 'h4'), stat('#/c/providers', 'store', data.providers && p.filter(r => r.status === 'approved').length, 'نشاط ظاهر', 'h1', week(p.filter(r => r.status === 'approved'))),
+      stat('#/c/provider_reviews', 'star', data.provider_reviews && data.provider_reviews.length, 'تقييم', 'h3', week(data.provider_reviews)), admin ? stat('#/c/profiles', 'users', data.profiles && data.profiles.length, 'مستخدم', 'h2', week(data.profiles)) : stat('#/c/offers', 'offer', data.offers && data.offers.length, 'عرض', 'h2')),
     admin ? el('div', { className: 'quick' }, ['providers', 'offers', 'jobs', 'town_events', 'town_news', 'banners'].map(k => btn('إضافة ' + SECTIONS[k].one, LOOK[k][0], () => go(`#/c/${k}/new`)))) : '',
     el('div', { className: 'cols' },
       el('div', { className: 'stack' }, el('section', { className: 'card pad' }, h2('أحدث الإضافات'), ready ? recent.map(([k, r]) => item(`#/c/${k}/${r.id}`, r[SECTIONS[k].pic], LOOK[k][0], r[SECTIONS[k].name] || 'بدون اسم', SECTIONS[k].t + ' • ' + ago(r.created_at), pill(state(k, r)))) : Array.from({ length: 6 }, () => el('div', { className: 'bone tall' }))),
@@ -1243,11 +1269,11 @@ const toolCard = (search, s, tabs, total) => el('div', { className: 'card toolca
 const ROAMING = new Set(['crafts', 'teachers', 'rides', 'delivery', 'pickup_truck', 'microbus', 'online_pages', 'home_food', 'handmade', 'home_nursing', 'complaints', 'emergency']);
 const settled = r => !ROAMING.has(r.category_id);
 const GAPS = {
-  phone: ['الهاتف', 'بلا رقم هاتف', r => !(r.phone || '').trim()],
-  place: ['المكان', 'بلا مكان على الخريطة', r => settled(r) && !placed(r)],
-  hours: ['المواعيد', 'بلا مواعيد محددة', r => settled(r) && !/\d/.test(latin(r.working_hours || '').replace(/\d{8,}/g, ''))],
-  address: ['العنوان', 'بلا عنوان واضح', r => settled(r) && /^(كفر سعد( البلد)?|دمياط|مركز|[\s،,.–-])*$/.test((r.address || '').trim())],
-  logo: ['الصورة الشخصية', 'بلا صورة شخصية', r => !safe(r.logo_url)],
+  phone: ['الهاتف', 'بلا هاتف', r => !(r.phone || '').trim()],
+  place: ['المكان', 'بلا موقع', r => settled(r) && !placed(r)],
+  hours: ['المواعيد', 'بلا مواعيد', r => settled(r) && !/\d/.test(latin(r.working_hours || '').replace(/\d{8,}/g, ''))],
+  address: ['العنوان', 'بلا عنوان', r => settled(r) && /^(كفر سعد( البلد)?|دمياط|مركز|[\s،,.–-])*$/.test((r.address || '').trim())],
+  logo: ['الصورة الشخصية', 'بلا صورة', r => !safe(r.logo_url)],
 };
 // الصورة الشخصية تحسّن الصفحة، ولا تُحسب نقصًا: الغلاف يكفي
 const gapsOf = r => Object.keys(GAPS).filter(g => g !== 'logo' && GAPS[g][2](r)), noLogo = GAPS.logo[2];
@@ -1515,7 +1541,7 @@ function drawRamadan() {
   const row = (href, hue, name, t, n) => el('a', { href, className: 'item' }, chip(hue, name), el('div', {}, el('b', {}, t)), el('span', { className: 'pill' }, num(n)));
   $('main').replaceChildren(head('ركن رمضان', 'يظهر داخل القسم الديني في التطبيق. تفتحه وتغلقه من هنا كل عام دون تحديث التطبيق.'),
     el('div', { className: 'cols' }, el('div', { className: 'stack' },
-      el('section', { className: 'card pad' }, h2(now, ['h4', 'moon']), el('p', { className: 'hint' }, why), el('div', { className: 'form' }, f('r_mode', 'الحالة', mode), f('r_first', 'أول يوم من رمضان (يمكنك تعديله بعد الرؤية)', first), f('r_days', 'عدد الأيام', days)), btn('حفظ', 'check', keep, 'main')),
+      el('section', { className: 'card pad' }, h2(now, ['h4', 'moon']), el('p', { className: 'hint' }, why), el('div', { className: 'form' }, Object.assign(f('r_mode', 'الحالة', mode), { className: 'f span' }), f('r_first', 'أول يوم من رمضان', first), f('r_days', 'عدد الأيام', days)), el('p', { className: 'hint' }, 'يمكنك تعديل أول يوم بعد الرؤية.'), btn('حفظ', 'check', keep, 'main')),
       el('section', { className: 'card pad' }, h2('الأجزاء الظاهرة', ['h2', 'eye']), el('p', { className: 'hint' }, 'أوقف أي جزء لا تحتاج إليه، ثم اضغط «حفظ».'), ...parts)),
       el('section', { className: 'card pad' }, h2('البيانات', ['h1', 'list']), row('#/c/taraweeh', 'h2', 'mosque', 'التراويح', count('taraweeh')), row('#/c/ramadan_tables', 'h4', 'heart', 'الموائد والخير', count('ramadan_tables')), row('#/c/providers', 'h1', 'store', 'أنشطة لها مواعيد رمضان', night))));
 }

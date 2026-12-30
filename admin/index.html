@@ -263,6 +263,7 @@ input[type^=date]{position:relative}input[type^=date]::-webkit-calendar-picker-i
 @media(max-width:700px){.head .acts .btn.icon{flex:none}.savebar h1{flex-wrap:nowrap}}
 @media(min-width:941px) and (max-width:1000px){td.who{min-width:160px}}
 .sec+.hint{margin-top:9px}
+.many{display:flex;flex-wrap:wrap;gap:8px}.many button{border:0;border-radius:99px;min-height:40px;padding:6px 16px;font:inherit;background:color-mix(in srgb,currentColor 7%,transparent);color:inherit;cursor:pointer}.many button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 34%,transparent);font-weight:700}.many button[aria-pressed=true]::before{content:'✓';margin-inline-end:7px}
 /* هوية الفاتح والداكن: كل طبقة أوضح من التي تحتها */
 :root{--field:#f1f3fa;--hover:#e6e3fb;--line:#eceef6;--shade:0 1px 3px rgba(52,48,120,.05);--float:0 6px 24px rgba(40,36,100,.1);--lift:none}
 :root[data-theme=dark]{--bg:#191b27;--side:#202332;--card:#292c3f;--soft:#363a54;--soft2:#454a69;--field:#1f2231;--text:#f1f2fa;--muted:#b3b8d0;--accent:#cbc5fb;--accent-soft:#424070;--hover:#40426a;--line:#343850;--good:#a4e8c8;--good-soft:#28493f;--warn:#f2d9a4;--warn-soft:#4b4330;--bad:#f8bac5;--bad-soft:#553544;
@@ -432,6 +433,44 @@ main{max-width:2100px}
 img.avatar{object-fit:cover}.f .err:empty{display:none}
 .mails{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:baseline;margin-top:6px}.mails bdi{color:var(--text);text-align:right;overflow-wrap:anywhere}.mails small{grid-column:1/-1;font-size:13px;line-height:1.7}
 .fate{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.fate>div{background:var(--soft);border-radius:20px;padding:12px 16px;font-size:13.5px;line-height:1.7}.fate p{margin:2px 0 0;color:var(--muted)}@media(max-width:560px){.fate{grid-template-columns:1fr}}
+
+/* ــــ اللمسة الأخيرة: يُقرأ بعد كل ما سبقه ــــ */
+/* تبديل المظهر: الألوان نفسها هي التي تتحرك من الجذر، فيتغير كل ما في الصفحة في اللحظة نفسها ودون تجميدها */
+@property --bg{syntax:"<color>";inherits:true;initial-value:#f3f4f9}@property --side{syntax:"<color>";inherits:true;initial-value:#fbfbfe}@property --card{syntax:"<color>";inherits:true;initial-value:#fff}@property --soft{syntax:"<color>";inherits:true;initial-value:#eff1f8}@property --soft2{syntax:"<color>";inherits:true;initial-value:#e4e7f2}
+@property --field{syntax:"<color>";inherits:true;initial-value:#f1f3fa}@property --hover{syntax:"<color>";inherits:true;initial-value:#e6e3fb}@property --line{syntax:"<color>";inherits:true;initial-value:#eceef6}@property --text{syntax:"<color>";inherits:true;initial-value:#1d2030}@property --muted{syntax:"<color>";inherits:true;initial-value:#666c82}
+@property --accent{syntax:"<color>";inherits:true;initial-value:#675cd6}@property --accent-soft{syntax:"<color>";inherits:true;initial-value:#efedfc}@property --good{syntax:"<color>";inherits:true;initial-value:#0b7a49}@property --good-soft{syntax:"<color>";inherits:true;initial-value:#e6f6ee}@property --warn{syntax:"<color>";inherits:true;initial-value:#855600}@property --warn-soft{syntax:"<color>";inherits:true;initial-value:#fcf4e2}@property --bad{syntax:"<color>";inherits:true;initial-value:#b3263a}@property --bad-soft{syntax:"<color>";inherits:true;initial-value:#fceef0}
+@property --h1{syntax:"<color>";inherits:true;initial-value:#6f64da}@property --h2{syntax:"<color>";inherits:true;initial-value:#22877f}@property --h3{syntax:"<color>";inherits:true;initial-value:#c0557a}@property --h4{syntax:"<color>";inherits:true;initial-value:#96691a}@property --h5{syntax:"<color>";inherits:true;initial-value:#3a7fbb}@property --chosen{syntax:"<color>";inherits:true;initial-value:#fff}@property --rb{syntax:"<color>";inherits:true;initial-value:#eeeff4}@property --rt{syntax:"<color>";inherits:true;initial-value:#55576a}
+.swap{transition:--bg .36s,--side .36s,--card .36s,--soft .36s,--soft2 .36s,--field .36s,--hover .36s,--line .36s,--text .36s,--muted .36s,--accent .36s,--accent-soft .36s,--good .36s,--good-soft .36s,--warn .36s,--warn-soft .36s,--bad .36s,--bad-soft .36s,--h1 .36s,--h2 .36s,--h3 .36s,--h4 .36s,--h5 .36s,--chosen .36s!important;transition-timing-function:ease!important}
+.swap .rank{transition:--rb .36s ease,--rt .36s ease!important}
+#theme svg{animation:turn .5s var(--ease)}@keyframes turn{from{opacity:0;transform:rotate(-70deg) scale(.6)}}
+/* الطبقات: أربع درجات واضحة في المظهرين */
+:root{--bg:#f4f4f8;--side:#fafafc;--field:#f3f3f8;--soft:#efeff5;--soft2:#e2e3ec;--chosen:#fff}
+:root[data-theme=dark]{--bg:#15161e;--side:#1a1c26;--card:#222430;--field:#191b25;--soft:#2d303f;--soft2:#3b3f51;--hover:#323546;--line:#2b2e3c;--text:#eeeff6;--muted:#a9adc0;--accent-soft:#35325a;--chosen:#35325a;--good-soft:#21382f;--warn-soft:#3b3424;--bad-soft:#43282f}
+.tabs .glide,[data-theme=dark] .tabs .glide{background:var(--chosen)}.top{background:var(--bg);backdrop-filter:none}
+/* الأيقونات: مربع ناعم بمقاس واحد بدل البيضاوي */
+.chip,.stat .chip,.sec .chip,.head h1 .chip,.tog>.chip{width:42px;height:42px;border-radius:14px}.chip svg,.sec .chip svg,.tog>.chip svg{width:21px;height:21px}.empty .chip{width:72px;height:72px;border-radius:24px}
+/* الدائرة تتبع الماوس كما هي، لكنها أهدأ، وفي الأزرار الصغيرة تظهر عند المرور فقط */
+.stat::after{background:color-mix(in srgb,var(--h) 9%,transparent)}.stat{background:color-mix(in srgb,var(--h) 7%,var(--card))}.quick .btn::after{opacity:0}.quick .btn:hover::after{opacity:.7}
+.stat b{letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+/* «ظاهر» هي الحالة المعتادة فتُكتب بهدوء، والألوان لما يحتاج إلى انتباه */
+:is(td,.item) .pill.good{background:none;color:var(--muted);padding-inline:4px}:is(td,.item) .pill.good::before{background:var(--good)}
+/* الجدول: صفوف أقرب وأرقام مصطفة */
+td{padding-block:6px;font-variant-numeric:tabular-nums}.wrap table{border-spacing:0 2px}
+/* المفتاح: التشغيل يمينًا بلون واضح وعلامة صح، والإيقاف يسارًا رماديًا */
+.switch{width:50px;min-width:50px;height:28px;min-height:28px}.switch::after{top:3px;left:3px;right:auto;inset-inline-start:auto;width:22px;height:22px}.switch:checked::after{transform:translateX(22px)}
+.switch:checked,[data-theme=dark] .switch:checked{background:color-mix(in srgb,var(--accent) 84%,#fff)}[data-theme=dark] .switch:checked{background:#8d82ee}
+.switch::before{content:"";position:absolute;z-index:1;top:8px;right:8px;width:12px;height:12px;background:#5146c4;-webkit-mask:var(--tick) center/contain no-repeat;mask:var(--tick) center/contain no-repeat;opacity:0;transform:scale(.5);transition:opacity .2s,transform .3s var(--ease)}.switch:checked::before{opacity:1;transform:none}
+/* شريط التمرير: رفيع وبلا أسهم */
+@supports selector(::-webkit-scrollbar){html,.side nav,.combo .list,.wrap,dialog,.lib{scrollbar-width:auto!important;scrollbar-color:auto!important}::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-button{display:none}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--soft2);border-radius:99px;border:3px solid transparent;background-clip:content-box}::-webkit-scrollbar-thumb:hover{background-color:var(--muted)}}
+/* الحركة: هادئة وأقصر، لأن الصفحات تُفتح عشرات المرات في اليوم */
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.enter .head{animation-duration:.3s}.enter :is(.stat,.quick .btn,.card:not(.stat),.tabs){animation-duration:.42s}.enter .card .tabs{animation:none}.enter :is(.quick .btn,.cols>*>.card,.cols>.card){animation-delay:.06s}.enter .cols>:nth-child(2) .card{animation-delay:.1s}.enter tbody tr{animation:fade .32s .04s backwards}
+.btn,.side nav a,.item,.tabs button,.pop button,.combo .list button{transition-duration:.2s,.2s,.28s,.2s,.2s}.btn:active{transform:scale(.97)}
+@media(max-width:700px){.stat .chip,.head h1 .chip,.sec .chip{width:38px;height:38px;border-radius:13px}tbody tr{padding:9px 6px;margin-bottom:0}td .btn.small.icon{width:32px;min-height:36px}td,td:first-child,td:last-child{padding:2px 3px}}
+.form+.btn{margin-top:20px}
+/* أزرار الصفوف تأخذ السطر كله فلا تتراص بجانب خانة أخرى */
+.editor .form>.wide:has(.many){flex-basis:100%}.many{gap:6px}.many button{min-height:38px;padding:4px 14px;font-size:14px}
+.many button{background:var(--soft)}.many button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent)}.many button[aria-pressed=true]::before{content:"";display:inline-block;width:13px;height:13px;margin-inline-end:6px;vertical-align:-2px;background:currentColor;-webkit-mask:var(--tick) center/contain no-repeat;mask:var(--tick) center/contain no-repeat}
 </style>
 </head>
 <body>
@@ -593,10 +632,10 @@ const ON = ['is_active', 'ظاهر في التطبيق', 'bool'], SORT = ['sort_
 // [اسم الخانة، العنوان، النوع، لازم تتكتب، الاختيارات]
 const SECTIONS = {
   providers: { t:'الأنشطة والخدمات', one:'نشاط', name:'name', pic:'cover_url', sub:r=>[r.category_name, r.specialty, r.phone], f:[
-    ['name','اسم النشاط (الاسم فقط، من دون وصف الخدمة)',,1], ['category_id','القسم','category',1], ['specialty','التخصص',,1], PHONE, WA, AREA, ['address','العنوان'], ['working_hours','مواعيد العمل'],
+    ['name','اسم النشاط (الاسم فقط، من دون وصف الخدمة)',,1], ['category_id','القسم','category',1], ['specialty','التخصص',,1], PHONE, WA, AREA, ['address','العنوان'], ['working_hours','مواعيد العمل'], ['ramadan_hours','مواعيد رمضان (مثل: يوميًا من 8:00 م حتى 3:00 ص. تُستخدم في أيام رمضان فقط)'],
     ['price_or_badge','سعر أو عبارة مميزة'], ['opened_on','تاريخ الافتتاح (تظهر عبارة «جديد بالبلد» لمدة شهرين منه)','date'], ['facebook_url','صفحة فيسبوك','url'], ['place','المكان على الخريطة (الصق الإحداثيات أو رابط خرائط جوجل الكامل)','place'],
     ['description','الوصف','long'], ['cover_url','صورة الغلاف','image'], ['logo_url','الصورة الشخصية','image'],
-    ['menu_sections','قائمة الطعام أو الأسعار (للمدرس: المادة، ثم الصف والمواعيد والسعر)','menu'], ['has_delivery','تتوفر خدمة التوصيل','bool'],
+    ['menu_sections','قائمة الطعام أو الأسعار (للمدرس: المادة، ثم الصف والمواعيد والسعر)','menu'], ['lesson_grades','الصفوف (تُقرأ من الوصف إذا لم تختر شيئًا)','many',0,{kg:'رياض الأطفال',p1:'الأول الابتدائي',p2:'الثاني الابتدائي',p3:'الثالث الابتدائي',p4:'الرابع الابتدائي',p5:'الخامس الابتدائي',p6:'السادس الابتدائي',m1:'الأول الإعدادي',m2:'الثاني الإعدادي',m3:'الثالث الإعدادي',s1:'الأول الثانوي',s2:'الثاني الثانوي',s3:'الثالث الثانوي'}], ['lesson_places','مكان الدروس','many',0,{'سنتر':'سنتر','منزل':'منزل','عبر الإنترنت':'عبر الإنترنت'}], ['has_delivery','تتوفر خدمة التوصيل','bool'],
     ['owner_id','صاحب الصفحة (اختر حسابه ليتمكن من إدارتها)','profile'],
     ['status','الحالة','select',1,{approved:'ظاهر في التطبيق',pending:'بانتظار موافقتك',hidden:'مخفي'}], ['is_verified','نجمة التوثيق','bool'], ['is_featured','مميز ويظهر أولًا','bool'] ] },
   offers: { t:'العروض', one:'عرض', name:'title', pic:'cover_url', sub:r=>[r.provider_name, r.new_price, r.valid_until], f:[
@@ -629,6 +668,10 @@ const SECTIONS = {
     ['name','اسم المسجد',,1], ['imam','الإمام'], ['keeper_id','المسؤول عن كتابة الخطبة (اختر حسابه في التطبيق)','profile'], ['address','العنوان'], ['place','المكان على الخريطة (الصق الإحداثيات أو رابط خرائط جوجل الكامل)','place'], SORT, ON ] },
   friday_sermons: { t:'خطبة الجمعة', one:'خطبة', name:'preacher', sub:r=>[mosqueName(r), r.topic], hint:'تظهر في التطبيق حتى نهاية يومها، ويصل إشعار واحد بخطب اليوم صباح كل جمعة.', f:[
     ['mosque_id','المسجد','mosque',1], ['day','يوم الجمعة','friday',1], ['preacher','الخطيب',,1], ['topic','موضوع الخطبة'], ['note','ملاحظة (مثل درس بعد الصلاة)','long'], ON ] },
+  taraweeh: { t:'التراويح', one:'صلاة تراويح', name:'imam', sub:r=>[mosqueName(r), r.starts], hint:'سطر واحد لكل مسجد. ويستطيع المسؤول عن المسجد كتابتها من التطبيق بنفسه. تظهر عندما يكون ركن رمضان مفتوحًا.', f:[
+    ['mosque_id','المسجد','mosque',1], ['imam','الإمام',,1], ['starts','وقت البدء (مثل: بعد صلاة العشاء مباشرة)'], ['rakaat','عدد الركعات','number'], ['amount','مقدار القراءة (مثل: جزء كل ليلة)'], ['has_women','يوجد مكان مخصص للسيدات','bool'], ['note','ملاحظة','long'], ON ] },
+  ramadan_tables: { t:'الموائد والخير', one:'مائدة أو عمل خير', name:'title', hint:'يظهر ما يرسله الأهالي بعد موافقتك. لا تنشر أسماء المحتاجين. وتظهر القائمة عندما يكون ركن رمضان مفتوحًا.', sub:r=>[r.kind, r.host_name, r.phone], f:[
+    ['kind','النوع','select',1,{'مائدة إفطار':'مائدة إفطار','وجبات للمنازل':'وجبات للمنازل','شنط رمضان':'شنط رمضان'}], ['title','المكان',,1], ['host_name','الجهة أو صاحب الخير'], PHONE, ['needs_help','يحتاجون إلى متطوعين','bool'], ['details','التفاصيل','long'], ON ] },
   microbus_lines: { t:'أجرة الميكروباص', one:'خط', name:'destination', order:'sort_order', sub:r=>[r.fare + ' جنيه', r.from_stop, r.to_stop], f:[
     ['destination','الوجهة',,1], ['fare','الأجرة بالجنيه','number',1], ['from_stop','مكان الركوب'], ['to_stop','مكان النزول'], ['first_time','أول سيارة'], ['last_time','آخر سيارة'], ['duration','مدة الرحلة'], ['note','ملاحظة'], SORT, ON ] },
   train_schedules: { t:'مواعيد القطارات', one:'قطار', name:'train_number', order:'sort_order', sub:r=>[r.origin + ' ← ' + r.destination, r.departure_time], f:[
@@ -667,7 +710,7 @@ function adLine(r) {
 // الأقسام التي ينشر فيها الأهالي
 const POSTS = ['providers', 'offers', 'market_listings', 'town_events', 'jobs', 'stories'];
 // ما يمر على المدير قبل ظهوره
-const WAITS = [...POSTS, 'blood_requests', 'service_requests', 'town_questions'];
+const WAITS = [...POSTS, 'blood_requests', 'service_requests', 'town_questions', 'ramadan_tables'];
 const NEW_FIELDS = ['logo_url', 'has_delivery', 'is_premium', 'placement', 'starts_at', 'ends_at', 'provider_id', 'opened_on'];
 let settings = null; // null: قاعدة البيانات بلا موافقات ولا مدد إعلانات
 const data = {}, failed = {};
@@ -686,6 +729,8 @@ const LOOK = {
   duty_pharmacies: ['moon', r => r.address, [['day', 'الليلة', dutyDay], ['phone', 'الهاتف', 'ltr'], ['hours', 'المواعيد']]],
   mosques: ['mosque', r => r.address, [['imam', 'الإمام'], ['keeper_id', 'المسؤول عن الخطبة', r => r.keeper_id ? person(r.keeper_id).full_name : 'لم يُحدَّد']]],
   friday_sermons: ['book', r => r.topic, [['mosque_id', 'المسجد', mosqueName], ['day', 'اليوم', r => dutyDay(r)]]],
+  taraweeh: ['mosque', r => mosqueName(r), [['starts', 'وقت البدء'], ['rakaat', 'الركعات', 'num'], ['amount', 'القراءة']]],
+  ramadan_tables: ['heart', r => r.host_name, [['kind', 'النوع'], ['phone', 'الهاتف', 'ltr'], ['needs_help', 'متطوعون', r => r.needs_help ? 'مطلوبون' : ''], ['created_at', 'أُضيف', 'ago']]],
   service_requests: ['wrench', r => r.area, [['user_id', 'صاحب الطلب', r => person(r.user_id).full_name], ['kind', 'الخدمة', r => (r.kind_row || {}).name], ['needed', 'متى', r => ({ today: 'اليوم', tomorrow: 'غدًا', week: 'خلال أسبوع' })[r.needed]], ['phone', 'الهاتف', 'ltr'], ['reached', 'وصل إلى', r => r.reached ? num(r.reached) + ' من أهل المهنة' : 'لا توجد صفحة مرتبطة بصاحبها'], ['replies', 'قبله', r => num((r.replies || []).filter(x => x.is_on).length)], ['created_at', 'أُرسل', 'ago']]],
   town_questions: ['chat', r => r.details, [['owner_id', 'صاحب السؤال', r => person(r.owner_id).full_name], ['answers', 'الردود', r => num((data.town_answers || []).filter(a => a.question_id === r.id).length)], ['created_at', 'أُرسل', 'ago']]],
   town_answers: ['chat', r => (r.question || {}).title, [['owner_id', 'صاحب الرد', r => person(r.owner_id).full_name], ['created_at', 'أُرسل', 'ago']]],
@@ -701,7 +746,7 @@ const LOOK = {
   profiles: ['user', r => r.email && r.email.replace(USERS, ''), [['phone', 'الهاتف', 'ltr'], ['gender', 'النوع', r => SEX[r.gender] || 'لم يُحدَّد'], ['area', 'المنطقة'], ['created_at', 'انضم', 'ago']]],
 };
 const donors = n => n === 0 ? 'لا يوجد متبرع مناسب' : n === 1 ? 'متبرع واحد' : n === 2 ? 'متبرعَين' : num(n) + (n < 11 ? ' متبرعين' : ' متبرعًا');
-const HUE = {mosques: 'h2', friday_sermons: 'h1', service_requests: 'h5', town_questions: 'h5', town_answers: 'h2', word_strikes: 'h3', blood_requests: 'h3', providers: 'h1', offers: 'h3', jobs: 'h5', town_events: 'h4', town_news: 'h5', stories: 'h3', market_listings: 'h2', banners: 'h4', town_notifications: 'h3', duty_pharmacies: 'h2', blood_donors: 'h3', microbus_lines: 'h2', train_schedules: 'h5', town_contacts: 'h2', categories: 'h1', provider_reviews: 'h4', complaints: 'h3', profiles: 'h1'};
+const HUE = {taraweeh: 'h2', ramadan_tables: 'h4', mosques: 'h2', friday_sermons: 'h1', service_requests: 'h5', town_questions: 'h5', town_answers: 'h2', word_strikes: 'h3', blood_requests: 'h3', providers: 'h1', offers: 'h3', jobs: 'h5', town_events: 'h4', town_news: 'h5', stories: 'h3', market_listings: 'h2', banners: 'h4', town_notifications: 'h3', duty_pharmacies: 'h2', blood_donors: 'h3', microbus_lines: 'h2', train_schedules: 'h5', town_contacts: 'h2', categories: 'h1', provider_reviews: 'h4', complaints: 'h3', profiles: 'h1'};
 const chip = (k, name) => el('span', { className: 'chip ' + (HUE[k] || k) }, ic(name || LOOK[k][0]));
 // عنوان كل بطاقة مع أيقونتها
 const SEC = {
@@ -711,7 +756,7 @@ const SEC = {
   'إصدار التطبيق': ['h5', 'device'], 'النسخة الاحتياطية': ['h2', 'download'], 'الأعضاء': ['h1', 'team'], 'إضافة عضو': ['h2', 'user'], 'ما فعله الفريق': ['h5', 'clock'], 'ما يحتاج إلى موافقتك': ['h1', 'list'], 'التعليقات والحسابات': ['h2', 'chat'], 'الصور المحفوظة': ['h5', 'images'], 'نجمة التوثيق والعروض المباشرة': ['h4', 'seal'], 'الثقة والإنذارات': ['h2', 'check'],
 };
 const h2 = (t, m = SEC[t] || (/^الكلمات الممنوعة/.test(t) && ['h3', 'ban'])) => m ? el('h2', { className: 'sec' }, el('span', { className: 'chip ' + m[0] }, ic(m[1])), t) : el('h2', {}, t);
-const GROUPS = [['المحتوى', ['providers', 'offers', 'market_listings', 'jobs', 'town_events', 'town_news', 'stories', 'banners']], ['خدمات البلد', ['town_notifications', 'friday_sermons', 'mosques', 'duty_pharmacies', 'microbus_lines', 'train_schedules', 'town_contacts', 'categories']], ['الأهالي', ['town_questions', 'town_answers', 'provider_reviews', 'word_strikes', 'service_requests', 'blood_requests', 'blood_donors', 'complaints', 'profiles']]];
+const GROUPS = [['المحتوى', ['providers', 'offers', 'market_listings', 'jobs', 'town_events', 'town_news', 'stories', 'banners']], ['خدمات البلد', ['town_notifications', 'friday_sermons', 'mosques', 'taraweeh', 'ramadan_tables', 'duty_pharmacies', 'microbus_lines', 'train_schedules', 'town_contacts', 'categories']], ['الأهالي', ['town_questions', 'town_answers', 'provider_reviews', 'word_strikes', 'service_requests', 'blood_requests', 'blood_donors', 'complaints', 'profiles']]];
 const USERS = '@daleel.kafrsaad'; // اسم المستخدم حساب بريده الداخلي على هذا العنوان
 const NOWHERE = [31.3556, 31.6858]; // ما تكتبه قاعدة البيانات حين لا يُحدَّد مكان
 const placed = r => r.lat != null && !(+r.lat === NOWHERE[0] && +r.lng === NOWHERE[1]);
@@ -776,7 +821,7 @@ async function load(only) {
     const vr = await db.from('app_settings').select('value').eq('key', 'app_version').maybeSingle(); appVersion = vr.data ? vr.data.value : null;
     const bk = await db.rpc('admin_backup_info'); backup = bk.error ? null : bk.data;
     const lt = await db.from('post_lifetimes').select('*'); lifetimes = lt.error ? null : lt.data;
-    await loadGuesses();
+    await loadGuesses(); await loadRamadan();
     edits = (e.data || []).filter(x => x.page); requests = a.data || []; reports = b.data || []; words = (w.data || []).map(x => x.word);
     team = t.error ? null : t.data; log = l.data || []; trust = s.data ? s.data.value : null;
   })()); loadedAt = Date.now(); }
@@ -789,7 +834,7 @@ async function load(only) {
 async function save(k, id, patch, done) {
   const q = id ? db.from(k).update(patch).eq('id', id) : db.from(k).insert(patch);
   const { data: out, error } = await q.select('id');
-  if (error || !out || !out.length) { toast(!error || /permission|policy/i.test(error.message) ? 'تعذّر الحفظ. سجّل الدخول بحساب المدير أولًا.' : 'تعذّر الحفظ. ' + (error.code === 'P0001' ? error.message : error.code === '23505' && k === 'friday_sermons' ? 'هذا المسجد له خطبة مسجلة في هذا اليوم.' : 'يُرجى التحقق من البيانات والمحاولة مجددًا.')); return false; }
+  if (error || !out || !out.length) { toast(!error || /permission|policy/i.test(error.message) ? 'تعذّر الحفظ. سجّل الدخول بحساب المدير أولًا.' : 'تعذّر الحفظ. ' + (error.code === 'P0001' ? error.message : error.code === '23505' && k === 'taraweeh' ? 'تراويح هذا المسجد مكتوبة من قبل، ويمكنك تعديلها.' : error.code === '23505' && k === 'friday_sermons' ? 'هذا المسجد له خطبة مسجلة في هذا اليوم.' : 'يُرجى التحقق من البيانات والمحاولة مجددًا.')); return false; }
   toast(done || 'تم الحفظ'); await load(k); return true;
 }
 const change = async (table, ids, patch, done) => { const { data: d, error } = await db.from(table).update(patch).in('id', ids).select('id'); const ok = !error && d.length > 0; toast(ok ? d.length < ids.length ? `${done} (${d.length} من ${ids.length})` : done : 'تعذّر إتمام الطلب'); if (ok) await load(SECTIONS[table] ? table : undefined); return ok; };
@@ -872,7 +917,7 @@ function drawNav() {
   nav.replaceChildren(a('#/', 'home', 'الرئيسية', page === 'home'), a('#/review', 'inbox', 'بانتظار موافقتك', page === 'review', n, true),
     a('#/gaps', 'list', 'نواقص الصفحات', page === 'gaps', live().filter(r => gapsOf(r).length).length, false, 'h4'),
     ...GROUPS.flatMap(([t, keys]) => { const show = keys.filter(x => admin || !SECTIONS[x].secret); return show.length ? [el('p', {}, t), ...show.map(x => a('#/c/' + x, LOOK[x][0], SECTIONS[x].t, page === 'c' && k === x, (data[x] || []).length, false, HUE[x]))] : []; }),
-    ...(admin ? [el('p', {}, 'الإدارة'), a('#/team', 'team', 'فريق الإدارة', page === 'team', (team || []).length), a('#/visitors', 'users', 'الزوار', page === 'visitors'), a('#/games', 'spark', 'الألعاب', page === 'games'), a('#/guesses', 'trend', 'توقعات المباريات', page === 'guesses', lateGuesses().length, true), a('#/searches', 'search', 'بحثوا ولم يجدوا', page === 'searches', freshMissed().length, false, 'h5'), a('#/errors', 'warn', 'سجل الأعطال', page === 'errors', freshErrors().length, true), a('#/settings', 'gear', 'الإعدادات', page === 'settings'), a('#/security', 'lock', 'حماية الحساب', page === 'security')] : []));
+    ...(admin ? [el('p', {}, 'الإدارة'), a('#/team', 'team', 'فريق الإدارة', page === 'team', (team || []).length), a('#/visitors', 'users', 'الزوار', page === 'visitors'), a('#/games', 'spark', 'الألعاب', page === 'games'), a('#/ramadan', 'moon', 'ركن رمضان', page === 'ramadan'), a('#/guesses', 'trend', 'توقعات المباريات', page === 'guesses', lateGuesses().length, true), a('#/searches', 'search', 'بحثوا ولم يجدوا', page === 'searches', freshMissed().length, false, 'h5'), a('#/errors', 'warn', 'سجل الأعطال', page === 'errors', freshErrors().length, true), a('#/settings', 'gear', 'الإعدادات', page === 'settings'), a('#/security', 'lock', 'حماية الحساب', page === 'security')] : []));
   nav.scrollTop = y; navAt = glide(nav, nav.querySelector('[aria-current=page]'), navAt);
   document.title = (n && admin ? `(${n}) ` : '') + 'لوحة تحكم دليل كفر سعد البلد';
 }
@@ -888,6 +933,7 @@ function draw() {
   if (page === 'visitors' && admin) return drawVisitors();
   if (page === 'games' && admin) return drawGames();
   if (page === 'guesses' && admin) return drawGuesses();
+  if (page === 'ramadan' && admin) return drawRamadan();
   if (page === 'settings' && admin) return drawSettings();
   if (page === 'security' && admin) return drawSecurity();
   if (page === 'c' && SECTIONS[k] && (admin || !SECTIONS[k].secret)) {
@@ -900,7 +946,7 @@ function draw() {
   drawHome();
 }
 const bones = () => $('main').replaceChildren(el('div', { className: 'card' }, Array.from({ length: 8 }, (_, i) => el('div', { className: 'bone', style: `width:${88 - i % 3 * 17}%` }))));
-const pageIcon = () => { const [p, k] = now(); return p === 'c' ? chip(k) : p === 'review' ? chip('h4', 'inbox') : p === 'gaps' ? chip('h4', 'list') : p === 'searches' ? chip('h5', 'search') : p === 'errors' ? chip('h3', 'warn') : p === 'team' ? chip('h1', 'team') : p === 'guesses' ? chip('h1', 'trend') : p === 'visitors' ? chip('h5', 'users') : p === 'games' ? chip('h5', 'spark') : p === 'settings' ? chip('h1', 'gear') : p === 'security' ? chip('h2', 'lock') : ''; };
+const pageIcon = () => { const [p, k] = now(); return p === 'c' ? chip(k) : p === 'review' ? chip('h4', 'inbox') : p === 'gaps' ? chip('h4', 'list') : p === 'searches' ? chip('h5', 'search') : p === 'errors' ? chip('h3', 'warn') : p === 'team' ? chip('h1', 'team') : p === 'guesses' ? chip('h1', 'trend') : p === 'ramadan' ? chip('h4', 'moon') : p === 'visitors' ? chip('h5', 'users') : p === 'games' ? chip('h5', 'spark') : p === 'settings' ? chip('h1', 'gear') : p === 'security' ? chip('h2', 'lock') : ''; };
 const head = (title, hint, ...acts) => el('div', { className: 'head' }, el('div', {}, el('h1', { tabIndex: -1 }, pageIcon(), title), hint && el('p', { className: 'hint' }, hint)), acts.length ? el('div', { className: 'acts' }, ...acts) : '');
 const note = t => el('p', { className: 'note' }, ic('warn'), t);
 const empty = (name, t, more) => el('div', { className: 'empty' }, chip('h1', name), el('p', {}, t), more);
@@ -912,7 +958,7 @@ function drawHome() {
   const item = (href, src, name, a, b, end) => el('a', { className: 'item', href }, thumb(src, name), el('div', {}, el('b', {}, a), el('small', {}, b)), end);
   const recent = [...POSTS, 'town_news', 'banners'].flatMap(k => (data[k] || []).map(r => [k, r])).sort((a, b) => String(b[1].created_at).localeCompare(String(a[1].created_at))).slice(0, 6);
   const lacks = Object.entries(LACKS).map(([id, [k, t, f]]) => [id, k, t, (data[k] || []).filter(f).length]).filter(x => x[3]);
-  const short = live().filter(r => gapsOf(r).length).length, todo = [short && ['#/gaps', 'providers', 'صفحات تحتاج إلى استكمال', short], admin && data.duty_pharmacies && !dutyTonight() && ['#/c/duty_pharmacies/new', 'duty_pharmacies', 'صيدلية الليلة غير مسجلة', 1], admin && sermonsLack() && ['#/c/friday_sermons/new', 'friday_sermons', 'مساجد لم تُكتب خطبتها للجمعة القادمة', sermonsLack()], admin && backupDays() > 7 && ['#/settings', 'h2', backup.saved_at ? 'مضى أكثر من أسبوع على آخر نسخة احتياطية' : 'لم تنزّل نسخة احتياطية بعد', 1, 'download']].filter(Boolean);
+  const short = live().filter(r => gapsOf(r).length).length, todo = [short && ['#/gaps', 'providers', 'صفحات تحتاج إلى استكمال', short], admin && data.duty_pharmacies && !dutyTonight() && ['#/c/duty_pharmacies/new', 'duty_pharmacies', 'صيدلية الليلة غير مسجلة', 1], admin && ramadanNear() && ['#/ramadan', 'h4', 'اقترب رمضان، ولم يُكتب أول أيامه', 1, 'moon'], admin && sermonsLack() && ['#/c/friday_sermons/new', 'friday_sermons', 'مساجد لم تُكتب خطبتها للجمعة القادمة', sermonsLack()], admin && backupDays() > 7 && ['#/settings', 'h2', backup.saved_at ? 'مضى أكثر من أسبوع على آخر نسخة احتياطية' : 'لم تنزّل نسخة احتياطية بعد', 1, 'download']].filter(Boolean);
   const cats = Object.entries(p.reduce((m, r) => (r.status === 'approved' && (m[r.category_id] = (m[r.category_id] || 0) + 1), m), {})).sort((a, b) => b[1] - a[1]).slice(0, 7);
   const top = p.filter(r => r.status === 'approved').sort((a, b) => b.views_count - a.views_count).slice(0, 5);
   $('main').replaceChildren(head((h < 12 ? 'صباح الخير' : 'مساء الخير') + (me && me.full_name ? '، ' + me.full_name : ''), 'نظرة سريعة على الدليل اليوم.'),
@@ -979,7 +1025,7 @@ function table(k, box) {
       el('td', { className: 'st' }, pill(state(k, r))), admin && el('td', { className: 'acts' }, el('div', {}, acts(k, r))));
     return tr;
   };
-  box.replaceChildren(shown.length ? el('div', { className: 'wrap' }, el('table', {}, el('thead', {}, el('tr', {}, pickable && el('th', {}, master), th('_', s.pic ? 'الاسم' : { provider_reviews: 'صاحب التقييم', friday_sermons: 'الخطيب', blood_requests: 'المكان', service_requests: 'المطلوب', town_questions: 'السؤال', town_answers: 'الرد', word_strikes: 'ما كُتب' }[k] || 'الاسم'), cols.map(([key, t], i) => key === 'pages' ? el('th', {}, t) : th(key, t, (i > 1 ? 'opt' : i ? 'o1' : '') + (cols.length > 3 && i === cols.length - 1 ? ' x' : ''))), el('th', { scope: 'col' }, 'الحالة'), admin && el('th', {}))), el('tbody', {}, shown.map(row))))
+  box.replaceChildren(shown.length ? el('div', { className: 'wrap' }, el('table', {}, el('thead', {}, el('tr', {}, pickable && el('th', {}, master), th('_', s.pic ? 'الاسم' : { provider_reviews: 'صاحب التقييم', friday_sermons: 'الخطيب', taraweeh: 'الإمام', ramadan_tables: 'المكان', blood_requests: 'المكان', service_requests: 'المطلوب', town_questions: 'السؤال', town_answers: 'الرد', word_strikes: 'ما كُتب' }[k] || 'الاسم'), cols.map(([key, t], i) => key === 'pages' ? el('th', {}, t) : th(key, t, (i > 1 ? 'opt' : i ? 'o1' : '') + (cols.length > 3 && i === cols.length - 1 ? ' x' : ''))), el('th', { scope: 'col' }, 'الحالة'), admin && el('th', {}))), el('tbody', {}, shown.map(row))))
     : empty(v.q ? 'search' : name, v.q || v.tab !== 'all' || SIEVE.on() ? 'لا توجد نتائج مطابقة.' : 'لا يوجد محتوى في هذا القسم بعد.', SIEVE.on() ? btn('إزالة التصفية', 'x', SIEVE.clear, 'small') : ''),
     pages > 1 ? el('div', { className: 'foot' }, el('span', {}, `من ${num(v.page * SIZE + 1)} إلى ${num(v.page * SIZE + shown.length)}، والإجمالي ${num(list.length)}`),
       btn('السابق', 'back', () => turnPage(-1), 'small', { disabled: !v.page }), el('b', {}, `${v.page + 1} / ${pages}`), btn('التالي', 'fwd', () => turnPage(1), 'small', { disabled: v.page >= pages - 1 })) : '');
@@ -989,7 +1035,7 @@ function table(k, box) {
 // تنزيل ما يظهر في القائمة الآن ملفَّ جدول يفتح في إكسل
 function sheet(k) {
   const s = SECTIONS[k], keys = [[s.name, 'الاسم'], ...(s.f.length ? s.f.filter(([key,, t]) => !['image', 'menu', 'place', 'profile', 'provider', 'category', 'categoryOrNone', 'mosque'].includes(t) && key !== s.name).map(([key, t]) => [key, t.split(' (')[0]]) : LOOK[k][2].map(([key, t, f]) => [key, t, typeof f === 'function' ? f : 0])), ['created_at', 'أُضيف']].filter((x, i, a) => a.findIndex(y => y[0] === x[0]) === i);
-  if (k === 'providers') keys.splice(1, 0, ['category_name', 'القسم']); if (k === 'friday_sermons') keys.splice(1, 0, ['mosque_id', 'المسجد', mosqueName]); if (k === 'provider_reviews') keys.splice(1, 0, ['comment', 'التعليق']); if (k === 'profiles') keys.splice(1, 0, ['email', 'البريد', r => (r.email || '').replace(USERS, '')]);
+  if (k === 'providers') keys.splice(1, 0, ['category_name', 'القسم']); if (k === 'friday_sermons' || k === 'taraweeh') keys.splice(1, 0, ['mosque_id', 'المسجد', mosqueName]); if (k === 'provider_reviews') keys.splice(1, 0, ['comment', 'التعليق']); if (k === 'profiles') keys.splice(1, 0, ['email', 'البريد', r => (r.email || '').replace(USERS, '')]);
   const cell = v => { v = v == null ? '' : v === true ? 'نعم' : v === false ? 'لا' : String(v); return /^[+0]\d{2,}$/.test(v) ? `"=""${v}"""` : `"${(/^[=+\-@\t]/.test(v) ? "'" : '') + v.replace(/"/g, '""')}"`; };
   const rows = ORDER[k].map(id => data[k].find(r => r.id === id)).filter(Boolean), text = [keys.map(x => cell(x[1])), ...rows.map(r => keys.map(([key,, f]) => cell(f ? f(r) : key === 'created_at' ? (r[key] || '').slice(0, 10) : r[key])))].map(r => r.join(',')).join('\r\n');
   const link = el('a', { href: URL.createObjectURL(new Blob(['\ufeff' + text], { type: 'text/csv' })), download: `${s.t} ${new Date().toLocaleDateString('en-CA')}.csv` }); link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 5000);
@@ -1400,6 +1446,42 @@ function drawGuesses() {
       el('div', { className: 'stack' }, el('section', { className: 'card pad' }, h2('إتاحة التوقعات', ['h2', 'eye']), el('label', { className: 'tog' }, el('span', {}, 'مفتوحة للجميع', el('small', {}, 'عند إيقافها لا يُقبل توقع جديد، وتبقى النقاط السابقة.')), sw)), el('section', { className: 'card pad' }, h2('ترتيب المتوقعين', ['h4', 'seal']), period, board))));
   paint(); tabs.start(); period.start(); rank('week');
 }
+// ــــ ركن رمضان: يفتحه المدير ويغلقه من هنا، ويصل إلى التطبيق دون تحديث ــــ
+let ramadan = null; // null: لم يُكتب بعد
+const RAMADAN_PARTS = { times: ['الإمساكية وعداد الإفطار', 'تُحسب من مواقيت الصلاة في التطبيق.'], taraweeh: ['التراويح', 'الإمام وعدد الركعات في كل مسجد.'], tables: ['الموائد والخير', 'ما يرسله الأهالي يظهر بعد موافقتك.'], night: ['المفتوح ليلًا', 'الأنشطة التي كُتبت لها مواعيد رمضان.'] };
+async function loadRamadan() { const { data: r } = await db.from('app_settings').select('value').eq('key', 'ramadan').maybeSingle(); ramadan = r ? r.value : null; }
+const hijriMonth = d => +new Intl.DateTimeFormat('en-u-ca-islamic-civil', { month: 'numeric' }).format(d);
+const cairoDay = (n = 0) => new Date(Date.now() + n * 864e5).toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
+const ramadanLast = r => new Date(Date.parse(r.first + 'T12:00:00Z') + ((r.days || 30) - 1) * 864e5).toISOString().slice(0, 10);
+// يُذكَّر المدير قبل رمضان بثلاثة أسابيع ما دام أول يوم من رمضان الحالي غير مكتوب
+const ramadanNear = () => (hijriMonth(new Date(Date.now() + 21 * 864e5)) === 9 || hijriMonth(new Date()) === 9) && !(ramadan && ramadan.first && ramadanLast(ramadan) >= cairoDay());
+function ramadanState(r) {
+  if (!r || r.mode === 'off') return ['مغلق الآن', 'لا يظهر الركن ولا تنبيه السحور في التطبيق، وتبقى البيانات محفوظة.'];
+  if (r.mode === 'on') return ['مفتوح الآن', 'يبقى ظاهرًا حتى تغلقه بنفسك.'];
+  const t = cairoDay(), eve = new Date(Date.parse(r.first + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
+  return t < eve ? ['سيُفتح تلقائيًا', 'يظهر في الليلة السابقة لأول يوم، ومعها أول تراويح.'] : t <= ramadanLast(r) ? ['مفتوح الآن', 'يُغلق تلقائيًا بعد آخر يوم.'] : ['مغلق الآن', 'انتهت أيامه. اكتب أول يوم للعام الجديد عندما يقترب.'];
+}
+function drawRamadan() {
+  if (!ready) return bones();
+  const was = { mode: 'off', first: '', days: 30, ...ramadan, parts: { times: true, taraweeh: true, tables: true, night: true, ...(ramadan || {}).parts } };
+  const mode = combo('r_mode', [['off', 'مغلق'], ['auto', 'تلقائي بين أول يوم وآخره'], ['on', 'مفتوح دائمًا']], was.mode, '', true), first = el('input', { id: 'r_first', type: 'date', value: was.first || '' }), days = combo('r_days', [['29', '29 يومًا'], ['30', '30 يومًا']], String(was.days), '', true);
+  const parts = Object.entries(RAMADAN_PARTS).map(([k, [t, sub]]) => { const sw = el('input', { type: 'checkbox', className: 'switch', checked: was.parts[k] !== false }); sw.dataset.part = k; return el('label', { className: 'tog' }, el('span', {}, t, el('small', {}, sub)), sw); });
+  const f = (id, t, input) => el('div', { className: 'f' }, el('label', { htmlFor: id }, t), input), [now, why] = ramadanState(ramadan);
+  const keep = async () => {
+    if (mode.value === 'auto' && !first.value) return toast('اكتب أول يوم من رمضان أولًا');
+    const value = { mode: mode.value, first: first.value || null, days: +days.value, parts: Object.fromEntries(parts.map(p => { const s = p.querySelector('input'); return [s.dataset.part, s.checked]; })) };
+    const { data: out, error } = await db.from('app_settings').upsert({ key: 'ramadan', value }, { onConflict: 'key' }).select('key');
+    if (error || !out.length) return toast('تعذّر الحفظ');
+    ramadan = value; toast('تم الحفظ، ويصل إلى الهواتف عند فتح التطبيق'); draw();
+  };
+  const count = k => (data[k] || []).filter(r => !isOff(r)).length, night = live().filter(r => (r.ramadan_hours || '').trim()).length;
+  const row = (href, hue, name, t, n) => el('a', { href, className: 'item' }, chip(hue, name), el('div', {}, el('b', {}, t)), el('span', { className: 'pill' }, num(n)));
+  $('main').replaceChildren(head('ركن رمضان', 'يظهر داخل القسم الديني في التطبيق. تفتحه وتغلقه من هنا كل عام دون تحديث التطبيق.'),
+    el('div', { className: 'cols' }, el('div', { className: 'stack' },
+      el('section', { className: 'card pad' }, h2(now, ['h4', 'moon']), el('p', { className: 'hint' }, why), el('div', { className: 'form' }, f('r_mode', 'الحالة', mode), f('r_first', 'أول يوم من رمضان (يمكنك تعديله بعد الرؤية)', first), f('r_days', 'عدد الأيام', days)), btn('حفظ', 'check', keep, 'main')),
+      el('section', { className: 'card pad' }, h2('الأجزاء الظاهرة', ['h2', 'eye']), el('p', { className: 'hint' }, 'أوقف أي جزء لا تحتاج إليه، ثم اضغط «حفظ».'), ...parts)),
+      el('section', { className: 'card pad' }, h2('البيانات', ['h1', 'list']), row('#/c/taraweeh', 'h2', 'mosque', 'التراويح', count('taraweeh')), row('#/c/ramadan_tables', 'h4', 'heart', 'الموائد والخير', count('ramadan_tables')), row('#/c/providers', 'h1', 'store', 'أنشطة لها مواعيد رمضان', night))));
+}
 
 // ــــ صفحة التعديل ــــ
 function menuEditor(old) {
@@ -1599,9 +1681,9 @@ function preview(k, box) {
   box.replaceChildren(el('div', { className: 'cover' }, val(badge) && (/\d%$/.test(val(badge)) && k === 'offers' ? sealOf($('f_discount_style')?.value, val(badge).replace(/\D/g, '') + '%') : el('span', { className: 'badge' }, val(badge))), pic ? [el('img', { src: pic, alt: '', className: 'soft' }), el('img', { src: pic, alt: '' })] : ic(LOOK[k][0])), el('div', { className: 'in' }, face && el('img', { className: 'face', src: face, alt: '' }), el('b', {}, val(s.name) || 'العنوان'), val(sub) && el('p', {}, val(sub)), val(text) && el('p', {}, val(text)), val(cost) && el('span', { className: 'cost' }, val(cost), val(old) && el('s', {}, val(old)))));
 }
 // أيقونة كل خانة، والبطاقة التي تقع فيها
-const FIELD = { mosque_id: 'mosque', imam: 'user', keeper_id: 'user', preacher: 'user', topic: 'text', blood_type: 'drop', bags: 'list',  responsible_name: 'user', vodafone_cash: 'coins', instapay: 'coins', name: 'edit', title: 'edit', category_id: 'grid', target_category_id: 'grid', category: 'grid', kind: 'grid', type: 'grid', specialty: 'job', phone: 'phone', whatsapp: 'wa', facebook_url: 'fb', link_url: 'link', area: 'sign', address: 'house', location: 'pin', place: 'pin', working_hours: 'clock', hours: 'clock', day: 'date', repeat_days: 'refresh', shift: 'clock', price_or_badge: 'spark', badge: 'spark', discount_badge: 'spark', condition: 'spark', old_price: 'coins', new_price: 'offer', price: 'coins', salary: 'coins', fare: 'coins', ticket_price: 'coins', valid_until: 'timer', duration: 'timer', opened_on: 'date', starts_at: 'date', ends_at: 'timer', date_label: 'date', days: 'date', owner_id: 'user', host_name: 'user', seller_name: 'user', author_name: 'user', author_role: 'card', employer: 'store', provider_id: 'store', provider_name: 'store', status: 'eye', placement: 'device', sort_order: 'sort', is_active: 'eye', is_verified: 'seal', is_featured: 'star', is_premium: 'star', is_negotiable: 'coins', is_national: 'flag', has_delivery: 'truck', destination: 'pin', from_stop: 'sign', to_stop: 'sign', origin: 'sign', direction: 'sign', first_time: 'clock', last_time: 'clock', departure_time: 'clock', arrival_time: 'clock', train_number: 'train', train_type: 'train', note: 'text', notes: 'text', subtitle: 'text', summary: 'text', content: 'text', description: 'text', details: 'text', body: 'text' };
+const FIELD = { starts: 'clock', rakaat: 'list', amount: 'book', has_women: 'users', host_name: 'user', needs_help: 'heart', mosque_id: 'mosque', imam: 'user', keeper_id: 'user', preacher: 'user', topic: 'text', blood_type: 'drop', bags: 'list',  responsible_name: 'user', vodafone_cash: 'coins', instapay: 'coins', name: 'edit', title: 'edit', category_id: 'grid', target_category_id: 'grid', category: 'grid', kind: 'grid', type: 'grid', specialty: 'job', phone: 'phone', whatsapp: 'wa', facebook_url: 'fb', link_url: 'link', area: 'sign', address: 'house', location: 'pin', place: 'pin', working_hours: 'clock', ramadan_hours: 'clock', hours: 'clock', day: 'date', repeat_days: 'refresh', shift: 'clock', price_or_badge: 'spark', badge: 'spark', discount_badge: 'spark', condition: 'spark', old_price: 'coins', new_price: 'offer', price: 'coins', salary: 'coins', fare: 'coins', ticket_price: 'coins', valid_until: 'timer', duration: 'timer', opened_on: 'date', starts_at: 'date', ends_at: 'timer', date_label: 'date', days: 'date', owner_id: 'user', host_name: 'user', seller_name: 'user', author_name: 'user', author_role: 'card', employer: 'store', provider_id: 'store', provider_name: 'store', status: 'eye', placement: 'device', sort_order: 'sort', is_active: 'eye', is_verified: 'seal', is_featured: 'star', is_premium: 'star', is_negotiable: 'coins', is_national: 'flag', has_delivery: 'truck', destination: 'pin', from_stop: 'sign', to_stop: 'sign', origin: 'sign', direction: 'sign', first_time: 'clock', last_time: 'clock', departure_time: 'clock', arrival_time: 'clock', train_number: 'train', train_type: 'train', note: 'text', notes: 'text', subtitle: 'text', summary: 'text', content: 'text', description: 'text', details: 'text', body: 'text' };
 const HUES = { is_active: 'h2', is_verified: 'h1', is_featured: 'h4', is_premium: 'h4', has_delivery: 'h5', is_negotiable: 'h2', is_national: 'h3' };
-const PART = { 'التواصل': ['phone', 'whatsapp', 'facebook_url'], 'حسابات التبرع': ['vodafone_cash', 'instapay'], 'المكان والمواعيد': ['area', 'address', 'location', 'place', 'working_hours', 'date_label', 'valid_until', 'from_stop', 'to_stop', 'first_time', 'last_time', 'duration', 'departure_time', 'arrival_time', 'days', 'shift'], 'عند الضغط على الإعلان': ['target_category_id', 'link_url'] };
+const PART = { 'التواصل': ['phone', 'whatsapp', 'facebook_url'], 'حسابات التبرع': ['vodafone_cash', 'instapay'], 'المكان والمواعيد': ['area', 'address', 'location', 'place', 'working_hours', 'ramadan_hours', 'date_label', 'valid_until', 'from_stop', 'to_stop', 'first_time', 'last_time', 'duration', 'departure_time', 'arrival_time', 'days', 'shift'], 'عند الضغط على الإعلان': ['target_category_id', 'link_url'] };
 const partOf = (k, key, type) => type === 'moment' ? 'المكان والمواعيد' : type === 'long' || key === 'note' ? 'التفاصيل' : k === 'banners' && key === 'provider_id' ? 'عند الضغط على الإعلان' : (Object.entries(PART).find(([, keys]) => keys.includes(key)) || ['البيانات الأساسية'])[0];
 // الساعة ساعة مصر مهما كانت ساعة الجهاز
 const cairo = t => new Date(t).toLocaleString('sv-SE', { timeZone: 'Africa/Cairo' }).slice(0, 16).replace(' ', 'T');
@@ -1619,13 +1701,15 @@ function editor(k, r, { back = '#/c/' + k, how, fresh } = {}) {
     if (key === 'ends_at' && k !== 'banners' && !lifetimes) continue;
     // أعمدة لم تُضف إلى قاعدة البيانات بعد: لا تظهر، فلا يتعطل الحفظ
     if (k === 'town_contacts' && data[k]?.length && !(key in data[k][0])) continue;
-    if (['photos', 'card_url', 'discount_style'].includes(key) && !(data[k]?.length && key in data[k][0])) continue;
+    if (type === 'many' && r?.category_id !== 'teachers') continue;
+    if (['photos', 'card_url', 'discount_style', 'lesson_grades', 'lesson_places', 'ramadan_hours'].includes(key) && !(data[k]?.length && key in data[k][0])) continue;
     const old = r ? r[key] : null, id = 'f_' + key, [, title, tip] = /^([^(]*?)\s*(?:\((.*)\))?$/.exec(label) || [, label];
     const need = !!must && !(r && !fresh && !old && type === 'phone'); // كثير من الصفحات القديمة بلا رقم، فلا يُمنع تعديلها
     let input, extra;
     if (type === 'menu') input = menuEditor(old);
     else if (type === 'image') input = PICS[key] = picture(id, old, title, opts);
     else if (type === 'images') input = gallery(id, old, title);
+    else if (type === 'many') { const on = new Set(old || []); input = el('div', { id, className: 'many', role: 'group', ariaLabel: title }, Object.entries(opts).map(([v, t]) => { const b = el('button', { type: 'button', ariaPressed: String(on.has(v)), onclick: () => { on.has(v) ? on.delete(v) : on.add(v); b.ariaPressed = String(on.has(v)); } }, t); return b; })); input.now = () => Object.keys(opts).filter(v => on.has(v)); }
     else if (type === 'sale') input = saleField(id, old);
     else if (type === 'patch') input = patchField(id, old);
     else if (type === 'long') input = el('textarea', { id, value: old || '' });
@@ -1638,7 +1722,7 @@ function editor(k, r, { back = '#/c/' + k, how, fresh } = {}) {
     }
     else if (type === 'mosque') {
       const all = data.mosques || []; input = combo(id, all.filter(m => m.is_active || m.id === old).map(m => [m.id, m.name]), old, '');
-      input.addEventListener('input', () => { const m = all.find(m => m.id === input.value), f = $('f_preacher'); if (m && f && !f.value.trim()) f.value = m.imam || ''; });
+      input.addEventListener('input', () => { const m = all.find(m => m.id === input.value), f = $('f_preacher') || $('f_imam'); if (m && f && !f.value.trim()) f.value = m.imam || ''; });
     }
     else if (type === 'friday') input = el('input', { id, type: 'date', value: old || nextFriday() });
     else if (type === 'provider') input = combo(id, (data.providers || []).map(p => [p.id, p.name]).sort((a, b) => a[1].localeCompare(b[1], 'ar')), old, 'بدون');
@@ -1653,11 +1737,12 @@ function editor(k, r, { back = '#/c/' + k, how, fresh } = {}) {
     const first = type === 'menu' ? JSON.stringify(input.read()) : '';
     const err = el('p', { className: 'err', id: id + '_err', role: 'alert', hidden: true });
     const box = type === 'bool' ? el('label', { className: 'tog' }, FIELD[key] && el('span', { className: 'chip ' + (HUES[key] || 'h1'), style: 'flex:none' }, ic(FIELD[key])), el('span', {}, title, tip && el('small', {}, tip)), input)
-      : el('div', { className: 'f' + (['long', 'image', 'images', 'place', 'menu', 'patch'].includes(type) ? ' wide' : '') }, type === 'menu' ? tip && el('p', { className: 'hint' }, tip) : [el('label', { htmlFor: id }, title, need && el('span', { className: 'req', title: 'مطلوب' }, ' *'))], FIELD[key] && !['image', 'menu', 'sale', 'patch'].includes(type) ? el('div', { className: 'in-ic' }, ic(FIELD[key]), input, type === 'number' && stepper(input)) : input, tip && type !== 'menu' && el('p', { className: 'hint' }, tip), extra, err);
+      : el('div', { className: 'f' + (['long', 'image', 'images', 'place', 'menu', 'patch', 'many'].includes(type) ? ' wide' : '') }, type === 'menu' ? tip && el('p', { className: 'hint' }, tip) : [el('label', { htmlFor: id }, title, need && el('span', { className: 'req', title: 'مطلوب' }, ' *'))], FIELD[key] && !['image', 'menu', 'sale', 'patch'].includes(type) ? el('div', { className: 'in-ic' }, ic(FIELD[key]), input, type === 'number' && stepper(input)) : input, tip && type !== 'menu' && el('p', { className: 'hint' }, tip), extra, err);
     const bad = t => { err.textContent = t; err.hidden = !t; box.classList.toggle('wrong', !!t); };
     box.addEventListener('input', () => bad('')); box.addEventListener('change', () => bad(''));
     (type === 'image' || type === 'images' ? parts.pics : type === 'menu' ? parts.menu : type === 'bool' || type !== 'moment' && ASIDE.includes(key) ? parts.aside : parts.main[partOf(k, key, type)] ||= []).push(box);
     const fill = async out => {
+      if (type === 'many') { if (input.now().join() !== (old || []).join()) out[key] = input.now(); return; }
       if (type === 'menu') { const m = input.read(); if (fresh ? m.length : JSON.stringify(m) !== first) out[key] = m; return; }
       if (type === 'images') { if (fresh || JSON.stringify(input.now()) !== JSON.stringify(old || []) || input.now().some(x => x instanceof File)) out[key] = () => input.save(f => upload(f, 'news', $('f_' + s.name)?.value)); return; }
       if (type === 'image') { if (input.file()) out[key] = () => upload(input.file(), { town_events: 'events', town_news: 'news', market_listings: 'market', profiles: 'avatars/' + (r && r.id) }[k] || k, $('f_' + s.name)?.value, key === 'logo_url' ? 'logo' : key === s.pic && k === 'providers' ? 'cover' : 'photo'); else if (input.url()) out[key] = input.url(); else if (input.gone() ? old : fresh && old) out[key] = input.gone() ? null : old; return; }
@@ -1732,7 +1817,7 @@ const card = (pic, tag, when, title, inside, ...bar) => el('article', { classNam
 let reviewTab = 'all', reviewAt = null;
 function postCard([k, r]) {
   const s = SECTIONS[k];
-  const facts = s.f.filter(([key,, type]) => !['image', 'images', 'bool', 'place', 'menu', 'moment'].includes(type) && key !== s.name && key !== 'status' && r[key]).map(([key, label, type,, opts]) => factLine(label.split(' (')[0], key === 'category_id' ? r.category_name || r[key] : type === 'provider' ? ((data.providers || []).find(p => p.id === r[key]) || {}).name : type === 'profile' ? person(r[key]).full_name : (opts || {})[r[key]] || r[key], type === 'long' || key === 'topic'));
+  const facts = s.f.filter(([key,, type]) => !['image', 'images', 'many', 'bool', 'place', 'menu', 'moment'].includes(type) && key !== s.name && key !== 'status' && r[key]).map(([key, label, type,, opts]) => factLine(label.split(' (')[0], key === 'category_id' ? r.category_name || r[key] : type === 'provider' ? ((data.providers || []).find(p => p.id === r[key]) || {}).name : type === 'profile' ? person(r[key]).full_name : (opts || {})[r[key]] || r[key], type === 'long' || key === 'topic'));
   const menu = menuOf(r.menu_sections).flatMap(m => m.items.map(i => `${i.name}: ${i.price || 'بدون سعر'}`));
   if (s.noEdit) facts.push(...LOOK[k][2].filter(([key]) => !['reached', 'replies', 'created_at'].includes(key)).map(([key, t, f]) => factLine(t, typeof f === 'function' ? f(r) : r[key])), factLine('المنطقة', r.area));
   return card(sidePic(s.pic && r[s.pic], LOOK[k][0]), s.one, r.created_at, r[s.name] || 'بدون اسم', [safe(r.logo_url) && el('img', { src: safe(r.logo_url), alt: 'الصورة الشخصية', className: 'logo' }), el('div', { className: 'facts' }, facts, menu.length ? factLine('قائمة الأسعار', menu.join('\n'), true) : '')],
@@ -1855,7 +1940,7 @@ function drawTeam() {
   const title = head('فريق الإدارة', 'يعمل المشرف والمراقب من داخل التطبيق، في صفحة «إدارة الدليل» من حسابه. ما يزيله أحدهم يختفي عن الناس، ويبقى عندك ويمكنك إظهاره.');
   if (!ready) return bones();
   if (!team) return $('main').replaceChildren(title, note('تعذّر تحميل بيانات الفريق. اضغط زر التحديث أعلى الصفحة.'));
-  const KIND = { ...Object.fromEntries(POSTS.map(k => [k, SECTIONS[k].one])), blood_requests: 'نداء دم', service_requests: 'طلب خدمة', town_questions: 'سؤال', town_answers: 'رد', provider_reviews: 'تعليق', ad_requests: 'طلب إعلان', banners: 'إعلان', town_news: 'خبر', duty_pharmacies: 'صيدلية الليلة', microbus_lines: 'خط ميكروباص', train_schedules: 'قطار', town_contacts: 'رقم مهم', complaints: 'شكوى', content_reports: '' };
+  const KIND = { ...Object.fromEntries(POSTS.map(k => [k, SECTIONS[k].one])), blood_requests: 'نداء دم', service_requests: 'طلب خدمة', ramadan_tables: 'مائدة أو عمل خير', town_questions: 'سؤال', town_answers: 'رد', provider_reviews: 'تعليق', ad_requests: 'طلب إعلان', banners: 'إعلان', town_news: 'خبر', duty_pharmacies: 'صيدلية الليلة', microbus_lines: 'خط ميكروباص', train_schedules: 'قطار', town_contacts: 'رقم مهم', complaints: 'شكوى', content_reports: '' };
   const found = el('div'), search = el('input', { type: 'search', placeholder: 'اكتب اسم الشخص أو بريده أو هاتفه', 'aria-label': 'بحث عن عضو', on: { input() {
     const q = plainText(search.value).trim(), hits = q.length < 2 ? [] : (data.profiles || []).filter(p => p.role !== 'admin' && !team.some(m => m.user_id === p.id) && plainText([p.full_name, p.email, p.phone].join(' ')).includes(q)).slice(0, 8);
     found.replaceChildren(...hits.map(p => el('div', { className: 'item' }, face(p), el('div', {}, el('b', {}, p.full_name || 'بدون اسم'), el('small', {}, [p.email, p.phone].filter(Boolean).join(' • '))), btn('ضم إلى الفريق', 'plus', () => memberForm(p), 'good small'))));
@@ -2175,11 +2260,12 @@ function enter(session) {
 }
 for (const n of document.querySelectorAll('[data-ic]')) n.prepend(ic(n.dataset.ic));
 function theme(t) { document.documentElement.dataset.theme = t; $('theme').replaceChildren(ic(t === 'dark' ? 'sun' : 'moon')); $('theme').title = t === 'dark' ? 'المظهر الفاتح' : 'المظهر الداكن'; $('theme').setAttribute('aria-label', $('theme').title); }
-theme(document.documentElement.dataset.theme);
+theme(document.documentElement.dataset.theme); let swapping;
 $('theme').addEventListener('click', () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('daleel-theme', t); } catch {}
-  // الصفحة كلها تتحول معًا: بلا هذا يتأخر كل عنصر له حركة خاصة عن بقية الصفحة
-  const swap = () => { const c = document.documentElement.classList; c.add('swap'); theme(t); void document.body.offsetWidth; c.remove('swap'); };
-  if (still.matches || !document.startViewTransition) swap(); else document.startViewTransition(swap).ready.catch(() => {});
+  // الصفحة كلها تتحول معًا: ألوان الجذر هي التي تتحرك، وحركات العناصر الخاصة تتوقف حتى تنتهي (premium.css)
+  const root = document.documentElement, end = () => root.classList.remove('swap');
+  root.classList.add('swap'); void document.body.offsetWidth; theme(t); clearTimeout(swapping); swapping = setTimeout(end, 1500);
+  root.ontransitionend = e => { if (e.target === root && e.propertyName === '--bg') { clearTimeout(swapping); end(); } };
 });
 $('see').addEventListener('click', () => { const p = $('pass'), on = p.type === 'password'; p.type = on ? 'text' : 'password'; $('see').replaceChildren(ic(on ? 'hide' : 'eye')); $('see').title = on ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'; $('see').setAttribute('aria-label', $('see').title); });
 $('loginForm').addEventListener('submit', async e => {

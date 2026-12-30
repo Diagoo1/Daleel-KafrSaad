@@ -702,7 +702,7 @@ const ON = ['is_active', 'ظاهر في التطبيق', 'bool'], SORT = ['sort_
 // [اسم الخانة، العنوان، النوع، لازم تتكتب، الاختيارات]
 const SECTIONS = {
   providers: { t:'الأنشطة والخدمات', one:'نشاط', name:'name', pic:'cover_url', sub:r=>[r.category_name, r.specialty, r.phone], f:[
-    ['name','اسم النشاط (الاسم فقط، من دون وصف الخدمة)',,1], ['category_id','القسم','category',1], ['specialty','التخصص',,1], PHONE, WA, AREA, ['address','العنوان'], ['working_hours','مواعيد العمل'], ['ramadan_hours','مواعيد رمضان (مثل: يوميًا من 8:00 م حتى 3:00 ص. تُستخدم في أيام رمضان فقط)'],
+    ['name','اسم النشاط (الاسم فقط، من دون وصف الخدمة)',,1], ['category_id','القسم','category',1], ['specialty','التخصص',,1], PHONE, WA, AREA, ['address','العنوان'], ['working_hours','مواعيد العمل'], ['ramadan_hours','مواعيد رمضان (اختر المواعيد من الخانات فتُكتب هنا. تُستخدم في أيام رمضان فقط)'],
     ['price_or_badge','سعر أو عبارة مميزة'], ['opened_on','تاريخ الافتتاح (تظهر عبارة «جديد بالبلد» لمدة شهرين منه)','date'], ['facebook_url','صفحة فيسبوك','url'], ['place','المكان على الخريطة (الصق الإحداثيات أو رابط خرائط جوجل الكامل)','place'],
     ['description','الوصف','long'], ['cover_url','صورة الغلاف','image'], ['logo_url','الصورة الشخصية','image'],
     ['menu_sections','قائمة الطعام أو الأسعار (للمدرس: المادة، ثم الصف والمواعيد والسعر)','menu'], ['lesson_grades','الصفوف (تُقرأ من الوصف إذا لم تختر شيئًا)','many',0,{kg:'رياض الأطفال',p1:'الأول الابتدائي',p2:'الثاني الابتدائي',p3:'الثالث الابتدائي',p4:'الرابع الابتدائي',p5:'الخامس الابتدائي',p6:'السادس الابتدائي',m1:'الأول الإعدادي',m2:'الثاني الإعدادي',m3:'الثالث الإعدادي',s1:'الأول الثانوي',s2:'الثاني الثانوي',s3:'الثالث الثانوي'}], ['lesson_places','مكان الدروس','many',0,{'سنتر':'سنتر','منزل':'منزل','عبر الإنترنت':'عبر الإنترنت'}], ['has_delivery','تتوفر خدمة التوصيل','bool'],
@@ -1312,12 +1312,15 @@ const gapView = { tab: 'all', q: '', page: 0, open: '', f: {}, sort: '', down: t
 let gapSeen = ''; // البطاقة المفتوحة الآن على الشاشة
 const clock12 = t => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'ص' : 'م'}`; };
 // المواعيد بصيغة واحدة يفهمها التطبيق، فيعرف المفتوح الآن
-function hoursField(old) {
-  const from = el('input', { type: 'time', 'aria-label': 'من' }), to = el('input', { type: 'time', 'aria-label': 'إلى' }), all = el('input', { type: 'checkbox', className: 'switch' });
+function hoursField(old, ramadan) {
+  const from = el('input', { type: 'time', 'aria-label': 'من' }), to = el('input', { type: 'time', 'aria-label': 'إلى' }), all = el('input', { type: 'checkbox', className: 'switch' }), rest1 = el('input', { type: 'time', 'aria-label': 'بداية الاستراحة' }), rest2 = el('input', { type: 'time', 'aria-label': 'نهاية الاستراحة' });
   const off = combo('g_off', ['الجمعة', 'السبت', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'].map(d => [d, d]), '', 'يعمل كل الأيام', true);
-  const box = el('div', { className: 'f wide' }, el('label', {}, 'مواعيد العمل'), el('div', { className: 'gaphours' }, el('label', {}, 'من', from), el('label', {}, 'إلى', to), el('div', {}, 'الإجازة', off), el('label', { className: 'tog' }, el('span', {}, 'مفتوح 24 ساعة'), all)), old && el('p', { className: 'hint' }, 'المكتوب الآن: ' + old));
-  all.addEventListener('change', () => { from.disabled = to.disabled = all.checked; });
-  box.read = () => { const rest = off.value ? ` (عدا ${off.value})` : ''; if (all.checked) return off.value ? null : 'مفتوح 24 ساعة'; if (!from.value && !to.value) return off.value ? null : ''; return from.value && to.value ? `${off.value ? '' : 'يوميًا '}من ${clock12(from.value)} حتى ${clock12(to.value)}${rest}` : null; };
+  const box = el('div', { className: 'f wide' }, !ramadan && el('label', {}, 'مواعيد العمل'), el('div', { className: 'gaphours' }, el('label', {}, 'من', from), el('label', {}, 'إلى', to), el('div', {}, 'الإجازة', off), el('label', { className: 'tog' }, el('span', {}, 'مفتوح 24 ساعة'), all), ramadan && el('label', {}, 'يغلق للإفطار من', rest1), ramadan && el('label', {}, 'حتى', rest2)), !ramadan && old && el('p', { className: 'hint' }, 'المكتوب الآن: ' + old));
+  all.addEventListener('change', () => { from.disabled = to.disabled = rest1.disabled = rest2.disabled = all.checked; });
+  // الاستراحة لا بد أن تقع بين الفتح والإغلاق، ولو بعد منتصف الليل
+  const mins = v => { const [h, m] = v.split(':').map(Number); return h * 60 + m; }, after = v => (mins(v) - mins(from.value) + 1440) % 1440;
+  const pause = () => !rest1.value && !rest2.value ? '' : rest1.value && rest2.value && after(rest1.value) > 0 && after(rest1.value) < after(rest2.value) && after(rest2.value) < (after(to.value) || 1440) ? ` (استراحة الإفطار من ${clock12(rest1.value)} حتى ${clock12(rest2.value)})` : null;
+  box.read = () => { const rest = off.value ? ` (عدا ${off.value})` : ''; if (all.checked) return off.value ? null : 'مفتوح 24 ساعة'; if (!from.value && !to.value) return off.value ? null : ''; if (!from.value || !to.value || pause() === null) return null; return `${off.value ? '' : 'يوميًا '}من ${clock12(from.value)} حتى ${clock12(to.value)}${pause()}${rest}`; };
   return box;
 }
 function gapForm(r, lacks, next) {
@@ -1551,8 +1554,8 @@ const ramadanNear = () => (hijriMonth(new Date(Date.now() + 21 * 864e5)) === 9 |
 function ramadanState(r) {
   if (!r || r.mode === 'off') return ['مغلق الآن', 'لا يظهر الركن ولا تنبيه السحور في التطبيق، وتبقى البيانات محفوظة.'];
   if (r.mode === 'on') return ['مفتوح الآن', 'يبقى ظاهرًا حتى تغلقه بنفسك.'];
-  const t = cairoDay(), eve = new Date(Date.parse(r.first + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
-  return t < eve ? ['سيُفتح تلقائيًا', 'يظهر في الليلة السابقة لأول يوم، ومعها أول تراويح.'] : t <= ramadanLast(r) ? ['مفتوح الآن', 'يُغلق تلقائيًا بعد آخر يوم.'] : ['مغلق الآن', 'انتهت أيامه. اكتب أول يوم للعام الجديد عندما يقترب.'];
+  const t = cairoDay(), week = new Date(Date.parse(r.first + 'T12:00:00Z') - 7 * 864e5).toISOString().slice(0, 10);
+  return t < week ? ['سيُفتح تلقائيًا', 'يظهر قبل أول يوم بأسبوع، ليكتب المسؤولون عن المساجد التراويح ويضيف الأهالي الموائد.'] : t <= ramadanLast(r) ? ['مفتوح الآن', 'يُغلق تلقائيًا بعد آخر يوم.'] : ['مغلق الآن', 'انتهت أيامه. اكتب أول يوم للعام الجديد عندما يقترب.'];
 }
 function drawRamadan() {
   if (!ready) return bones();
@@ -1827,10 +1830,11 @@ function editor(k, r, { back = '#/c/' + k, how, fresh } = {}) {
     else input = el('input', { id, type: type === 'number' ? 'number' : 'text', step: 'any', min: type === 'number' ? 0 : undefined, inputMode: type === 'phone' || type === 'wa' ? 'tel' : type === 'url' ? 'url' : undefined, dir: ['phone', 'wa', 'url', 'place'].includes(type) ? 'ltr' : 'auto',
       value: type === 'place' ? (r && placed(r) ? `${r.lat}, ${r.lng}` : '') : old ?? (key === 'sort_order' ? (data[k] || []).length + 1 : '') });
     if (type === 'place') { extra = el('a', { className: 'hint', target: '_blank', rel: 'noopener', hidden: true }, 'عرض المكان على الخريطة'); const see = () => { const p = place(input.value); extra.hidden = !p; if (p) extra.href = `https://www.google.com/maps?q=${p.lat},${p.lng}`; }; input.addEventListener('input', see); see(); }
+    if (key === 'ramadan_hours') { const pick = extra = hoursField('', true); for (const on of ['input', 'change']) pick.addEventListener(on, () => { const v = pick.read(); if (v) input.value = v; }); }
     const first = type === 'menu' ? JSON.stringify(input.read()) : '';
     const err = el('p', { className: 'err', id: id + '_err', role: 'alert', hidden: true });
     const box = type === 'bool' ? el('label', { className: 'tog' }, FIELD[key] && el('span', { className: 'chip ' + (HUES[key] || 'h1'), style: 'flex:none' }, ic(FIELD[key])), el('span', {}, title, tip && el('small', {}, tip)), input)
-      : el('div', { className: 'f' + (['long', 'image', 'images', 'place', 'menu', 'patch', 'many'].includes(type) ? ' wide' : '') }, type === 'menu' ? tip && el('p', { className: 'hint' }, tip) : [el('label', { htmlFor: id }, title, need && el('span', { className: 'req', title: 'مطلوب' }, ' *'))], FIELD[key] && !['image', 'menu', 'sale', 'patch'].includes(type) ? el('div', { className: 'in-ic' }, ic(FIELD[key]), input, type === 'number' && stepper(input)) : input, tip && type !== 'menu' && el('p', { className: 'hint' }, tip), extra, err);
+      : el('div', { className: 'f' + (['long', 'image', 'images', 'place', 'menu', 'patch', 'many'].includes(type) || key === 'ramadan_hours' ? ' wide' : '') }, type === 'menu' ? tip && el('p', { className: 'hint' }, tip) : [el('label', { htmlFor: id }, title, need && el('span', { className: 'req', title: 'مطلوب' }, ' *'))], FIELD[key] && !['image', 'menu', 'sale', 'patch'].includes(type) ? el('div', { className: 'in-ic' }, ic(FIELD[key]), input, type === 'number' && stepper(input)) : input, tip && type !== 'menu' && el('p', { className: 'hint' }, tip), extra, err);
     const bad = t => { err.textContent = t; err.hidden = !t; box.classList.toggle('wrong', !!t); };
     box.addEventListener('input', () => bad('')); box.addEventListener('change', () => bad(''));
     (type === 'image' || type === 'images' ? parts.pics : type === 'menu' ? parts.menu : type === 'bool' || type !== 'moment' && ASIDE.includes(key) ? parts.aside : parts.main[partOf(k, key, type)] ||= []).push(box);

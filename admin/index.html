@@ -421,7 +421,6 @@ main{max-width:2100px}
   <p id="loginError" class="note" role="alert" style="margin:0" hidden></p>
   <button class="btn main" id="enter">دخول</button>
   <button type="button" class="btn ghost" id="forgot">نسيت كلمة المرور؟</button>
-  <button type="button" class="btn" id="peek">عرض المحتوى بدون تعديل</button>
 </form></div>
 <div id="app" hidden>
   <aside class="side">
@@ -840,7 +839,7 @@ function drawHome() {
   const cats = Object.entries(p.reduce((m, r) => (r.status === 'approved' && (m[r.category_id] = (m[r.category_id] || 0) + 1), m), {})).sort((a, b) => b[1] - a[1]).slice(0, 7);
   const top = p.filter(r => r.status === 'approved').sort((a, b) => b.views_count - a.views_count).slice(0, 5);
   $('main').replaceChildren(head((h < 12 ? 'صباح الخير' : 'مساء الخير') + (me && me.full_name ? '، ' + me.full_name : ''), 'نظرة سريعة على الدليل اليوم.'),
-    !admin ? note('أنت في وضع العرض فقط. للإضافة أو التعديل، سجّل الدخول بحساب المدير.') : '',
+    
     el('div', { className: 'stats' }, stat('#/review', 'inbox', ready ? waiting() : null, 'بانتظار موافقتك', 'h4'), stat('#/c/providers', 'store', data.providers && p.filter(r => r.status === 'approved').length, 'نشاط ظاهر', 'h1'),
       stat('#/c/provider_reviews', 'star', data.provider_reviews && data.provider_reviews.length, 'تقييم', 'h3'), admin ? stat('#/c/profiles', 'users', data.profiles && data.profiles.length, 'مستخدم', 'h2') : stat('#/c/offers', 'offer', data.offers && data.offers.length, 'عرض', 'h2')),
     admin ? el('div', { className: 'quick' }, ['providers', 'offers', 'jobs', 'town_events', 'town_news', 'banners'].map(k => btn('إضافة ' + SECTIONS[k].one, LOOK[k][0], () => go(`#/c/${k}/new`)))) : '',
@@ -865,7 +864,7 @@ function drawList(k) {
   const cats = k === 'providers' && combo('byCat', openSections(v.cat), v.cat, 'كل الأقسام');
   if (cats) { cats.classList.add('narrow'); cats.addEventListener('input', () => { v.cat = cats.value; refresh(); }); }
   $('main').replaceChildren(head(s.t, s.hint, ...(admin && (rowsAll || []).length ? [icon('download', 'تنزيل القائمة كجدول', () => sheet(k), '')] : []), ...(admin && !s.noAdd ? [btn('إضافة ' + s.one, 'plus', () => go(`#/c/${k}/new`), 'main')] : [])),
-    !admin ? note('أنت في وضع العرض فقط. للإضافة أو التعديل أو الحذف، سجّل الدخول بحساب المدير.') : '', failed[k] ? note('تعذّر تحميل هذا القسم. تحقق من الاتصال ثم اضغط زر التحديث أعلى الصفحة.') : '',
+    failed[k] ? note('تعذّر تحميل هذا القسم. تحقق من الاتصال ثم اضغط زر التحديث أعلى الصفحة.') : '',
     el('div', { className: 'card' }, el('div', { className: 'tools' }, el('div', { className: 'searchbox' + (cats ? '' : ' all') }, ic('search'), search), cats, el('div', { className: 'under' }, tabs, v.lack && btn(LACKS[v.lack][1], 'x', () => { v.lack = ''; draw(); }, 'main small', { title: 'إزالة هذه التصفية' }), el('span', { className: 'total', id: 'total' }))), box));
   if (!rowsAll && !failed[k]) box.append(...Array.from({ length: 8 }, (_, i) => el('div', { className: 'bone', style: `width:${90 - i % 3 * 14}%` }))); else table(k, box);
   at = glide(tabs, tabs.querySelector('[aria-pressed=true]'));
@@ -1067,8 +1066,7 @@ function drawGaps() {
   let wait, at = null; const search = el('input', { type: 'search', placeholder: 'ابحث بالاسم أو القسم أو الهاتف', value: v.q, 'aria-label': 'بحث', on: { input(e) { e.stopPropagation(); clearTimeout(wait); wait = setTimeout(() => { v.q = search.value; v.page = 0; if (!dirty) paint(); }, 120); } } });
   const tabs = el('div', { className: 'tabs', role: 'group', 'aria-label': 'تصفية' }, [['all', 'الكل'], ...Object.entries(GAPS).map(([id, x]) => [id, x[1]])].map(([id, t]) => el('button', { type: 'button', 'aria-pressed': String(v.tab === id), on: { click(e) { if (dirty) return toast('احفظ ما كتبته أولًا'); v.tab = id; v.page = 0; v.open = ''; for (const b of tabs.children) b.setAttribute?.('aria-pressed', String(b === e.currentTarget)); at = glide(tabs, e.currentTarget, at); paint(); } } }, t, el('small', {}, num(of(id).length)))));
   $('main').replaceChildren(head('نواقص الصفحات', 'الأكثر زيارة أولًا. اضغط على أي نشاط لإكمال ما ينقصه من هنا. ولا يُطلب مكان ولا مواعيد ممن يعمل متنقلًا أو من بيته.'),
-    admin ? '' : note('أنت في وضع العرض فقط. للتعديل، سجّل الدخول بحساب المدير.'),
-    el('section', { className: 'card pad gapsum' }, el('div', {}, el('b', {}, `${num(whole)} من ${num(rows.length)}`), el('span', {}, 'صفحة مكتملة')), el('i', { style: `--w:${rows.length ? whole / rows.length * 100 : 0}%` })),
+        el('section', { className: 'card pad gapsum' }, el('div', {}, el('b', {}, `${num(whole)} من ${num(rows.length)}`), el('span', {}, 'صفحة مكتملة')), el('i', { style: `--w:${rows.length ? whole / rows.length * 100 : 0}%` })),
     el('div', { className: 'card' }, el('div', { className: 'tools' }, el('div', { className: 'searchbox all' }, ic('search'), search), el('div', { className: 'under' }, tabs, total)), list));
   paint(); at = glide(tabs, tabs.querySelector('[aria-pressed=true]'));
 }
@@ -1563,7 +1561,7 @@ function drawReview() {
   const kinds = { posts: ['منشورات', queue(), postCard], edits: ['تعديلات الصفحات', edits, editCard], ads: ['طلبات الإعلانات', requests, adCard], reports: ['بلاغات', reported(), reportCard] };
   if (reviewTab !== 'all' && !kinds[reviewTab][1].length) reviewTab = 'all';
   const items = Object.entries(kinds).filter(([id]) => reviewTab === 'all' || id === reviewTab).flatMap(([id, [, list, f]]) => list.map(x => [id + (x.id || (x[1] || {}).id), x, f])), shown = items.map(([key, x, f]) => keep('review', key, JSON.stringify([x, ready, admin]), () => f(x)));
-  $('main').replaceChildren(head('بانتظار موافقتك', 'يصل كل جديد إلى هنا أولًا، ولا يظهر للجمهور إلا بعد موافقتك.'), !admin ? note('أنت في وضع العرض فقط. للموافقة أو الرفض، سجّل الدخول بحساب المدير.') : '',
+  $('main').replaceChildren(head('بانتظار موافقتك', 'يصل كل جديد إلى هنا أولًا، ولا يظهر للجمهور إلا بعد موافقتك.'), 
     waiting() ? el('div', { className: 'tabs', style: 'width:fit-content;margin-bottom:16px' }, [['all', 'الكل', waiting()], ...Object.entries(kinds).filter(([, x]) => x[1].length).map(([id, [t, l]]) => [id, t, l.length])].map(([id, t, n]) => el('button', { type: 'button', 'aria-pressed': String(reviewTab === id), on: { click() { reviewTab = id; draw(); } } }, t, el('small', {}, n)))) : '',
     el('div', { className: 'reviews' }, shown.length ? shown : el('div', { className: 'card' }, ready ? empty('check', 'لا توجد طلبات قيد الانتظار. كل شيء تمت مراجعته.') : Array.from({ length: 5 }, () => el('div', { className: 'bone' })))));
   const t = $('main').querySelector('.tabs'); if (t) reviewAt = glide(t, t.querySelector('[aria-pressed=true]'), reviewAt);
@@ -1924,13 +1922,15 @@ async function addPhone(have) {
 // ــــ الدخول والتشغيل ــــ
 const loginEmail = v => { v = v.trim().toLowerCase(); return v.includes('@') ? v : v + USERS; };
 function enter(session) {
+  // اللوحة للمدير وحده: أي حساب آخر لا يرى منها شيئًا
   admin = session?.user?.app_metadata?.role === 'admin';
+  if (!admin) { db.auth.signOut({ scope: 'local' }); $('loginError').textContent = 'هذه اللوحة لمدير التطبيق فقط.'; $('loginError').hidden = false; return; }
   $('login').hidden = true; $('app').hidden = false;
-  const name = session ? session.user.email.replace(USERS, '') : 'زائر';
-  $('meName').textContent = name; $('meFace').textContent = name[0].toUpperCase(); $('meRole').textContent = admin ? 'مدير' : session ? 'بدون صلاحية المدير' : 'عرض فقط';
-  $('out').title = session ? 'تسجيل الخروج' : 'دخول المدير'; $('out').setAttribute('aria-label', $('out').title);
+  const name = session.user.email.replace(USERS, '');
+  $('meName').textContent = name; $('meFace').textContent = name[0].toUpperCase(); $('meRole').textContent = 'مدير';
+  $('out').title = 'تسجيل الخروج'; $('out').setAttribute('aria-label', $('out').title);
   here = location.hash || '#/'; draw(); enter$(); load();
-  if (session) db.from('profiles').select('full_name').eq('id', session.user.id).maybeSingle().then(({ data: d }) => { if (!d) return; me = d; $('meName').textContent = d.full_name || name; $('meFace').textContent = ($('meName').textContent)[0]; if (now()[0] === 'home') draw(); });
+  db.from('profiles').select('full_name').eq('id', session.user.id).maybeSingle().then(({ data: d }) => { if (!d) return; me = d; $('meName').textContent = d.full_name || name; $('meFace').textContent = ($('meName').textContent)[0]; if (now()[0] === 'home') draw(); });
 }
 for (const n of document.querySelectorAll('[data-ic]')) n.prepend(ic(n.dataset.ic));
 function theme(t) { document.documentElement.dataset.theme = t; $('theme').replaceChildren(ic(t === 'dark' ? 'sun' : 'moon')); $('theme').title = t === 'dark' ? 'المظهر الفاتح' : 'المظهر الداكن'; $('theme').setAttribute('aria-label', $('theme').title); }
@@ -1949,7 +1949,6 @@ $('loginForm').addEventListener('submit', async e => {
   $('pass').value = ''; if (await secondStep(d.session)) enter(d.session);
 });
 $('forgot').addEventListener('click', forgot);
-$('peek').addEventListener('click', () => enter(null));
 $('refresh').addEventListener('click', () => load());
 $('find').addEventListener('click', palette);
 $('burger').addEventListener('click', () => { document.body.classList.add('nav-open'); $('nav').querySelector('[aria-current=page]')?.focus(); });

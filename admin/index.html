@@ -534,6 +534,12 @@ dialog::-webkit-scrollbar-track{margin-block:24px}
 :root:not([data-theme=dark]) .stat .chip{background:var(--card)}
 @media(max-width:700px){td.acts .btn.icon{width:40px;min-width:40px;height:40px;min-height:40px}.words span button{width:36px;height:36px}}
 @media(max-width:700px){.inline>.searchbox{flex-basis:100%}}tr.sel .thumb{background-color:var(--card)}
+/* صفحة التعديل: البطاقة الكثيرة الخانات بعرض الصفحة، فلا يبقى بجانبها فراغ */
+@media(min-width:701px){.editor>.card:has(>.form>:nth-child(3)){flex-basis:100%}.editor .info{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 28px}.editor .info p{grid-column:1/-1}td.cell{max-width:clamp(170px,14vw,280px)}}
+/* الرسالة فوق شريط الحفظ لا عليه */
+body:has(.dock) #toast{bottom:98px}
+.card:has(>.bone){display:flow-root}
+@media(min-width:941px){body:has(#app:not([hidden]))>#toast{left:calc(50% - 145px)}}
 </style>
 </head>
 <body>
@@ -960,7 +966,7 @@ function eraseForm(r) {
 const verify = r => save('providers', r.id, { is_verified: !r.is_verified }, r.is_verified ? 'سُحبت نجمة التوثيق' : 'مُنحت نجمة التوثيق');
 
 // ــــ التنقل: لكل صفحة عنوان، فيعمل زر الرجوع وتبقى مكانك بعد التحديث ــــ
-let admin = false, me = null, ready = false, editing = false, dirty = false, here = '';
+let admin = false, me = null, ready = false, editing = false, dirty = false, asking = false, here = '';
 const VIEW = {}; // ما اخترته في كل قسم: البحث والترتيب ورقم الصفحة
 const view = k => VIEW[k] ||= { q: '', tab: 'all', f: {}, sort: '', down: true, page: 0, lack: '', sel: new Set() };
 const now = () => { const p = here.replace(/^#\/?/, '').split('/').map(decodeURIComponent); return [p[0] || 'home', p[1], p[2], p[3]]; };
@@ -968,11 +974,13 @@ function go(h) { if (location.hash === h) travel(); else location.hash = h; }
 async function travel() {
   if (location.hash === here && dirty) return;
   if (dirty) {
-    const next = location.hash; history.replaceState(null, '', here || '#/');
-    if (!await ask('هل تريد الخروج دون حفظ؟', 'لديك تعديلات لم تُحفظ بعد، وستفقدها عند الخروج.', 'خروج دون حفظ')) return;
+    const next = location.hash; history.replaceState(null, '', here || '#/'); if (asking) return;
+    asking = true; const yes = await ask('هل تريد الخروج دون حفظ؟', 'لديك تعديلات لم تُحفظ بعد، وستفقدها عند الخروج.', 'خروج دون حفظ'); asking = false; if (!yes) return;
     dirty = false; return go(next);
   }
-  const moved = here !== location.hash; here = location.hash; document.body.classList.remove('nav-open'); closePop();
+  const moved = here !== location.hash;
+  if (moved && !here.startsWith('#/security')) document.querySelectorAll('dialog[open]').forEach(d => d.close()); // رموز الاسترجاع تظهر مرة واحدة، فلا تُغلق وحدها
+  here = location.hash; document.body.classList.remove('nav-open'); closePop();
   if (moved) for (const x in PLACES) delete PLACES[x];
   if (moved) $('main').classList.add('enter'); draw(); if (moved) { enter$(); scrollTo(0, 0); $('main').querySelector('h1')?.focus({ preventScroll: true }); }
 }

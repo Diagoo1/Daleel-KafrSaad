@@ -514,6 +514,16 @@ dialog::-webkit-scrollbar-track{margin-block:24px}
 /* المدد أعمدة متجاورة بدل خانة بعرض الصفحة لكل رقم */
 .cols~.card.pad>.form{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
 .cols .form:not(:has(>.span))>.f:last-child:nth-child(odd){grid-column:1/-1}
+
+/* طلبات الموافقة: أيقونة صغيرة بدل مربع فارغ كبير، والقديم بجانب الجديد */
+.review:has(>div.side-pic){grid-template-columns:auto minmax(0,1fr);padding:18px;gap:16px}.review>div.side-pic{width:52px;height:52px;min-height:0;border-radius:18px}.review>div.side-pic svg{width:24px;height:24px}.review:has(>div.side-pic) .body{padding:0}
+.review .body{gap:12px}.review .facts{gap:12px 20px}.change:has(>p>span){display:grid;grid-template-columns:1fr 1fr;gap:4px 20px}.change:has(>p>span)>b{grid-column:1/-1}.change p>span{display:block;font-size:13px}.pair img{background:var(--card)}
+/* التوقعات: التبويبات في سطر واحد، وصفوف المتوقعين بمسافة واحدة */
+.guesscols .toolcard .tabs{gap:2px}.guesscols .toolcard .tabs button{padding-inline:8px}.guesscols .toolcard .tabs small{margin-inline-start:5px;padding-inline:7px}.guesscols .toolcard .under{gap:8px}.guesscols .toolcard .total{padding:0}
+.fold .who .item{min-height:var(--row);padding-block:7px}.fold .who+.hint{margin-top:12px}.board .item{padding-inline:4px}
+.item .when{color:var(--muted);font-size:13.5px;white-space:nowrap}.cols:has(.item.long){align-items:start!important}
+/* الهاتف: معلومتان في السطر، وأزرار القرار في سطر واحد */
+@media(max-width:700px){.review .facts{grid-template-columns:1fr 1fr}.review .bar{flex-wrap:nowrap}.review .bar .btn{min-width:0;padding-inline:8px;gap:6px}.review:has(>div.side-pic){padding:14px;gap:12px}.review:has(>div.side-pic) .bar{margin-inline-start:-64px}.stats[style] .stat .chip{display:none}.stats[style] .stat>div{min-height:0}.item.long>.when{margin-inline-start:62px;margin-top:-6px}.fold>.item>svg:last-child{margin-inline-start:auto}}
 </style>
 </head>
 <body>
@@ -760,6 +770,7 @@ let settings = null; // null: قاعدة البيانات بلا موافقات 
 const data = {}, failed = {};
 
 // أيقونة كل قسم، والسطر الصغير تحت اسمه، وأعمدة جدوله
+const NEED = { today: 'اليوم', tomorrow: 'غدًا', week: 'خلال أسبوع' };
 const LOOK = {
   providers: ['store', r => r.specialty, [['category_name', 'القسم'], ['phone', 'الهاتف', 'ltr'], ['views_count', 'المشاهدات', 'num'], ['created_at', 'أُضيف', 'ago']]],
   offers: ['offer', r => r.provider_name, [['new_price', 'السعر'], ['valid_until', 'سارٍ حتى'], ['created_at', 'أُضيف', 'ago']]],
@@ -775,7 +786,7 @@ const LOOK = {
   friday_sermons: ['book', r => r.topic, [['mosque_id', 'المسجد', mosqueName], ['day', 'اليوم', r => dutyDay(r)]]],
   taraweeh: ['mosque', r => mosqueName(r), [['starts', 'وقت البدء'], ['rakaat', 'الركعات', 'num'], ['amount', 'القراءة']]],
   ramadan_tables: ['heart', r => r.host_name, [['kind', 'النوع'], ['phone', 'الهاتف', 'ltr'], ['needs_help', 'متطوعون', r => r.needs_help ? 'مطلوبون' : ''], ['created_at', 'أُضيف', 'ago']]],
-  service_requests: ['wrench', r => r.area, [['user_id', 'صاحب الطلب', r => person(r.user_id).full_name], ['kind', 'الخدمة', r => (r.kind_row || {}).name], ['needed', 'متى', r => ({ today: 'اليوم', tomorrow: 'غدًا', week: 'خلال أسبوع' })[r.needed]], ['phone', 'الهاتف', 'ltr'], ['reached', 'وصل إلى', r => r.reached ? num(r.reached) + ' من أهل المهنة' : 'لا توجد صفحة مرتبطة بصاحبها'], ['replies', 'قبله', r => num((r.replies || []).filter(x => x.is_on).length)], ['created_at', 'أُرسل', 'ago']]],
+  service_requests: ['wrench', r => [NEED[r.needed], r.area].filter(Boolean).join(' • '), [['user_id', 'صاحب الطلب', r => person(r.user_id).full_name], ['kind', 'الخدمة', r => (r.kind_row || {}).name], ['phone', 'الهاتف', 'ltr'], ['reached', 'وصل إلى', r => r.reached ? `${num(r.reached)}، وقبله ${num((r.replies || []).filter(x => x.is_on).length)}` : 'لم يصل لأحد'], ['created_at', 'أُرسل', 'ago']]],
   town_questions: ['chat', r => r.details, [['owner_id', 'صاحب السؤال', r => person(r.owner_id).full_name], ['answers', 'الردود', r => num((data.town_answers || []).filter(a => a.question_id === r.id).length)], ['created_at', 'أُرسل', 'ago']]],
   town_answers: ['chat', r => (r.question || {}).title, [['owner_id', 'صاحب الرد', r => person(r.owner_id).full_name], ['created_at', 'أُرسل', 'ago']]],
   word_strikes: ['ban', r => person(r.user_id).full_name, [['place', 'أين', r => (SECTIONS[r.place] || {}).t || ({ review_replies: 'الرد على تقييم', profiles: 'اسم الحساب', town_wishes: 'التنبيهات' })[r.place] || 'في التطبيق'], ['created_at', 'متى', 'ago']]],
@@ -1098,7 +1109,7 @@ function table(k, box) {
 // تنزيل ما يظهر في القائمة الآن ملفَّ جدول يفتح في إكسل
 function sheet(k) {
   const s = SECTIONS[k], keys = [[s.name, 'الاسم'], ...(s.f.length ? s.f.filter(([key,, t]) => !['image', 'menu', 'place', 'profile', 'provider', 'category', 'categoryOrNone', 'mosque'].includes(t) && key !== s.name).map(([key, t]) => [key, t.split(' (')[0]]) : LOOK[k][2].map(([key, t, f]) => [key, t, typeof f === 'function' ? f : 0])), ['created_at', 'أُضيف']].filter((x, i, a) => a.findIndex(y => y[0] === x[0]) === i);
-  if (k === 'providers') keys.splice(1, 0, ['category_name', 'القسم']); if (k === 'friday_sermons' || k === 'taraweeh') keys.splice(1, 0, ['mosque_id', 'المسجد', mosqueName]); if (k === 'provider_reviews') keys.splice(1, 0, ['comment', 'التعليق']); if (k === 'profiles') keys.splice(1, 0, ['email', 'البريد', r => (r.email || '').replace(USERS, '')]);
+  if (k === 'providers') keys.splice(1, 0, ['category_name', 'القسم']); if (k === 'service_requests') keys.push(['needed', 'متى', r => NEED[r.needed]]); if (k === 'friday_sermons' || k === 'taraweeh') keys.splice(1, 0, ['mosque_id', 'المسجد', mosqueName]); if (k === 'provider_reviews') keys.splice(1, 0, ['comment', 'التعليق']); if (k === 'profiles') keys.splice(1, 0, ['email', 'البريد', r => (r.email || '').replace(USERS, '')]);
   const cell = v => { v = v == null ? '' : v === true ? 'نعم' : v === false ? 'لا' : String(v); return /^[+0]\d{2,}$/.test(v) ? `"=""${v}"""` : `"${(/^[=+\-@\t]/.test(v) ? "'" : '') + v.replace(/"/g, '""')}"`; };
   const rows = ORDER[k].map(id => data[k].find(r => r.id === id)).filter(Boolean), text = [keys.map(x => cell(x[1])), ...rows.map(r => keys.map(([key,, f]) => cell(f ? f(r) : key === 'created_at' ? (r[key] || '').slice(0, 10) : r[key])))].map(r => r.join(',')).join('\r\n');
   const link = el('a', { href: URL.createObjectURL(new Blob(['\ufeff' + text], { type: 'text/csv' })), download: `${s.t} ${new Date().toLocaleDateString('en-CA')}.csv` }); link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 5000);
@@ -1195,6 +1206,7 @@ const age = key => r => { const d = r[key] ? (Date.now() - new Date(r[key])) / D
 const catName = r => ((data.categories || []).find(c => c.id === r.category_id) || {}).name || r.category_name || '';
 const ends = r => !r.ends_at ? 'بلا نهاية' : new Date(r.ends_at) < new Date() ? 'انتهت المدة' : new Date(r.ends_at) - Date.now() < 7 * DAY ? 'تنتهي خلال أسبوع' : 'سارية';
 const same = key => r => r[key] || '';
+const blood = r => r.blood_type ? `\u200e${r.blood_type}\u200e` : ''; // العلامة بعد الحرف داخل سطر عربي
 const FACETS = {
   providers: [['cat', 'القسم', catName], ['area', 'المنطقة', same('area')], ['lacks', 'ما ينقصه', r => [...gapsOf(r), ...(noLogo(r) ? ['logo'] : [])].map(g => GAPS[g][1])], ['star', 'نجمة التوثيق', yes(r => r.is_verified, 'موثّق', 'غير موثّق')], ['top', 'التمييز', yes(r => r.is_featured, 'مميز', 'غير مميز')],
     ['own', 'صاحب الصفحة', yes(r => r.owner_id, 'مرتبطة بصاحبها', 'غير مرتبطة')], ['send', 'التوصيل', yes(r => r.has_delivery, 'يتوفر توصيل', 'بلا توصيل')], ['rate', 'التقييم', r => !r.reviews_count ? 'بلا تقييم' : r.rating >= 4.5 ? '4.5 فأكثر' : r.rating >= 3 ? 'من 3 إلى 4.4' : 'أقل من 3']],
@@ -1211,8 +1223,8 @@ const FACETS = {
   service_requests: [['type', 'الخدمة', r => (r.kind_row || {}).name || ''], ['got', 'الاستجابة', yes(r => (r.replies || []).some(x => x.is_on), 'قبله أحد', 'لم يقبله أحد بعد')]],
   town_questions: [['got', 'الردود', yes(r => (data.town_answers || []).some(a => a.question_id === r.id), 'له ردود', 'بلا ردود')]],
   word_strikes: [['who', 'صاحب الحساب', r => person(r.user_id).full_name || '']],
-  blood_requests: [['type', 'الفصيلة', same('blood_type')]],
-  blood_donors: [['type', 'الفصيلة', same('blood_type')], ['area', 'المنطقة', same('area')]],
+  blood_requests: [['type', 'الفصيلة', blood]],
+  blood_donors: [['type', 'الفصيلة', blood], ['area', 'المنطقة', same('area')]],
   train_schedules: [['from', 'من', same('origin')], ['to', 'إلى', same('destination')], ['type', 'نوع القطار', same('train_type')]],
   town_contacts: [['type', 'النوع', r => ({ emergency: 'طوارئ', complaints: 'شكاوى', donations: 'تبرعات', services: 'إكرام الموتى' })[r.kind] || '']],
   categories: [['type', 'المجموعة', same('group_name')], ['full', 'الأنشطة', yes(r => (data.providers || []).some(p => p.category_id === r.id), 'فيه أنشطة', 'بلا أنشطة')]],
@@ -1505,7 +1517,7 @@ function drawGuesses() {
   const board = el('div', { className: 'board' }), period = pick([['week', 'هذا الأسبوع'], ['month', 'هذا الشهر']], 'week', id => rank(id));
   const rank = async id => { const { data: rows, error } = await db.rpc('guess_ranking', { p_period: id }); board.replaceChildren(...(error ? [note('تعذّر تحميل الترتيب.')] : rows.length ? rows.slice(0, 10).map(r => el('div', { className: 'item' }, el('span', { className: 'place' }, num(r.place)), el('div', {}, el('b', {}, r.name), el('small', {}, 'نتائج مطابقة: ' + num(r.wins))), el('span', { className: 'pill good' }, 'النقاط: ' + num(r.points)))) : [empty('trend', 'لم تُحتسب نقاط في هذه الفترة بعد.')])); };
   $('main').replaceChildren(title, el('div', { className: 'stats' }, box('مباراة', guesses.filter(m => m.all.length).length, 'h1', 'date'), box('توقع', every.length, 'h2', 'list'), box('مشارك', new Set(every.map(g => g.user_id)).size, 'h5', 'users'), box('نتيجة مطابقة', every.filter(g => g.points === 3).length, 'h4', 'check')),
-    el('div', { className: 'cols guesscols' }, el('div', {}, toolCard(searchBox(v, 'ابحث باسم فريق أو بطولة أو شخص', again), s, tabs, total), list),
+    el('div', { className: 'cols guesscols' }, el('div', {}, toolCard(searchBox(v, 'ابحث عن فريق أو شخص', again), s, tabs, total), list),
       el('div', { className: 'stack' }, el('section', { className: 'card pad' }, h2('إتاحة التوقعات', ['h2', 'eye']), el('label', { className: 'tog' }, el('span', {}, 'مفتوحة للجميع', el('small', {}, 'عند إيقافها لا يُقبل توقع جديد، وتبقى النقاط السابقة.')), sw)), el('section', { className: 'card pad' }, h2('ترتيب المتوقعين', ['h4', 'seal']), period, board))));
   paint(); tabs.start(); period.start(); rank('week');
 }
@@ -1880,9 +1892,9 @@ const card = (pic, tag, when, title, inside, ...bar) => el('article', { classNam
 let reviewTab = 'all', reviewAt = null;
 function postCard([k, r]) {
   const s = SECTIONS[k];
-  const facts = s.f.filter(([key,, type]) => !['image', 'images', 'many', 'bool', 'place', 'menu', 'moment'].includes(type) && key !== s.name && key !== 'status' && r[key]).map(([key, label, type,, opts]) => factLine(label.split(' (')[0], key === 'category_id' ? r.category_name || r[key] : type === 'provider' ? ((data.providers || []).find(p => p.id === r[key]) || {}).name : type === 'profile' ? person(r[key]).full_name : (opts || {})[r[key]] || r[key], type === 'long' || key === 'topic'));
+  const facts = s.f.filter(([key,, type]) => !['image', 'images', 'many', 'bool', 'place', 'menu', 'moment'].includes(type) && key !== s.name && key !== 'status' && r[key]).map(([key, label, type,, opts]) => factLine(label.split(' (')[0], key === 'category_id' ? r.category_name || r[key] : type === 'provider' ? ((data.providers || []).find(p => p.id === r[key]) || {}).name : type === 'profile' ? person(r[key]).full_name : ['date', 'day', 'dayEnd', 'friday'].includes(type) ? day(r[key]) : (opts || {})[r[key]] || r[key], type === 'long' || key === 'topic'));
   const menu = menuOf(r.menu_sections).flatMap(m => m.items.map(i => `${i.name}: ${i.price || 'بدون سعر'}`));
-  if (s.noEdit) facts.push(...LOOK[k][2].filter(([key]) => !['reached', 'replies', 'created_at'].includes(key)).map(([key, t, f]) => factLine(t, typeof f === 'function' ? f(r) : r[key])), factLine('المنطقة', r.area));
+  if (s.noEdit) facts.push(...LOOK[k][2].filter(([key]) => !['reached', 'replies', 'created_at'].includes(key)).map(([key, t, f]) => factLine(t, typeof f === 'function' ? f(r) : r[key])), factLine('متى', NEED[r.needed]), factLine('المنطقة', r.area));
   return card(sidePic(s.pic && r[s.pic], LOOK[k][0]), s.one, r.created_at, r[s.name] || 'بدون اسم', [safe(r.logo_url) && el('img', { src: safe(r.logo_url), alt: 'الصورة الشخصية', className: 'logo' }), el('div', { className: 'facts' }, facts, menu.length ? factLine('قائمة الأسعار', menu.join('\n'), true) : '')],
     btn('موافقة', 'check', () => save(k, r.id, approve(k), 'تمت الموافقة، وظهر للجمهور'), 'good'), !s.noEdit && btn('تعديل', 'edit', () => go(`#/c/${k}/${r.id}`)), btn('رفض', 'x', () => reject(k, r), 'bad'));
 }
@@ -1892,11 +1904,11 @@ function editCard(e) {
   const old = e.page, label = Object.fromEntries(SECTIONS.providers.f.map(([k, t]) => [k, t.split(' (')[0]]));
   const pic = (t, src) => el('figure', {}, el('figcaption', {}, t), safe(src) ? el('img', { src: safe(src), alt: t }) : el('p', {}, 'بدون صورة'));
   return card('', 'تعديل على صفحة', e.created_at, old.name, Object.entries(e.changes).filter(([k]) => k !== 'lng').map(([k, v]) => el('div', { className: 'change' }, el('b', {}, k === 'lat' ? 'المكان على الخريطة' : label[k] || k), ...(
-    k === 'lat' ? [el('p', {}, el('span', {}, 'السابق: '), placed(old) ? spot(old, 'عرض المكان السابق') : 'فارغ'), el('p', {}, el('span', {}, 'الجديد: '), spot(e.changes, 'عرض المكان الجديد'))] :
+    k === 'lat' ? [el('p', {}, el('span', {}, 'السابق'), placed(old) ? spot(old, 'عرض المكان السابق') : 'فارغ'), el('p', {}, el('span', {}, 'الجديد'), spot(e.changes, 'عرض المكان الجديد'))] :
     k.endsWith('_url') && k !== 'facebook_url' ? [el('div', { className: 'pair' }, pic('القديمة', old[k]), pic('الجديدة', v))]
     : k === 'menu_sections' ? menuDiff(old[k], v).map(t => el('p', {}, t))
     : k === 'has_delivery' ? [el('p', {}, v ? 'أصبحت خدمة التوصيل متوفرة' : 'لم تعد خدمة التوصيل متوفرة')]
-    : [el('p', {}, el('span', {}, 'السابق: '), String(old[k] || 'فارغ')), el('p', {}, el('span', {}, 'الجديد: '), String(v || 'فارغ'))]))),
+    : [el('p', {}, el('span', {}, 'السابق'), String(old[k] || 'فارغ')), el('p', {}, el('span', {}, 'الجديد'), String(v || 'فارغ'))]))),
     btn('موافقة', 'check', () => acceptEdit(e)({}), 'good'), btn('تعديل', 'edit', () => go('#/review/edit/' + e.id)),
     btn('رفض', 'x', () => reject('providers', old, async why => { const { data: d, error } = await db.from('provider_edits').update({ state: 'rejected', review_note: why }).eq('id', e.id).select('id'); const ok = !error && d.length; toast(ok ? 'تم الرفض' : 'تعذّر إتمام الطلب'); if (ok) await load(); return ok; }), 'bad'));
 }
@@ -1988,7 +2000,7 @@ async function drawVisitors() {
   const since = d => rows.filter(r => Date.now() - new Date(r.last_at) < d * 864e5).length, sum = {};
   for (const r of rows) for (const [k, v] of Object.entries(r.did || {})) sum[k] = (sum[k] || 0) + v;
   const most = Object.entries(sum).sort((a, b) => b[1] - a[1]), top = most[0]?.[1] || 1;
-  const did = r => Object.entries(r.did || {}).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${DID[k] || k} ${num(v)}`).join('، ') || 'لم يفتح قسمًا بعد';
+  const did = r => Object.entries(r.did || {}).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${DID[k] || k}\u00a0${num(v)}`).join('، ') || 'لم يفتح قسمًا بعد';
   const list = el('div'), search = el('input', { type: 'search', placeholder: 'ابحث بالاسم أو الهاتف', 'aria-label': 'بحث عن زائر', on: { input: () => paint() } });
   const paint = () => {
     const q = plainText(search.value).trim(), hits = rows.filter(r => !q || plainText(r.name + ' ' + r.phone).includes(q)).slice(0, 200);

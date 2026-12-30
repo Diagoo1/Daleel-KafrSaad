@@ -471,6 +471,19 @@ td{padding-block:6px;font-variant-numeric:tabular-nums}.wrap table{border-spacin
 /* أزرار الصفوف تأخذ السطر كله فلا تتراص بجانب خانة أخرى */
 .editor .form>.wide:has(.many){flex-basis:100%}.many{gap:6px}.many button{min-height:38px;padding:4px 14px;font-size:14px}
 .many button{background:var(--soft)}.many button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent)}.many button[aria-pressed=true]::before{content:"";display:inline-block;width:13px;height:13px;margin-inline-end:6px;vertical-align:-2px;background:currentColor;-webkit-mask:var(--tick) center/contain no-repeat;mask:var(--tick) center/contain no-repeat}
+/* عناوين القائمة الجانبية: تُطوى بالضغط، فتقصر القائمة على ما يُستخدم */
+.side nav .grp{display:flex;align-items:center;width:100%;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;min-height:36px;margin-top:12px;padding:4px 14px;border-radius:12px;cursor:pointer;text-align:start;transition:color .2s}.side nav .grp span{flex:1}.side nav .grp svg{width:12px;height:12px;transition:transform .3s var(--ease)}.side nav .grp[aria-expanded=false] svg{transform:rotate(90deg)}.side nav .grp:hover{color:var(--accent)}
+.note{align-items:center}.note>span{flex:1}.note .btn{background:color-mix(in srgb,currentColor 12%,transparent);color:inherit}
+.empty .btn{margin-top:14px}
+/* الأعمدة تأخذ ما يكفي كلامها، والاسم يأخذ الباقي */
+@media(min-width:701px){td.cell{max-width:clamp(146px,14vw,280px)}}
+.tog>.chip{flex:none}.empty .btn svg{width:18px;height:18px}
+/* الأزرار الكثيرة تنزل سطرًا ثانيًا بدل أن يختفي آخرها، والهاتف يبقى يسحبها */
+@media(min-width:701px){.tools .under .tabs{flex-wrap:wrap;border-radius:24px}}
+/* خانات البطاقة المفتوحة بيضاء فوق خلفيتها الملونة، فتظهر حدودها */
+:root:not([data-theme=dark]) .fold.on .inside :is(input:not([type=checkbox]),textarea,select,.drop){background-color:var(--card)}
+@media(max-width:700px){.sieve{grid-template-columns:1fr 1fr;gap:12px 10px}.sieve .f{min-width:0}}
+dialog::-webkit-scrollbar-track{margin-block:24px}
 </style>
 </head>
 <body>
@@ -749,7 +762,7 @@ const donors = n => n === 0 ? 'لا يوجد متبرع مناسب' : n === 1 ? 
 const HUE = {taraweeh: 'h2', ramadan_tables: 'h4', mosques: 'h2', friday_sermons: 'h1', service_requests: 'h5', town_questions: 'h5', town_answers: 'h2', word_strikes: 'h3', blood_requests: 'h3', providers: 'h1', offers: 'h3', jobs: 'h5', town_events: 'h4', town_news: 'h5', stories: 'h3', market_listings: 'h2', banners: 'h4', town_notifications: 'h3', duty_pharmacies: 'h2', blood_donors: 'h3', microbus_lines: 'h2', train_schedules: 'h5', town_contacts: 'h2', categories: 'h1', provider_reviews: 'h4', complaints: 'h3', profiles: 'h1'};
 const chip = (k, name) => el('span', { className: 'chip ' + (HUE[k] || k) }, ic(name || LOOK[k][0]));
 // عنوان كل بطاقة مع أيقونتها
-const SEC = {
+const SEC = { 'قسم الألعاب': ['h1', 'spark'], 'كل لعبة على حدة': ['h2', 'grid'], 'رسالة الإغلاق': ['h4', 'chat'], 'كما تظهر في التطبيق': ['h5', 'eye'], 'إذا فقدت الدخول': ['h4', 'lock'], 'آخر الزوار': ['h1', 'users'], 'أكثر ما يفتحونه': ['h2', 'trend'],
   'أحدث الإضافات': ['h1', 'clock'], 'أكبر أقسام الدليل': ['h2', 'grid'], 'يحتاج إلى إكمال': ['h4', 'list'], 'الأكثر مشاهدة': ['h3', 'trend'],
   'البيانات الأساسية': ['h1', 'card'], 'التواصل': ['h2', 'call'], 'حسابات التبرع': ['h4', 'coins'], 'المكان والمواعيد': ['h5', 'pin'], 'التفاصيل': ['h3', 'text'], 'عند الضغط على الإعلان': ['h2', 'link'], 'قائمة الطعام أو الأسعار': ['h4', 'coins'],
   'النشر': ['h1', 'sliders'], 'الصور': ['h3', 'image'], 'الصورة': ['h3', 'image'], 'المعاينة': ['h5', 'device'], 'معلومات': ['h2', 'info'],
@@ -910,15 +923,21 @@ addEventListener('hashchange', travel);
 addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
 
 let navAt = null;
+let navFor = '', SHUT = new Set(); try { SHUT = new Set(JSON.parse(localStorage.getItem('daleel-shut') || '[]')); } catch {}
 function drawNav() {
   const [page, k] = now(), n = waiting();
   const a = (href, name, text, on, count, hot, hue = 'h1') => el('a', { href, 'aria-current': on ? 'page' : 'false' }, ic(name), el('span', {}, text), count ? el('small', { className: 'count ' + (hot ? 'h4' : hue) }, num(count)) : '');
   const nav = $('nav'), y = nav.scrollTop;
+  // كل مجموعة تُطوى بالضغط على عنوانها ويُحفظ ذلك، والصفحة المفتوحة تبقى ظاهرة ولو طُويت مجموعتها
+  const group = (t, links) => { const shut = SHUT.has(t); return [el('button', { type: 'button', className: 'grp', ariaExpanded: String(!shut), on: { click() { shut ? SHUT.delete(t) : SHUT.add(t); try { localStorage.setItem('daleel-shut', JSON.stringify([...SHUT])); } catch {} drawNav(); [...nav.querySelectorAll('.grp')].find(b => b.textContent === t)?.focus(); } } }, el('span', {}, t), ic('down')), ...(shut ? links.filter(l => l.getAttribute('aria-current') === 'page') : links)]; };
   nav.replaceChildren(a('#/', 'home', 'الرئيسية', page === 'home'), a('#/review', 'inbox', 'بانتظار موافقتك', page === 'review', n, true),
     a('#/gaps', 'list', 'نواقص الصفحات', page === 'gaps', live().filter(r => gapsOf(r).length).length, false, 'h4'),
-    ...GROUPS.flatMap(([t, keys]) => { const show = keys.filter(x => admin || !SECTIONS[x].secret); return show.length ? [el('p', {}, t), ...show.map(x => a('#/c/' + x, LOOK[x][0], SECTIONS[x].t, page === 'c' && k === x, (data[x] || []).length, false, HUE[x]))] : []; }),
-    ...(admin ? [el('p', {}, 'الإدارة'), a('#/team', 'team', 'فريق الإدارة', page === 'team', (team || []).length), a('#/visitors', 'users', 'الزوار', page === 'visitors'), a('#/games', 'spark', 'الألعاب', page === 'games'), a('#/ramadan', 'moon', 'ركن رمضان', page === 'ramadan'), a('#/guesses', 'trend', 'توقعات المباريات', page === 'guesses', lateGuesses().length, true), a('#/searches', 'search', 'بحثوا ولم يجدوا', page === 'searches', freshMissed().length, false, 'h5'), a('#/errors', 'warn', 'سجل الأعطال', page === 'errors', freshErrors().length, true), a('#/settings', 'gear', 'الإعدادات', page === 'settings'), a('#/security', 'lock', 'حماية الحساب', page === 'security')] : []));
-  nav.scrollTop = y; navAt = glide(nav, nav.querySelector('[aria-current=page]'), navAt);
+    ...GROUPS.flatMap(([t, keys]) => { const show = keys.filter(x => admin || !SECTIONS[x].secret); return show.length ? group(t, show.map(x => a('#/c/' + x, LOOK[x][0], SECTIONS[x].t, page === 'c' && k === x, (data[x] || []).length, false, HUE[x]))) : []; }),
+    ...(admin ? group('الإدارة', [a('#/team', 'team', 'فريق الإدارة', page === 'team', (team || []).length), a('#/visitors', 'users', 'الزوار', page === 'visitors'), a('#/games', 'spark', 'الألعاب', page === 'games'), a('#/ramadan', 'moon', 'ركن رمضان', page === 'ramadan'), a('#/guesses', 'trend', 'توقعات المباريات', page === 'guesses', lateGuesses().length, true), a('#/searches', 'search', 'بحثوا ولم يجدوا', page === 'searches', freshMissed().length, false, 'h5'), a('#/errors', 'warn', 'سجل الأعطال', page === 'errors', freshErrors().length, true), a('#/settings', 'gear', 'الإعدادات', page === 'settings'), a('#/security', 'lock', 'حماية الحساب', page === 'security')]) : []));
+  const cur = nav.querySelector('[aria-current=page]'); nav.scrollTop = y; navAt = glide(nav, cur, navAt);
+  // من وصل من البحث أو من رابط يرى مكانه في القائمة
+  if (cur && navFor !== page + k && (cur.offsetTop < nav.scrollTop || cur.offsetTop + cur.offsetHeight > nav.scrollTop + nav.clientHeight)) nav.scrollTop = cur.offsetTop - nav.clientHeight / 2;
+  navFor = page + k;
   document.title = (n && admin ? `(${n}) ` : '') + 'لوحة تحكم دليل كفر سعد البلد';
 }
 function draw() {
@@ -948,7 +967,9 @@ function draw() {
 const bones = () => $('main').replaceChildren(el('div', { className: 'card' }, Array.from({ length: 8 }, (_, i) => el('div', { className: 'bone', style: `width:${88 - i % 3 * 17}%` }))));
 const pageIcon = () => { const [p, k] = now(); return p === 'c' ? chip(k) : p === 'review' ? chip('h4', 'inbox') : p === 'gaps' ? chip('h4', 'list') : p === 'searches' ? chip('h5', 'search') : p === 'errors' ? chip('h3', 'warn') : p === 'team' ? chip('h1', 'team') : p === 'guesses' ? chip('h1', 'trend') : p === 'ramadan' ? chip('h4', 'moon') : p === 'visitors' ? chip('h5', 'users') : p === 'games' ? chip('h5', 'spark') : p === 'settings' ? chip('h1', 'gear') : p === 'security' ? chip('h2', 'lock') : ''; };
 const head = (title, hint, ...acts) => el('div', { className: 'head' }, el('div', {}, el('h1', { tabIndex: -1 }, pageIcon(), title), hint && el('p', { className: 'hint' }, hint)), acts.length ? el('div', { className: 'acts' }, ...acts) : '');
-const note = t => el('p', { className: 'note' }, ic('warn'), t);
+// التنبيه الذي يطلب التحديث يحمل زره معه، فلا يبحث عنه أحد أعلى الصفحة
+const RETRY = / (?:ثم )?اضغط زر التحديث أعلى الصفحة\./;
+const note = t => el('p', { className: 'note' }, ic('warn'), el('span', {}, t.replace(RETRY, '')), RETRY.test(t) && btn('إعادة المحاولة', 'refresh', () => load(), 'small'));
 const empty = (name, t, more) => el('div', { className: 'empty' }, chip('h1', name), el('p', {}, t), more);
 
 // ــــ الصفحة الرئيسية ــــ
@@ -985,7 +1006,11 @@ function drawList(k) {
   const tabs = el('div', { className: 'tabs', role: 'group', 'aria-label': 'تصفية' }, TABS.map(([id, t]) => el('button', { type: 'button', 'aria-pressed': String(v.tab === id), on: { click(e) { v.tab = id; for (const b of tabs.children) b.setAttribute?.('aria-pressed', String(b === e.currentTarget)); at = glide(tabs, e.currentTarget, at); refresh(); } } }, t, el('small', {}, num((rowsAll || []).filter(r => inTab(r, id)).length)))));
   const search = searchBox(v, 'ابحث بالاسم أو الهاتف أو أي كلمة', refresh);
   SIEVE = sieve('by', v, facetsOf(k), sortsOf(k), () => (data[k] || []).filter(r => inTab(r, v.tab) && (!v.q || matches(k, r, v.q))), refresh);
-  $('main').replaceChildren(head(s.t, s.hint, ...(admin && (rowsAll || []).length ? [icon('download', 'تنزيل القائمة كجدول', () => sheet(k), '')] : []), ...(admin && !s.noAdd ? [btn('إضافة ' + s.one, 'plus', () => go(`#/c/${k}/new`), 'main')] : [])),
+  const add = admin && !s.noAdd ? [btn('إضافة ' + s.one, 'plus', () => go(`#/c/${k}/new`), 'main')] : [];
+  // قسم فارغ أو لم يُحمَّل: رسالة واحدة وزر واحد، بلا بحث ولا تصفية في لا شيء
+  if (failed[k] && !rowsAll) return $('main').replaceChildren(head(s.t, s.hint), el('div', { className: 'card' }, empty('warn', 'تعذّر تحميل هذا القسم. تحقق من الاتصال ثم حاول مجددًا.', btn('إعادة المحاولة', 'refresh', () => load(), 'main'))));
+  if (rowsAll && !rowsAll.length && ready) return $('main').replaceChildren(head(s.t, s.hint), el('div', { className: 'card' }, empty(LOOK[k][0], 'لا يوجد محتوى في هذا القسم بعد.', ...add)));
+  $('main').replaceChildren(head(s.t, s.hint, ...(admin && (rowsAll || []).length ? [icon('download', 'تنزيل القائمة كجدول', () => sheet(k), '')] : []), ...add),
     failed[k] ? note('تعذّر تحميل هذا القسم. تحقق من الاتصال ثم اضغط زر التحديث أعلى الصفحة.') : '',
     toolCard(search, SIEVE, tabs, el('span', { className: 'total', id: 'total' })), el('div', { className: 'card listcard' }, box));
   if (!rowsAll && !failed[k]) box.append(...Array.from({ length: 8 }, (_, i) => el('div', { className: 'bone', style: `width:${90 - i % 3 * 14}%` }))); else table(k, box);
@@ -1929,7 +1954,7 @@ async function drawVisitors() {
     const q = plainText(search.value).trim(), hits = rows.filter(r => !q || plainText(r.name + ' ' + r.phone).includes(q)).slice(0, 200);
     list.replaceChildren(...(hits.length ? hits.map(r => el('div', { className: 'item long' }, el('span', { className: 'avatar' }, r.name.trim()[0]), el('div', {}, el('b', {}, r.name), el('small', {}, el('bdi', { dir: 'ltr' }, r.phone), ` • ${r.opens === 1 ? 'زيارة واحدة' : r.opens === 2 ? 'زيارتان' : num(r.opens) + (r.opens < 11 ? ' زيارات' : ' زيارة')}`, el('br'), did(r))), el('span', { className: 'when' }, ago(r.last_at)))) : [empty('users', rows.length ? 'لا توجد نتائج.' : 'لا يوجد زوار بعد.')]));
   };
-  const box = (t, n, hue, name) => el('div', { className: 'card stat ' + hue }, chip(hue, name), el('b', {}, num(n)), el('span', {}, t));
+  const box = (t, n, hue, name) => el('div', { className: 'card stat ' + hue }, el('div', {}, chip(hue, name), el('span', {}, t)), el('b', {}, num(n)));
   $('main').replaceChildren(title, el('div', { className: 'stats', style: 'grid-template-columns:repeat(3,minmax(0,1fr))' }, box('اليوم', since(1), 'h1', 'clock'), box('هذا الأسبوع', since(7), 'h2', 'date'), box('خلال 30 يومًا', rows.length, 'h5', 'users')),
     el('div', { className: 'cols' }, el('section', { className: 'card pad' }, h2('آخر الزوار'), el('div', { className: 'searchbox', style: 'margin:10px 0' }, ic('search'), search), list),
       el('section', { className: 'card pad' }, h2('أكثر ما يفتحونه'), most.length ? most.map(([k, v]) => el('div', { style: 'padding:9px 0' }, el('div', { style: 'display:flex;justify-content:space-between;gap:12px;margin-bottom:6px' }, el('span', {}, DID[k] || k), el('b', {}, num(v))), el('div', { style: 'height:8px;border-radius:99px;background:var(--field);overflow:hidden' }, el('div', { style: `height:100%;border-radius:99px;width:${Math.max(3, v / top * 100)}%;background:color-mix(in srgb,var(--accent) 55%,var(--card))` })))) : empty('trend', 'تظهر هنا الأقسام بعد أول زيارة.'))));
@@ -2076,7 +2101,7 @@ function drawGames() {
   const form = el('form', { id: 'editor', on: { submit, input() { touch(); paint(); } } }, head('الألعاب', 'افتح الألعاب أو أغلقها، واكتب الرسالة التي تظهر للناس. يصل التغيير إلى الهواتف فورًا، ويمكنك فعل ذلك من التطبيق أيضًا.'), el('div', { className: 'cols even' },
     el('div', { className: 'stack' },
       el('section', { className: 'card pad' }, h2('قسم الألعاب'), big('الألعاب مفتوحة للجميع', 'أوقفه وقت الامتحانات مثلًا، فتظهر رسالتك بدلًا من الألعاب.', g.open, on => { g.open = on; }, 'h1', 'spark'), big('التعبيرات في الغرف', 'يتبادلها اللاعبون عبر الإنترنت، دون أي كتابة.', g.chat, on => { g.chat = on; if (on) quiet.delete('bluff'); }, 'h2', 'chat')),
-      el('section', { className: 'card pad' }, h2('كل لعبة على حدة'), el('div', { className: 'grow gnames', 'aria-hidden': 'true' }, el('b', {}), el('small', {}, 'اللعبة')), rows)),
+      el('section', { className: 'card pad' }, h2('كل لعبة على حدة'), rows)),
     el('div', { className: 'stack' },
       el('section', { className: 'card pad' }, h2('رسالة الإغلاق'), el('div', { className: 'gready' }, MESSAGES.map(([t, m]) => btn(t, '', () => { title.value = t; message.value = m; touch(); paint(); }, 'small'))),
         el('div', { className: 'form gform' }, f('g_title', 'العنوان', title), f('g_message', 'السبب', message), f('g_until', 'يوم العودة (اختياري)', until, 'تُفتح الألعاب وحدها في هذا اليوم.'))),
@@ -2221,7 +2246,7 @@ async function drawSecurity() {
     on && list.length < 2 && note('أضف هاتفًا ثانيًا احتياطيًا، حتى لا يتوقف دخولك إذا ضاع الأول.'),
     el('div', { className: 'bar' }, btn(on ? 'إضافة هاتف آخر' : 'تفعيل التحقق بخطوتين', on ? 'plus' : 'lock', () => addPhone(list.length), 'main'))),
     spare && el('section', { className: 'card pad guard' },
-      el('h2', {}, 'إذا فقدت الدخول'), el('p', { className: 'hint' }, 'جهّز الطريقين الآن، حتى تعود إلى حسابك إذا ضاع الهاتف أو نُسيت كلمة المرور.'),
+      h2('إذا فقدت الدخول'), el('p', { className: 'hint' }, 'جهّز الطريقين الآن، حتى تعود إلى حسابك إذا ضاع الهاتف أو نُسيت كلمة المرور.'),
       el('div', { className: 'item' }, chip(spare.left ? 'h2' : 'h3', 'lock'), el('div', {}, el('b', {}, 'رموز الاسترجاع'), el('small', {}, spare.left ? 'المتبقي ' + num(spare.left) + ' من ' + num(8) + '. تنفع عند ضياع الهاتف أو نسيان كلمة المرور.' : 'لم تُنشأ بعد. تنفع عند ضياع الهاتف أو نسيان كلمة المرور.')), btn(spare.left ? 'رموز جديدة' : 'إنشاء', '', () => makeCodes(spare.left), spare.left ? 'small' : 'small main')),
       el('div', { className: 'item' }, chip(spare.email ? 'h2' : 'h3', 'user'), el('div', {}, el('b', {}, 'بريد الاسترجاع'), el('small', { dir: 'auto' }, spare.email || 'لم يُسجَّل بعد. حساب Google يستعيد كلمة المرور.')), btn(spare.email ? 'تغيير' : 'تسجيل', '', () => setRecoveryEmail(spare.email), spare.email ? 'small' : 'small main')),
       el('div', { className: 'item' }, chip('h1', 'lock'), el('div', {}, el('b', {}, 'كلمة المرور'), el('small', {}, 'غيّرها إذا شككت في أن غيرك يعرفها.')), btn('تغيير', '', setPassword, 'small'))));

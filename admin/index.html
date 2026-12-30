@@ -846,6 +846,7 @@ let requests = [], reports = [], words = [], edits = [];
 let team = null, log = [], trust = null, trusted = []; // null: ملف الفريق لم يُشغَّل بعد على قاعدة البيانات
 const queue = () => WAITS.flatMap(k => (data[k] || []).filter(waits).map(r => [k, r])).sort((a, b) => String(a[1].created_at).localeCompare(String(b[1].created_at)));
 const reported = () => Object.values(reports.reduce((m, x) => { const k = x.kind + (x.kind === 'page_fix' ? x.id : x.target_id); (m[k] ||= { kind: x.kind, id: x.kind === 'page_fix' ? x.id : x.target_id, all: [] }).all.push(x); return m; }, {}));
+const lost = keys => keys.some(k => failed[k]); // قسم لم يُحمّل: لا يُقال عنه إنه فارغ أو مكتمل
 const waiting = () => queue().length + edits.length + requests.length + reported().length;
 const person = id => (data.profiles || []).find(p => p.id === id) || { id, full_name: 'حساب محذوف' };
 
@@ -891,7 +892,8 @@ async function load(only) {
     games = g.error ? null : g.data ? g.data.value : {}; trusted = (tp.data || []).map(x => x.user_id);
     errors = er.error ? null : er.data; missed = ms.error ? null : ms.data; appVersion = vr.data ? vr.data.value : null;
     backup = bk.error ? null : bk.data; lifetimes = lt.error ? null : lt.data;
-    edits = (e.data || []).filter(x => x.page); requests = a.data || []; reports = b.data || []; words = (w.data || []).map(x => x.word);
+    failed.inbox = !!(e.error || a.error || b.error); // ما تعذّر تحميله يبقى على آخر حال معروفة، ولا يُعد فارغًا
+    if (!e.error) edits = e.data.filter(x => x.page); if (!a.error) requests = a.data; if (!b.error) reports = b.data; words = (w.data || []).map(x => x.word);
     team = t.error ? null : t.data; log = l.data || []; trust = s.data ? s.data.value : null;
   })()); loadedAt = Date.now(); }
   await Promise.all(jobs); TEXT = new WeakMap();
@@ -910,7 +912,7 @@ function redraw() {
 async function save(k, id, patch, done) {
   const q = id ? db.from(k).update(patch).eq('id', id) : db.from(k).insert(patch);
   const { data: out, error } = await q.select('id');
-  if (error || !out || !out.length) { toast(!error || /permission|policy/i.test(error.message) ? 'تعذّر الحفظ. سجّل الدخول بحساب المدير أولًا.' : 'تعذّر الحفظ. ' + (error.code === 'P0001' ? error.message : error.code === '23505' && k === 'taraweeh' ? 'تراويح هذا المسجد مكتوبة من قبل، ويمكنك تعديلها.' : error.code === '23505' && k === 'friday_sermons' ? 'هذا المسجد له خطبة مسجلة في هذا اليوم.' : 'يُرجى التحقق من البيانات والمحاولة مجددًا.')); return false; }
+  if (error || !out || !out.length) { toast(!error || /permission|policy/i.test(error.message) ? 'تعذّر الحفظ. سجّل الدخول بحساب المدير أولًا.' : 'تعذّر الحفظ. ' + (error.code === 'P0001' ? error.message : error.code === '23505' && k === 'taraweeh' ? 'تراويح هذا المسجد مكتوبة من قبل، ويمكنك تعديلها.' : /fetch|network/i.test(error.message) ? 'تحقق من الاتصال ثم حاول مجددًا.' : error.code === '23505' && k === 'friday_sermons' ? 'هذا المسجد له خطبة مسجلة في هذا اليوم.' : 'يُرجى التحقق من البيانات والمحاولة مجددًا.')); return false; }
   toast(done || 'تم الحفظ'); await load(k); return true;
 }
 const change = async (table, ids, patch, done) => { const { data: d, error } = await db.from(table).update(patch).in('id', ids).select('id'); const ok = !error && d.length > 0; toast(ok ? d.length < ids.length ? `${done} (${d.length} من ${ids.length})` : done : 'تعذّر إتمام الطلب'); if (ok) await load(SECTIONS[table] ? table : undefined); return ok; };
@@ -1049,17 +1051,16 @@ function drawHome() {
   const short = live().filter(r => gapsOf(r).length).length, todo = [short && ['#/gaps', 'providers', 'صفحات تحتاج إلى استكمال', short], admin && data.duty_pharmacies && !dutyTonight() && ['#/c/duty_pharmacies/new', 'duty_pharmacies', 'صيدلية الليلة غير مسجلة', 1], admin && ramadanNear() && ['#/ramadan', 'h4', 'اقترب رمضان، ولم يُكتب أول أيامه', 1, 'moon'], admin && sermonsLack() && ['#/c/friday_sermons/new', 'friday_sermons', 'مساجد لم تُكتب خطبتها للجمعة القادمة', sermonsLack()], admin && backupDays() > 7 && ['#/settings', 'h2', backup.saved_at ? 'مضى أكثر من أسبوع على آخر نسخة احتياطية' : 'لم تنزّل نسخة احتياطية بعد', 1, 'download']].filter(Boolean);
   const cats = Object.entries(p.reduce((m, r) => (r.status === 'approved' && (m[r.category_id] = (m[r.category_id] || 0) + 1), m), {})).sort((a, b) => b[1] - a[1]).slice(0, 7);
   const top = p.filter(r => r.status === 'approved').sort((a, b) => b.views_count - a.views_count).slice(0, 6);
-  $('main').replaceChildren(head((h < 12 ? 'صباح الخير' : 'مساء الخير') + (me && me.full_name ? '، ' + me.full_name : ''), 'نظرة سريعة على الدليل اليوم.'),
-    
-    el('div', { className: 'stats' }, stat('#/review', 'inbox', ready ? waiting() : null, 'بانتظار موافقتك', 'h4'), stat('#/c/providers', 'store', data.providers && p.filter(r => r.status === 'approved').length, 'نشاط ظاهر', 'h1', week(p.filter(r => r.status === 'approved'))),
+  $('main').replaceChildren(head((h < 12 ? 'صباح الخير' : 'مساء الخير') + (me && me.full_name ? '، ' + me.full_name : ''), 'نظرة سريعة على الدليل اليوم.'), ready && lost(Object.keys(failed)) ? note('تعذّر تحميل بعض البيانات، وقد تكون الأرقام هنا ناقصة. اضغط زر التحديث أعلى الصفحة.') : '',
+    el('div', { className: 'stats' }, stat('#/review', 'inbox', ready && !(lost([...WAITS, 'inbox']) && !waiting()) ? waiting() : null, 'بانتظار موافقتك', 'h4'), stat('#/c/providers', 'store', data.providers && p.filter(r => r.status === 'approved').length, 'نشاط ظاهر', 'h1', week(p.filter(r => r.status === 'approved'))),
       stat('#/c/provider_reviews', 'star', data.provider_reviews && data.provider_reviews.length, 'تقييم', 'h3', week(data.provider_reviews)), admin ? stat('#/c/profiles', 'users', data.profiles && data.profiles.length, 'مستخدم', 'h2', week(data.profiles)) : stat('#/c/offers', 'offer', data.offers && data.offers.length, 'عرض', 'h2')),
     admin ? el('div', { className: 'quick' }, ['providers', 'offers', 'jobs', 'town_events', 'town_news', 'banners'].map(k => btn('إضافة ' + SECTIONS[k].one, LOOK[k][0], () => go(`#/c/${k}/new`)))) : '',
     el('div', { className: 'cols' },
-      el('div', { className: 'stack' }, el('section', { className: 'card pad' }, h2('أحدث الإضافات'), ready ? recent.map(([k, r]) => item(`#/c/${k}/${r.id}`, r[SECTIONS[k].pic], LOOK[k][0], r[SECTIONS[k].name] || 'بدون اسم', SECTIONS[k].t + ' • ' + ago(r.created_at), pill(state(k, r)))) : Array.from({ length: 6 }, () => el('div', { className: 'bone tall' }))),
+      el('div', { className: 'stack' }, ready && !recent.length ? '' : el('section', { className: 'card pad' }, h2('أحدث الإضافات'), ready ? recent.map(([k, r]) => item(`#/c/${k}/${r.id}`, r[SECTIONS[k].pic], LOOK[k][0], r[SECTIONS[k].name] || 'بدون اسم', SECTIONS[k].t + ' • ' + ago(r.created_at), pill(state(k, r)))) : Array.from({ length: 6 }, () => el('div', { className: 'bone tall' }))),
         !ready ? waitCard('أكبر أقسام الدليل') : cats.length ? el('section', { className: 'card pad' }, h2('أكبر أقسام الدليل'), el('div', { className: 'bars' }, cats.map(([id, n]) => el('a', { href: '#/c/providers', on: { click() { VIEW.providers = undefined; view('providers').f.cat = catName({ category_id: id }); } } }, el('span', {}, ((data.categories || []).find(c => c.id === id) || {}).name || id), el('b', {}, num(n)), el('i', { style: `--w:${n / cats[0][1] * 100}%` }))))) : ''),
       el('div', { className: 'stack' },
-        !ready ? waitCard('يحتاج إلى إكمال') : el('section', { className: 'card pad' }, h2('يحتاج إلى إكمال'), ...todo.map(([href, k, t, n, i]) => el('a', { className: 'item', href }, chip(k, i), el('div', {}, el('b', {}, t)), el('span', { className: 'count hot' }, num(n)))), lacks.length || todo.length ? lacks.map(([id, k, t, n]) => el('a', { className: 'item', href: '#/c/' + k, on: { click() { VIEW[k] = undefined; view(k).lack = id; } } }, chip(k), el('div', {}, el('b', {}, t)), el('span', { className: 'count hot' }, num(n)))) : el('p', { className: 'done' }, ic('check'), 'كل البيانات مكتملة.')),
-        !ready ? waitCard('الأكثر مشاهدة') : el('section', { className: 'card pad' }, h2('الأكثر مشاهدة'), top.map(r => item('#/c/providers/' + r.id, r.cover_url, 'store', r.name, r.category_name, el('span', { className: 'count' }, num(r.views_count) + ' مشاهدة')))))));
+        !ready ? waitCard('يحتاج إلى إكمال') : lost(Object.keys(failed)) && !todo.length && !lacks.length ? '' : el('section', { className: 'card pad' }, h2('يحتاج إلى إكمال'), ...todo.map(([href, k, t, n, i]) => el('a', { className: 'item', href }, chip(k, i), el('div', {}, el('b', {}, t)), el('span', { className: 'count hot' }, num(n)))), lacks.length || todo.length ? lacks.map(([id, k, t, n]) => el('a', { className: 'item', href: '#/c/' + k, on: { click() { VIEW[k] = undefined; view(k).lack = id; } } }, chip(k), el('div', {}, el('b', {}, t)), el('span', { className: 'count hot' }, num(n))))  : el('p', { className: 'done' }, ic('check'), 'كل البيانات مكتملة.')),
+        !ready ? waitCard('الأكثر مشاهدة') : !top.length ? '' : el('section', { className: 'card pad' }, h2('الأكثر مشاهدة'), top.map(r => item('#/c/providers/' + r.id, r.cover_url, 'store', r.name, r.category_name, el('span', { className: 'count' }, num(r.views_count) + ' مشاهدة')))))));
 }
 
 // ــــ الجداول ــــ
@@ -1350,6 +1351,7 @@ function gapForm(r, lacks, next) {
 }
 function drawGaps() {
   if (!ready) return bones();
+  if (failed.providers && !data.providers) return $('main').replaceChildren(head('نواقص الصفحات'), note('تعذّر تحميل الأنشطة. اضغط زر التحديث أعلى الصفحة.'));
   const v = gapView, rows = live().map(r => [r, gapsOf(r)]), lacking = rows.filter(x => x[1].length), whole = rows.length - lacking.length;
   const list = el('div', { className: 'cards' }), total = el('span', { className: 'total' });
   const of = id => id === 'logo' ? rows.filter(x => noLogo(x[0])) : id === 'all' ? lacking : lacking.filter(x => x[1].includes(id));
@@ -1981,12 +1983,12 @@ function drawReview() {
   if (!ready) return bones();
   const kinds = { posts: ['منشورات', queue(), postCard], edits: ['تعديلات الصفحات', edits, editCard], ads: ['طلبات الإعلانات', requests, adCard], reports: ['بلاغات', reported(), reportCard] };
   if (reviewTab !== 'all' && !kinds[reviewTab][1].length) reviewTab = 'all';
-  const v = reviewView, typing = document.activeElement?.type === 'search' && $('main').contains(document.activeElement), pool = () => Object.entries(kinds).filter(([id]) => reviewTab === 'all' || id === reviewTab).flatMap(([id, [t, list, f]]) => list.map(x => { const [k, r] = Array.isArray(x) ? x : ['', x]; return { key: id + (x.id || (x[1] || {}).id), x, f, kind: k ? SECTIONS[k].t : t, who: person(r.owner_id || r.user_id || r.reporter_id).id ? person(r.owner_id || r.user_id || r.reporter_id).full_name : '', at: r.created_at || r.all?.[0]?.created_at || '', text: plainText(JSON.stringify(x)) }; })).filter(y => !v.q || plainText(v.q).trim().split(/\s+/).every(w => (y.text + ' ' + plainText(y.who || '')).includes(w)));
+  const gone = lost([...WAITS, 'inbox']), v = reviewView, typing = document.activeElement?.type === 'search' && $('main').contains(document.activeElement), pool = () => Object.entries(kinds).filter(([id]) => reviewTab === 'all' || id === reviewTab).flatMap(([id, [t, list, f]]) => list.map(x => { const [k, r] = Array.isArray(x) ? x : ['', x]; return { key: id + (x.id || (x[1] || {}).id), x, f, kind: k ? SECTIONS[k].t : t, who: person(r.owner_id || r.user_id || r.reporter_id).id ? person(r.owner_id || r.user_id || r.reporter_id).full_name : '', at: r.created_at || r.all?.[0]?.created_at || '', text: plainText(JSON.stringify(x)) }; })).filter(y => !v.q || plainText(v.q).trim().split(/\s+/).every(w => (y.text + ' ' + plainText(y.who || '')).includes(w)));
   const s = sieve('rev', v, [['kind', 'النوع', y => y.kind], ['who', 'صاحب الطلب', y => y.who || ''], ['age', 'تاريخ الإرسال', y => age('at')(y), AGES]], [['at:0', 'الأقدم أولًا'], ['at:1', 'الأحدث أولًا']], pool, () => draw());
   const items = pool().filter(s.keep).sort(v.sort ? byKey(v, y => y.at) : () => 0).map(y => [y.key, y.x, y.f]), shown = items.map(([key, x, f]) => keep('review', key, JSON.stringify([x, ready, admin]), () => f(x)));
-  $('main').replaceChildren(head('بانتظار موافقتك', 'يصل كل جديد إلى هنا أولًا، ولا يظهر للجمهور إلا بعد موافقتك.'), 
+  $('main').replaceChildren(head('بانتظار موافقتك', 'يصل كل جديد إلى هنا أولًا، ولا يظهر للجمهور إلا بعد موافقتك.'), gone && waiting() ? note('تعذّر تحميل بعض الطلبات. اضغط زر التحديث أعلى الصفحة.') : '',
     waiting() ? toolCard(searchBox(v, 'ابحث في الطلبات', () => draw()), s, el('div', { className: 'tabs' }, [['all', 'الكل', waiting()], ...Object.entries(kinds).filter(([, x]) => x[1].length).map(([id, [t, l]]) => [id, t, l.length])].map(([id, t, n]) => el('button', { type: 'button', 'aria-pressed': String(reviewTab === id), on: { click() { reviewTab = id; draw(); } } }, t, el('small', {}, n)))), el('span', { className: 'total' }, 'عدد الطلبات: ' + num(items.length))) : '',
-    el('div', { className: 'reviews' }, shown.length ? shown : el('div', { className: 'card' }, ready ? waiting() ? empty('search', 'لا توجد نتائج مطابقة.') : empty('check', 'لا توجد طلبات قيد الانتظار. كل شيء تمت مراجعته.') : Array.from({ length: 5 }, () => el('div', { className: 'bone' })))));
+    el('div', { className: 'reviews' }, shown.length ? shown : el('div', { className: 'card' }, ready ? waiting() ? empty('search', 'لا توجد نتائج مطابقة.') : gone ? empty('warn', 'تعذّر تحميل الطلبات. تحقق من الاتصال ثم حاول مجددًا.', btn('إعادة المحاولة', 'refresh', () => load(), 'main')) : empty('check', 'لا توجد طلبات قيد الانتظار. كل شيء تمت مراجعته.') : Array.from({ length: 5 }, () => el('div', { className: 'bone' })))));
   if (typing) { const i = $('main').querySelector('input[type=search]'); i?.focus(); i?.setSelectionRange(99, 99); }
   const t = $('main').querySelector('.tabs'); if (t) reviewAt = glide(t, t.querySelector('[aria-pressed=true]'), reviewAt);
   if (shown.length) settle('review', $('main').querySelector('.reviews'), items.map((x, i) => [x[0], shown[i]]));
@@ -2018,7 +2020,7 @@ async function drawVisitors() {
   if (!ready) return bones();
   const title = head('الزوار', 'من دخل التطبيق باسمه ورقمه من دون حساب. تُحذف بيانات كل زائر تلقائيًا بعد 30 يومًا من آخر زيارة، أو فور إنشائه حسابًا.');
   bones(); const { data: rows, error } = await db.rpc('admin_visitors'); if (now()[0] !== 'visitors') return;
-  if (error) return $('main').replaceChildren(title, note('هذه الصفحة غير متاحة بعد. تعمل بعد تحديث قاعدة البيانات.'));
+  if (error) return $('main').replaceChildren(title, note(error.code === 'PGRST202' ? 'هذه الصفحة غير متاحة بعد. تعمل بعد تحديث قاعدة البيانات.' : 'تعذّر تحميل الزوار. اضغط زر التحديث أعلى الصفحة.'));
   const since = d => rows.filter(r => Date.now() - new Date(r.last_at) < d * 864e5).length, sum = {};
   for (const r of rows) for (const [k, v] of Object.entries(r.did || {})) sum[k] = (sum[k] || 0) + v;
   const most = Object.entries(sum).sort((a, b) => b[1] - a[1]), top = most[0]?.[1] || 1;

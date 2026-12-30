@@ -218,6 +218,8 @@ dialog::backdrop{opacity:0;transition:opacity .34s,overlay .34s allow-discrete,d
 .picacts{flex-wrap:wrap}
 @media(max-width:940px){.side{transition:transform .42s var(--ease),visibility .42s}.veil{transition-duration:.4s}}
 @media(prefers-reduced-motion:reduce){dialog::backdrop{transition:none}}
+/* عينة بطاقة الصفحة الرئيسية */
+.sample{max-width:330px;margin:8px 0}.look.sample .cover{height:auto;aspect-ratio:2.25}
 /* أقسام البيانات وخاناتها */
 .sec{display:flex;align-items:center;gap:12px}.sec .chip{width:46px;height:38px}.sec .chip svg{width:20px;height:20px}.sec small{display:block;color:var(--muted);font-size:13px;font-weight:400}
 .card>.sec+.hint{margin-bottom:8px}
@@ -565,7 +567,7 @@ const SECTIONS = {
     ['type','النوع','select',1,{'وظيفة شاغرة':'وظيفة شاغرة','باحث عن عمل':'باحث عن عمل'}], ['title','المسمى',,1], ['employer','الجهة أو الاسم',,1], PHONE, AREA, ['salary','الراتب'], ['shift','الدوام'], ['details','التفاصيل','long'], ['ends_at','آخر يوم للظهور (المدة المعتادة لنوعه إذا تُرك فارغًا)','dayEnd'], ON ] },
   town_events: { t:'المناسبات', one:'مناسبة', name:'title', pic:'cover_url', sub:r=>[r.type, r.date_label, r.location], f:[
     ['type','النوع','select',1,Object.fromEntries(['أفراح وزفاف','خطوبة وقران','نجاح وتفوق','مواليد جدد','افتتاحات','عزاء ومواساة','أخبار البلد'].map(x=>[x,x]))],
-    ['title','العنوان',,1], ['host_name','صاحب المناسبة'], ['starts_at','موعد المناسبة باليوم والساعة (يظهر للناس كم بقي عليه، ويمكنهم تفعيل التذكير)','moment'], ['date_label','الموعد كما يظهر (يُكتب تلقائيًا للافتتاحات، وعند اختيار اليوم والساعة)'], ['location','المكان'], ['phone','الهاتف','phone'], ['details','التفاصيل','long'], ['cover_url','الصورة','image'], ['ends_at','آخر يوم للظهور (المدة المعتادة لنوعه إذا تُرك فارغًا)','dayEnd'], ON ] },
+    ['title','العنوان',,1], ['host_name','صاحب المناسبة'], ['starts_at','موعد المناسبة باليوم والساعة (يظهر للناس كم بقي عليه، ويمكنهم تفعيل التذكير)','moment'], ['date_label','الموعد كما يظهر (يُكتب تلقائيًا للافتتاحات، وعند اختيار اليوم والساعة)'], ['location','المكان'], ['phone','الهاتف','phone'], ['details','التفاصيل','long'], ['cover_url','الصورة','image',0,'whole'], ['ends_at','آخر يوم للظهور (المدة المعتادة لنوعه إذا تُرك فارغًا)','dayEnd'], ON ] },
   town_news: { t:'أخبار البلد', one:'خبر', name:'title', pic:'cover_url', sub:r=>[r.category, r.date_label], f:[
     ['title','العنوان',,1], ['category','التصنيف'], ['date_label','التاريخ'], ['summary','الملخص','long'], ['content','الخبر كامل','long'], ['cover_url','الصورة الرئيسية','image'], ['photos','صور إضافية (تظهر داخل الخبر، وعددها 10 على الأكثر)','images'], ON ] },
   stories: { t:'القصص', one:'قصة', name:'title', pic:'media_url', sub:r=>[r.author_name, r.body], f:[
@@ -575,7 +577,7 @@ const SECTIONS = {
     ['description','الوصف','long'], ['cover_url','الصورة','image'], ['ends_at','آخر يوم للظهور (المدة المعتادة لنوعه إذا تُرك فارغًا)','dayEnd'], ['status','ظهوره','select',1,{active:'ظاهر في التطبيق',sold:'تم البيع',hidden:'مخفي'}] ] },
   banners: { t:'الإعلانات', one:'إعلان', name:'title', pic:'cover_url', order:'sort_order', sub:adLine,
     hint:'يظهر الإعلان في مكانين فقط: شريط الصفحة الرئيسية، وبطاقة واحدة هادئة بين نتائج الأقسام. ويظهر الإعلان المميز في المكانين وقبل غيره، ويختفي تلقائيًا عند انتهاء مدته.', f:[
-    ['title','العنوان',,1], ['subtitle','الوصف القصير'], ['badge','عبارة مميزة'], ['cover_url','الصورة','image'],
+    ['title','العنوان',,1], ['subtitle','الوصف القصير'], ['badge','عبارة مميزة'], ['cover_url','الصورة','image',0,'fill'],
     ['is_premium','إعلان مميز (يظهر في المكانين وقبل غيره)','bool'],
     ['placement','مكان الظهور','select',1,{home:'الصفحة الرئيسية',sections:'بين نتائج الأقسام',everywhere:'المكانان معًا'}],
     ['starts_at','تاريخ البداية (يبدأ فورًا إذا تُرك فارغًا)','day'], ['ends_at','آخر يوم للظهور (بلا نهاية إذا تُرك فارغًا)','dayEnd'],
@@ -1269,20 +1271,38 @@ function cropper(file, ratio) {
     d.classList.add('big'); d.addEventListener('close', () => { bmp.close(); done(out && new File([out], 'card.webp', { type: 'image/webp' })); }); paint();
   });
 }
+// مقاس بطاقة الإعلان والافتتاح في الصفحة الرئيسية: العرض إلى الارتفاع
+const CARD = 2.25;
+// عينة حيّة: كما تظهر الصورة في البطاقة. ما قارب المقاس يملؤها، وغيره يظهر كاملًا وحوله نسخة ناعمة منه
+function cardSample(fit) {
+  const soft = el('img', { alt: '', className: 'soft' }), pic = el('img', { alt: 'عينة من البطاقة' }), said = el('small', { className: 'hint' }), box = el('div', { className: 'look sample' }, el('div', { className: 'cover' }, soft, pic));
+  const all = el('div', { style: 'margin-top:16px' }, el('b', {}, 'شكلها في بطاقة الصفحة الرئيسية'), box, said);
+  pic.addEventListener('load', () => {
+    const r = pic.naturalWidth / pic.naturalHeight, near = 1 - Math.min(r / CARD, CARD / r) < .2, fills = fit === 'fill' || near;
+    pic.style.objectFit = fills ? 'cover' : 'contain'; pic.style.objectPosition = fit === 'fill' ? 'top' : 'center'; soft.hidden = fills;
+    said.textContent = near ? 'مقاسها مناسب للبطاقة.' : fit === 'fill' ? 'سيُقص جزء منها. اضبطها لتختار ما يظهر، والمقاس الأفضل 1200 × 533.' : 'ستظهر كاملة وحولها خلفية ناعمة. المقاس الأفضل 1200 × 533.';
+  });
+  all.show = src => { all.hidden = !src || all.off; if (src && pic.src !== src) soft.src = pic.src = src; };
+  return all;
+}
 function picture(id, old, label, ratio) {
+  const sample = typeof ratio === 'string' && cardSample(ratio); if (sample) { sample.off = false; ratio = 0; }
   let file = null, src = safe(old), link = '', url = '';
   const input = el('input', { id, type: 'file', accept: 'image/*' }), box = el('div'), drop = el('div', { className: 'drop' });
-  const cut = async f => { const done = f && f.type.startsWith('image/') ? await cropper(f, ratio) : null; input.value = ''; if (done) set(done); else if (f && !f.type.startsWith('image/')) toast('يُرجى اختيار ملف صورة'); };
+  const cut = async f => { const done = f && f.type.startsWith('image/') ? await cropper(f, ratio || CARD) : null; input.value = ''; if (done) set(done); else if (f && !f.type.startsWith('image/')) toast('يُرجى اختيار ملف صورة'); };
   const fromPost = async () => {
     const post = PICS.cover_url, src = post && post.src(); if (!src) return toast('أضف صورة العرض أولًا');
     try { cut(post.file() || await (await fetch(src, { cache: 'reload' })).blob()); } catch { toast('تعذّر فتح الصورة. تحقق من الاتصال وحاول مجددًا.'); }
   };
+  const fitCard = async () => { try { cut(file || await (await fetch(src, { cache: 'reload' })).blob()); } catch { toast('تعذّر فتح الصورة. تحقق من الاتصال وحاول مجددًا.'); } };
   const take = u => { set(null); url = src = u; paint(); box.dispatchEvent(new Event('input', { bubbles: true })); };
   const library = () => ratio ? [btn('قص من صورة العرض', 'images', fromPost, 'small')] : [btn('من الصور الجاهزة', 'spark', () => pictures(take, true), 'small'), btn('من الصور السابقة', 'images', () => pictures(take), 'small')];
   const paint = () => {
     drop.replaceChildren(src ? el('img', { src, alt: label }) : el('div', { className: 'ask' }, ic('upload'), el('b', {}, 'اضغط لاختيار صورة'), el('small', {}, 'أو اسحبها إلى هنا')), input);
-    box.replaceChildren(drop, src ? el('div', { className: 'picacts', style: 'margin-top:8px' }, btn('تغيير الصورة', 'upload', () => input.click(), 'small'), ...library(), btn('إزالة', 'trash', () => { input.value = ''; set(null); }, 'small')) : el('div', { className: 'picacts', style: 'margin-top:8px' }, ...library()));
+    box.replaceChildren(drop, src ? el('div', { className: 'picacts', style: 'margin-top:8px' }, btn('تغيير الصورة', 'upload', () => input.click(), 'small'), sample && !sample.off && btn('ضبط على مقاس البطاقة', 'device', fitCard, 'small'), ...library(), btn('إزالة', 'trash', () => { input.value = ''; set(null); }, 'small')) : el('div', { className: 'picacts', style: 'margin-top:8px' }, ...library()), sample || '');
+    if (sample) sample.show(src);
   };
+  box.sample = on => { if (sample && sample.off === on) { sample.off = !on; paint(); } };
   const set = f => { if (f && !f.type.startsWith('image/')) return toast('يُرجى اختيار ملف صورة'); if (link) URL.revokeObjectURL(link); file = f; link = f ? URL.createObjectURL(f) : ''; src = link; url = ''; paint(); box.dispatchEvent(new Event('input', { bubbles: true })); };
   input.addEventListener('input', e => e.stopPropagation()); input.addEventListener('change', () => input.files[0] && (ratio ? cut : set)(input.files[0]));
   for (const t of ['dragover', 'dragleave', 'drop']) drop.addEventListener(t, e => { e.preventDefault(); drop.classList.toggle('over', t === 'dragover'); if (t === 'drop' && e.dataTransfer.files[0]) (ratio ? cut : set)(e.dataTransfer.files[0]); });
@@ -1462,7 +1482,7 @@ function openingState(type, at) {
   if (!type || !at) return;
   const field = at.closest('.in-ic') || at;
   let now = !at.value ? 'soon' : fromCairo(at.value) > new Date().toISOString() ? 'date' : 'open';
-  const show = () => { const on = isOpening({ type: type.value }); tabs.hidden = !on; field.hidden = on && now === 'soon'; at.dataset.how = on ? now : ''; for (const b of tabs.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.how === now)); if (on) place = glide(tabs, tabs.querySelector('[aria-pressed=true]'), place); };
+  const show = () => { const on = isOpening({ type: type.value }); PICS.cover_url?.sample(on); tabs.hidden = !on; field.hidden = on && now === 'soon'; at.dataset.how = on ? now : ''; for (const b of tabs.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.how === now)); if (on) place = glide(tabs, tabs.querySelector('[aria-pressed=true]'), place); };
   let place = null;
   const pick = how => { now = how; if (how === 'soon') at.value = ''; else if (how === 'open' && !(at.value && fromCairo(at.value) <= new Date().toISOString())) at.value = cairo(Date.now()); else if (how === 'date' && at.value && fromCairo(at.value) <= new Date().toISOString()) at.value = ''; show(); at.dispatchEvent(new Event('input', { bubbles: true })); };
   const tabs = el('div', { className: 'tabs', role: 'group', 'aria-label': 'حالة الافتتاح', style: 'margin-bottom:10px' }, [['soon', 'قريبًا'], ['date', 'بموعد محدد'], ['open', 'تم الافتتاح']].map(([how, t]) => { const b = el('button', { type: 'button', style: 'flex:1;padding-inline:6px', on: { click: () => pick(how) } }, t); b.dataset.how = how; return b; }));

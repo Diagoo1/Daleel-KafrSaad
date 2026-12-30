@@ -565,7 +565,7 @@ const SECTIONS = {
     ['type','النوع','select',1,{'وظيفة شاغرة':'وظيفة شاغرة','باحث عن عمل':'باحث عن عمل'}], ['title','المسمى',,1], ['employer','الجهة أو الاسم',,1], PHONE, AREA, ['salary','الراتب'], ['shift','الدوام'], ['details','التفاصيل','long'], ['ends_at','آخر يوم للظهور (المدة المعتادة لنوعه إذا تُرك فارغًا)','dayEnd'], ON ] },
   town_events: { t:'المناسبات', one:'مناسبة', name:'title', pic:'cover_url', sub:r=>[r.type, r.date_label, r.location], f:[
     ['type','النوع','select',1,Object.fromEntries(['أفراح وزفاف','خطوبة وقران','نجاح وتفوق','مواليد جدد','افتتاحات','عزاء ومواساة','أخبار البلد'].map(x=>[x,x]))],
-    ['title','العنوان',,1], ['host_name','صاحب المناسبة'], ['starts_at','موعد المناسبة باليوم والساعة (يتيح للناس تفعيل التذكير)','moment'], ['date_label','الموعد كما يظهر (يُكتب تلقائيًا عند اختيار اليوم والساعة)'], ['location','المكان'], ['phone','الهاتف','phone'], ['details','التفاصيل','long'], ['cover_url','الصورة','image'], ['ends_at','آخر يوم للظهور (المدة المعتادة لنوعه إذا تُرك فارغًا)','dayEnd'], ON ] },
+    ['title','العنوان',,1], ['host_name','صاحب المناسبة'], ['starts_at','موعد المناسبة باليوم والساعة (يظهر للناس كم بقي عليه، ويمكنهم تفعيل التذكير)','moment'], ['date_label','الموعد كما يظهر (يُكتب تلقائيًا للافتتاحات، وعند اختيار اليوم والساعة)'], ['location','المكان'], ['phone','الهاتف','phone'], ['details','التفاصيل','long'], ['cover_url','الصورة','image'], ['ends_at','آخر يوم للظهور (المدة المعتادة لنوعه إذا تُرك فارغًا)','dayEnd'], ON ] },
   town_news: { t:'أخبار البلد', one:'خبر', name:'title', pic:'cover_url', sub:r=>[r.category, r.date_label], f:[
     ['title','العنوان',,1], ['category','التصنيف'], ['date_label','التاريخ'], ['summary','الملخص','long'], ['content','الخبر كامل','long'], ['cover_url','الصورة الرئيسية','image'], ['photos','صور إضافية (تظهر داخل الخبر، وعددها 10 على الأكثر)','images'], ON ] },
   stories: { t:'القصص', one:'قصة', name:'title', pic:'media_url', sub:r=>[r.author_name, r.body], f:[
@@ -635,7 +635,7 @@ const LOOK = {
   providers: ['store', r => r.specialty, [['category_name', 'القسم'], ['phone', 'الهاتف', 'ltr'], ['views_count', 'المشاهدات', 'num'], ['created_at', 'أُضيف', 'ago']]],
   offers: ['offer', r => r.provider_name, [['new_price', 'السعر'], ['valid_until', 'سارٍ حتى'], ['created_at', 'أُضيف', 'ago']]],
   jobs: ['job', r => r.employer, [['type', 'النوع'], ['salary', 'الراتب'], ['phone', 'الهاتف', 'ltr'], ['created_at', 'أُضيف', 'ago']]],
-  town_events: ['event', r => r.host_name || r.location, [['type', 'النوع'], ['date_label', 'الموعد'], ['created_at', 'أُضيف', 'ago']]],
+  town_events: ['event', r => r.host_name || r.location, [['type', 'النوع'], ['date_label', 'الموعد', r => isOpening(r) && opened(r) ? 'تم الافتتاح' : r.date_label], ['created_at', 'أُضيف', 'ago']]],
   town_news: ['news', r => r.summary, [['category', 'التصنيف'], ['date_label', 'التاريخ'], ['views_count', 'المشاهدات', 'num']]],
   stories: ['story', r => r.author_name, [['body', 'النص'], ['created_at', 'أُضيف', 'ago']]],
   market_listings: ['market', r => r.seller_name, [['category', 'القسم'], ['price', 'السعر'], ['phone', 'الهاتف', 'ltr'], ['created_at', 'أُضيف', 'ago']]],
@@ -913,11 +913,17 @@ function sheet(k) {
   const link = el('a', { href: URL.createObjectURL(new Blob(['\ufeff' + text], { type: 'text/csv' })), download: `${s.t} ${new Date().toLocaleDateString('en-CA')}.csv` }); link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 5000);
   toast(`تم تنزيل القائمة (${num(rows.length)})`);
 }
+// الافتتاح: «قريبًا» بلا موعد، ثم عدّ تنازلي، ثم «تم الافتتاح» متى حان الموعد
+const isOpening = r => /افتتاح/.test(r.type || ''), opened = r => !!r.starts_at && new Date(r.starts_at) <= new Date();
 function acts(k, r, wide) {
   const s = SECTIONS[k], out = [], more = [];
   if (WAITS.includes(k) && waits(r)) { const b = (t, i, f, c) => wide ? btn(t, i, f, c) : icon(i, t, f, c + ' small'); out.push(b('موافقة', 'check', () => save(k, r.id, approve(k), 'تمت الموافقة، وظهر للجمهور'), 'good'), b('رفض', 'x', () => reject(k, r), 'bad')); }
   else if (canHide(k)) out.push(icon(isOff(r) ? 'hide' : 'eye', isOff(r) ? 'إظهار في التطبيق' : 'إخفاء عن التطبيق', () => save(k, r.id, showing(k, isOff(r)), isOff(r) ? 'تم الإظهار' : 'تم الإخفاء')));
   if (!s.noEdit) more.push(['تعديل', 'edit', () => go(`#/c/${k}/${r.id}`)]);
+  if (k === 'town_events' && isOpening(r)) {
+    if (!opened(r)) more.push(['تم الافتتاح', 'check', () => save(k, r.id, { starts_at: new Date().toISOString() }, 'ظهرت علامة «تم الافتتاح» للناس')]);
+    if (r.starts_at) more.push(['إعادته إلى «قريبًا»', 'clock', () => save(k, r.id, { starts_at: null }, 'يظهر الآن «قريبًا»')]);
+  }
   if (k === 'providers' && team && r.status === 'approved') more.push([r.is_verified ? 'سحب نجمة التوثيق' : 'منح نجمة التوثيق', 'seal', () => verify(r)]);
   if (k === 'provider_reviews' && r.reply) more.push(['حذف رد صاحب النشاط', 'chat', async () => { if (!await ask('هل تريد حذف رد صاحب النشاط؟', r.reply.body, 'حذف الرد')) return; const { data: out, error } = await db.from('review_replies').delete().eq('review_id', r.id).select('review_id'); toast(error || !out.length ? 'تعذّر الحذف' : 'تم حذف الرد'); load(k); }, 'bad']);
   if (k === 'service_requests') { const on = trusted.includes(r.user_id); more.push([on ? 'مراجعة طلبات صاحبه أولًا' : 'نشر طلبات صاحبه دون مراجعة', on ? 'list' : 'check', async () => { const { error } = await db.rpc('trust_person', { p_user: r.user_id, p_on: !on }); toast(error ? 'تعذّر إتمام الطلب' : on ? 'ستُراجَع طلباته قبل نشرها' : 'ستُنشر طلباته دون مراجعة'); load(); }]); }
@@ -1408,7 +1414,7 @@ function editor(k, r, { back = '#/c/' + k, how, fresh } = {}) {
       else if (type === 'friday') { if (new Date(v + 'T12:00:00').getDay() !== 5) throw Error('اختر يوم جمعة'); out[key] = v; }
       else if (type === 'date') out[key] = v || null;
       else if (type === 'number') { if (v !== '' && !(Number(v) >= 0)) throw Error('اكتب رقمًا صحيحًا'); out[key] = v === '' ? 0 : Number(v); }
-      else if (type === 'moment') out[key] = v ? fromCairo(v) : null;
+      else if (type === 'moment') { if (!v && input.dataset.how === 'date') throw Error('اختر يوم الافتتاح وساعته'); out[key] = v ? fromCairo(v) : null; }
       else if (type === 'day') out[key] = v ? new Date(v + 'T00:00:00').toISOString() : null;
       else if (type === 'dayEnd') { out[key] = v ? new Date(v + 'T23:59:59').toISOString() : null; if (v && out.starts_at && out.starts_at > out[key]) throw Error('يجب أن يكون آخر يوم بعد تاريخ البداية'); }
       else if (['provider', 'profile', 'categoryOrNone', 'patch'].includes(type)) out[key] = v || null;
@@ -1449,6 +1455,18 @@ function editor(k, r, { back = '#/c/' + k, how, fresh } = {}) {
         kept ? el('section', { className: 'card pad' }, h2('معلومات'), el('div', { className: 'info' }, fact('أُضيف', r.created_at && ago(r.created_at)), fact('المشاهدات', r.views_count != null ? num(r.views_count) : null), fact('مرات الفتح', r.clicks_count != null ? num(r.clicks_count) : null), fact('التقييم', r.reviews_count ? `${r.rating} من 5 (${num(r.reviews_count)})` : null), fact('القلوب', r.likes_count ? num(r.likes_count) : null),
           k === 'complaints' && [fact('النوع', r.category), fact('المكان', r.street), el('p', { style: 'white-space:pre-line' }, r.details)])) : ''), dock('رجوع', () => go(back)));
   $('main').replaceChildren(form);
+  if (k === 'town_events') openingState($('f_type'), $('f_starts_at'));
+}
+// حالة الافتتاح فوق خانة الموعد: تظهر للافتتاحات وحدها، وتتغير في أي وقت
+function openingState(type, at) {
+  if (!type || !at) return;
+  const field = at.closest('.in-ic') || at;
+  let now = !at.value ? 'soon' : fromCairo(at.value) > new Date().toISOString() ? 'date' : 'open';
+  const show = () => { const on = isOpening({ type: type.value }); tabs.hidden = !on; field.hidden = on && now === 'soon'; at.dataset.how = on ? now : ''; for (const b of tabs.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.how === now)); if (on) place = glide(tabs, tabs.querySelector('[aria-pressed=true]'), place); };
+  let place = null;
+  const pick = how => { now = how; if (how === 'soon') at.value = ''; else if (how === 'open' && !(at.value && fromCairo(at.value) <= new Date().toISOString())) at.value = cairo(Date.now()); else if (how === 'date' && at.value && fromCairo(at.value) <= new Date().toISOString()) at.value = ''; show(); at.dispatchEvent(new Event('input', { bubbles: true })); };
+  const tabs = el('div', { className: 'tabs', role: 'group', 'aria-label': 'حالة الافتتاح', style: 'margin-bottom:10px' }, [['soon', 'قريبًا'], ['date', 'بموعد محدد'], ['open', 'تم الافتتاح']].map(([how, t]) => { const b = el('button', { type: 'button', style: 'flex:1;padding-inline:6px', on: { click: () => pick(how) } }, t); b.dataset.how = how; return b; }));
+  field.before(tabs); show(); type.addEventListener('input', show); type.addEventListener('change', show);
 }
 
 // ــــ الموافقات ــــ

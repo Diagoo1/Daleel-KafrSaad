@@ -687,7 +687,7 @@ const approve = k => ({ ...showing(k, true), ...(settings ? { review_state: 'app
 let requests = [], reports = [], words = [], edits = [];
 let team = null, log = [], trust = null, trusted = []; // null: ملف الفريق لم يُشغَّل بعد على قاعدة البيانات
 const queue = () => WAITS.flatMap(k => (data[k] || []).filter(waits).map(r => [k, r])).sort((a, b) => String(a[1].created_at).localeCompare(String(b[1].created_at)));
-const reported = () => Object.values(reports.reduce((m, x) => { const k = x.kind + x.target_id; (m[k] ||= { kind: x.kind, id: x.target_id, all: [] }).all.push(x); return m; }, {}));
+const reported = () => Object.values(reports.reduce((m, x) => { const k = x.kind + (x.kind === 'page_fix' ? x.id : x.target_id); (m[k] ||= { kind: x.kind, id: x.kind === 'page_fix' ? x.id : x.target_id, all: [] }).all.push(x); return m; }, {}));
 const waiting = () => queue().length + edits.length + requests.length + reported().length;
 const person = id => (data.profiles || []).find(p => p.id === id) || { id, full_name: 'حساب محذوف' };
 
@@ -1495,6 +1495,14 @@ function editRequest(a) {
 }
 // بلاغات الأهالي، مجمّعة لكل منشور
 function reportCard(x) {
+  // تصحيح أرسله أحد الأهالي: الاعتماد ينقله إلى الصفحة
+  if (x.kind === 'page_fix') {
+    const page = (data.providers || []).find(p => p.id === x.all[0].target_id) || {}, names = { phone: 'رقم الهاتف', address: 'العنوان', working_hours: 'المواعيد', note: 'ملاحظة' };
+    const answer = (f, ok) => async () => { const { error } = await db.rpc('answer_page_fix', { p_id: f.id, p_ok: ok }); toast(error ? (error.code === 'P0001' ? error.message : 'تعذّر إتمام الطلب') : ok ? 'اعتُمد التصحيح وظهر في الصفحة' : 'أُغلق التصحيح'); if (!error) await load(); };
+    const f = x.all[0], c = f.changes || {};
+    return card(sidePic(page.cover_url, LOOK.providers[0]), 'تصحيح بيانات صفحة', f.created_at, page.name || f.reason, el('div', { className: 'facts' }, Object.keys(names).filter(k => c[k]).map(k => factLine(names[k], page[k] && k !== 'note' ? `${c[k]} (المكتوب الآن: ${page[k]})` : c[k], true))),
+      btn('اعتماد التصحيح', 'check', answer(f, true), 'good'), btn('تجاهل', 'x', answer(f, false), 'bad'));
+  }
   if (x.kind === 'players') return card(sidePic(null, 'user'), `بلاغ عن لاعب (${x.all.length})`, x.all[0].created_at, x.all[0].reason.split(':')[0], el('div', { className: 'facts' }, factLine('السبب', [...new Set(x.all.map(t => t.reason.split(':').slice(1).join(':').trim()))].join('، '), true)),
     btn('إغلاق البلاغ', 'check', () => change('content_reports', x.all.map(t => t.id), { state: 'done' }, 'أُغلق البلاغ'), 'good'));
   const s = SECTIONS[x.kind], r = (data[x.kind] || []).find(t => t.id === x.id), ids = x.all.map(t => t.id), review = ['provider_reviews', 'town_answers'].includes(x.kind);

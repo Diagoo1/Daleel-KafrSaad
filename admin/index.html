@@ -7,8 +7,9 @@
 <title>لوحة تحكم دليل كفر سعد البلد</title>
 <link rel="icon" href="icon.png">
 <link rel="preload" href="ElMessiri-Bold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="SidraPro-Letters.ttf" as="font" type="font/ttf" crossorigin>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('daleel-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{document.documentElement.dataset.theme='light'}</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script>/* من سبق دخوله لا تلمع أمامه صفحة الدخول قبل اللوحة */try{if(localStorage.getItem('sb-eqpczgghnmlpceeldmot-auth-token'))document.documentElement.classList.add('in')}catch{}</script>
 <style>
 @font-face{font-family:Messiri;src:url(ElMessiri-Bold.ttf);font-weight:100 900;font-display:block}
 @font-face{font-family:Messiri;src:url(SidraPro-Letters.ttf);font-weight:100 900;font-display:swap;unicode-range:U+41-5A,U+61-7A,U+C0-D6,U+D8-F6,U+F8-24F}
@@ -484,6 +485,10 @@ td{padding-block:6px;font-variant-numeric:tabular-nums}.wrap table{border-spacin
 :root:not([data-theme=dark]) .fold.on .inside :is(input:not([type=checkbox]),textarea,select,.drop){background-color:var(--card)}
 @media(max-width:700px){.sieve{grid-template-columns:1fr 1fr;gap:12px 10px}.sieve .f{min-width:0}}
 dialog::-webkit-scrollbar-track{margin-block:24px}
+/* الفتح: هيكل ثابت ثم محتوى يظهر مرة واحدة داخل بطاقاته، والبطاقات نفسها لا تختفي */
+.bone.tall{height:38px;margin:12px 0;border-radius:12px}
+.reveal .card:not(.stat)>*{animation:fade .3s ease-out}
+.in #loginForm{display:none}.in .login::before{content:"";width:68px;height:68px;margin:auto;border-radius:32%;background:url(icon.png) center/cover;animation:fade .4s .5s backwards}
 </style>
 </head>
 <body>
@@ -509,6 +514,7 @@ dialog::-webkit-scrollbar-track{margin-block:24px}
   </div>
 </div>
 <div id="toast" role="status" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 const db = window.supabase && window.supabase.createClient('https://eqpczgghnmlpceeldmot.supabase.co', 'sb_publishable_pZ2jdgsTaICjSKCm55eDTQ_ChpM557p');
 const $ = id => document.getElementById(id);
@@ -814,35 +820,40 @@ async function all(k) {
     if (error) return { error }; out.push(...rows); if (rows.length < 1000) return { rows: out };
   }
 }
-let loadedAt = 0, turn = 0;
+let loadedAt = 0, turn = 0, named = null; // named: قراءة اسم المدير
 async function load(only) {
   const mine = ++turn; $('refresh').classList.add('busy');
-  const jobs = (only ? [only] : Object.keys(SECTIONS).filter(k => admin || !SECTIONS[k].secret)).map(async k => { const { rows, error } = await all(k); failed[k] = !!error; if (rows) data[k] = rows; if (!only && now()[1] === k && !editing) draw(); });
-  if (!only) { jobs.push((async () => {
+  const jobs = (only ? [only] : Object.keys(SECTIONS).filter(k => admin || !SECTIONS[k].secret)).map(async k => { const { rows, error } = await all(k); failed[k] = !!error; if (rows) data[k] = rows; if (!only && now()[1] === k && !editing) redraw(); });
+  if (!only) { jobs.push(named, (async () => {
     const { data: st } = await db.from('app_settings').select('value').eq('key', 'review').maybeSingle(); settings = st ? st.value : null;
     if (!admin) return;
-    const g = await db.from('app_settings').select('value').eq('key', 'games').maybeSingle(); games = g.error ? null : g.data ? g.data.value : {};
-    const [e, a, b, w, t, l, s] = await Promise.all([
+    const one = key => db.from('app_settings').select('value').eq('key', key).maybeSingle();
+    const [g, e, a, b, w, t, l, s, tp, er, ms, vr, bk, lt] = await Promise.all([one('games'),
       db.from('provider_edits').select('*,page:providers(*)').eq('state', 'pending').order('created_at'),
       db.from('ad_requests').select('*,page:providers(name,cover_url),who:profiles(full_name,phone)').eq('state', 'pending').order('created_at'),
       db.from('content_reports').select('*').eq('state', 'pending').order('created_at'), db.from('blocked_words').select('word').order('word'),
-      db.from('team_members').select('*').order('created_at'), db.from('team_log').select('*').order('created_at', { ascending: false }).limit(100),
-      db.from('app_settings').select('value').eq('key', 'trust').maybeSingle()]);
-    const tp = await db.from('trusted_people').select('user_id'); trusted = (tp.data || []).map(x => x.user_id);
-    const er = await db.from('app_errors').select('*').order('last_at', { ascending: false }).limit(300); errors = er.error ? null : er.data;
-    const ms = await db.from('missed_searches').select('*').order('times', { ascending: false }).order('last_at', { ascending: false }).limit(1000); missed = ms.error ? null : ms.data;
-    const vr = await db.from('app_settings').select('value').eq('key', 'app_version').maybeSingle(); appVersion = vr.data ? vr.data.value : null;
-    const bk = await db.rpc('admin_backup_info'); backup = bk.error ? null : bk.data;
-    const lt = await db.from('post_lifetimes').select('*'); lifetimes = lt.error ? null : lt.data;
-    await loadGuesses(); await loadRamadan();
+      db.from('team_members').select('*').order('created_at'), db.from('team_log').select('*').order('created_at', { ascending: false }).limit(100), one('trust'),
+      db.from('trusted_people').select('user_id'), db.from('app_errors').select('*').order('last_at', { ascending: false }).limit(300),
+      db.from('missed_searches').select('*').order('times', { ascending: false }).order('last_at', { ascending: false }).limit(1000),
+      one('app_version'), db.rpc('admin_backup_info'), db.from('post_lifetimes').select('*'), loadGuesses(), loadRamadan()]);
+    games = g.error ? null : g.data ? g.data.value : {}; trusted = (tp.data || []).map(x => x.user_id);
+    errors = er.error ? null : er.data; missed = ms.error ? null : ms.data; appVersion = vr.data ? vr.data.value : null;
+    backup = bk.error ? null : bk.data; lifetimes = lt.error ? null : lt.data;
     edits = (e.data || []).filter(x => x.page); requests = a.data || []; reports = b.data || []; words = (w.data || []).map(x => x.word);
     team = t.error ? null : t.data; log = l.data || []; trust = s.data ? s.data.value : null;
   })()); loadedAt = Date.now(); }
   await Promise.all(jobs); TEXT = new WeakMap();
   if (mine === turn) $('refresh').classList.remove('busy');
   if (!only && admin && !ready) tidy().catch(() => {});
-  const first = !only && !ready; if (!only) ready = true;
-  editing && dirty ? drawNav() : draw(); if (first) enter$();
+  if (!only) ready = true;
+  editing && dirty ? drawNav() : redraw();
+}
+// رسم الصفحة المفتوحة بعد وصول بياناتها: لا تعود إلى هيكل التحميل، ولا تتحرك إلا مرة واحدة حين يحل المحتوى محل الهيكل
+let calm = false;
+function redraw() {
+  const m = $('main'), waited = !!m.querySelector('.bone');
+  calm = !waited; try { draw(); } finally { calm = false; }
+  if (waited && !m.querySelector('.bone')) { m.classList.add('reveal'); setTimeout(() => m.classList.remove('reveal'), 600); }
 }
 async function save(k, id, patch, done) {
   const q = id ? db.from(k).update(patch).eq('id', id) : db.from(k).insert(patch);
@@ -964,7 +975,7 @@ function draw() {
   }
   drawHome();
 }
-const bones = () => $('main').replaceChildren(el('div', { className: 'card' }, Array.from({ length: 8 }, (_, i) => el('div', { className: 'bone', style: `width:${88 - i % 3 * 17}%` }))));
+const bones = () => calm || $('main').replaceChildren(now()[2] ? '' : head($('nav').querySelector('[aria-current=page] span')?.textContent || '', '\u00a0'), el('div', { className: 'card' }, Array.from({ length: 8 }, (_, i) => el('div', { className: 'bone', style: `width:${88 - i % 3 * 17}%` }))));
 const pageIcon = () => { const [p, k] = now(); return p === 'c' ? chip(k) : p === 'review' ? chip('h4', 'inbox') : p === 'gaps' ? chip('h4', 'list') : p === 'searches' ? chip('h5', 'search') : p === 'errors' ? chip('h3', 'warn') : p === 'team' ? chip('h1', 'team') : p === 'guesses' ? chip('h1', 'trend') : p === 'ramadan' ? chip('h4', 'moon') : p === 'visitors' ? chip('h5', 'users') : p === 'games' ? chip('h5', 'spark') : p === 'settings' ? chip('h1', 'gear') : p === 'security' ? chip('h2', 'lock') : ''; };
 const head = (title, hint, ...acts) => el('div', { className: 'head' }, el('div', {}, el('h1', { tabIndex: -1 }, pageIcon(), title), hint && el('p', { className: 'hint' }, hint)), acts.length ? el('div', { className: 'acts' }, ...acts) : '');
 // التنبيه الذي يطلب التحديث يحمل زره معه، فلا يبحث عنه أحد أعلى الصفحة
@@ -973,6 +984,7 @@ const note = t => el('p', { className: 'note' }, ic('warn'), el('span', {}, t.re
 const empty = (name, t, more) => el('div', { className: 'empty' }, chip('h1', name), el('p', {}, t), more);
 
 // ــــ الصفحة الرئيسية ــــ
+const waitCard = t => el('section', { className: 'card pad' }, h2(t), Array.from({ length: 5 }, () => el('div', { className: 'bone tall' })));
 function drawHome() {
   const p = data.providers || [], h = new Date().getHours();
   const stat = (href, name, n, t, cls = '') => el('a', { href, className: 'card stat ' + cls }, el('div', {}, chip(cls, name), el('span', {}, t)), counter(t, n));
@@ -988,11 +1000,11 @@ function drawHome() {
       stat('#/c/provider_reviews', 'star', data.provider_reviews && data.provider_reviews.length, 'تقييم', 'h3'), admin ? stat('#/c/profiles', 'users', data.profiles && data.profiles.length, 'مستخدم', 'h2') : stat('#/c/offers', 'offer', data.offers && data.offers.length, 'عرض', 'h2')),
     admin ? el('div', { className: 'quick' }, ['providers', 'offers', 'jobs', 'town_events', 'town_news', 'banners'].map(k => btn('إضافة ' + SECTIONS[k].one, LOOK[k][0], () => go(`#/c/${k}/new`)))) : '',
     el('div', { className: 'cols' },
-      el('div', { className: 'stack' }, el('section', { className: 'card pad' }, h2('أحدث الإضافات'), ready || recent.length ? recent.map(([k, r]) => item(`#/c/${k}/${r.id}`, r[SECTIONS[k].pic], LOOK[k][0], r[SECTIONS[k].name] || 'بدون اسم', SECTIONS[k].t + ' • ' + ago(r.created_at), pill(state(k, r)))) : Array.from({ length: 5 }, () => el('div', { className: 'bone' }))),
-        cats.length ? el('section', { className: 'card pad' }, h2('أكبر أقسام الدليل'), el('div', { className: 'bars' }, cats.map(([id, n]) => el('a', { href: '#/c/providers', on: { click() { VIEW.providers = undefined; view('providers').f.cat = catName({ category_id: id }); } } }, el('span', {}, ((data.categories || []).find(c => c.id === id) || {}).name || id), el('b', {}, num(n)), el('i', { style: `--w:${n / cats[0][1] * 100}%` }))))) : ''),
+      el('div', { className: 'stack' }, el('section', { className: 'card pad' }, h2('أحدث الإضافات'), ready ? recent.map(([k, r]) => item(`#/c/${k}/${r.id}`, r[SECTIONS[k].pic], LOOK[k][0], r[SECTIONS[k].name] || 'بدون اسم', SECTIONS[k].t + ' • ' + ago(r.created_at), pill(state(k, r)))) : Array.from({ length: 6 }, () => el('div', { className: 'bone tall' }))),
+        !ready ? waitCard('أكبر أقسام الدليل') : cats.length ? el('section', { className: 'card pad' }, h2('أكبر أقسام الدليل'), el('div', { className: 'bars' }, cats.map(([id, n]) => el('a', { href: '#/c/providers', on: { click() { VIEW.providers = undefined; view('providers').f.cat = catName({ category_id: id }); } } }, el('span', {}, ((data.categories || []).find(c => c.id === id) || {}).name || id), el('b', {}, num(n)), el('i', { style: `--w:${n / cats[0][1] * 100}%` }))))) : ''),
       el('div', { className: 'stack' },
-        el('section', { className: 'card pad' }, h2('يحتاج إلى إكمال'), ...todo.map(([href, k, t, n, i]) => el('a', { className: 'item', href }, chip(k, i), el('div', {}, el('b', {}, t)), el('span', { className: 'count hot' }, num(n)))), lacks.length || todo.length ? lacks.map(([id, k, t, n]) => el('a', { className: 'item', href: '#/c/' + k, on: { click() { VIEW[k] = undefined; view(k).lack = id; } } }, chip(k), el('div', {}, el('b', {}, t)), el('span', { className: 'count hot' }, num(n)))) : el('p', { className: 'done' }, ic('check'), ready ? 'كل البيانات مكتملة.' : 'جارٍ التحميل…')),
-        el('section', { className: 'card pad' }, h2('الأكثر مشاهدة'), top.map(r => item('#/c/providers/' + r.id, r.cover_url, 'store', r.name, r.category_name, el('span', { className: 'count' }, num(r.views_count) + ' مشاهدة')))))));
+        !ready ? waitCard('يحتاج إلى إكمال') : el('section', { className: 'card pad' }, h2('يحتاج إلى إكمال'), ...todo.map(([href, k, t, n, i]) => el('a', { className: 'item', href }, chip(k, i), el('div', {}, el('b', {}, t)), el('span', { className: 'count hot' }, num(n)))), lacks.length || todo.length ? lacks.map(([id, k, t, n]) => el('a', { className: 'item', href: '#/c/' + k, on: { click() { VIEW[k] = undefined; view(k).lack = id; } } }, chip(k), el('div', {}, el('b', {}, t)), el('span', { className: 'count hot' }, num(n)))) : el('p', { className: 'done' }, ic('check'), 'كل البيانات مكتملة.')),
+        !ready ? waitCard('الأكثر مشاهدة') : el('section', { className: 'card pad' }, h2('الأكثر مشاهدة'), top.map(r => item('#/c/providers/' + r.id, r.cover_url, 'store', r.name, r.category_name, el('span', { className: 'count' }, num(r.views_count) + ' مشاهدة')))))));
 }
 
 // ــــ الجداول ــــ
@@ -1009,7 +1021,7 @@ function drawList(k) {
   const add = admin && !s.noAdd ? [btn('إضافة ' + s.one, 'plus', () => go(`#/c/${k}/new`), 'main')] : [];
   // قسم فارغ أو لم يُحمَّل: رسالة واحدة وزر واحد، بلا بحث ولا تصفية في لا شيء
   if (failed[k] && !rowsAll) return $('main').replaceChildren(head(s.t, s.hint), el('div', { className: 'card' }, empty('warn', 'تعذّر تحميل هذا القسم. تحقق من الاتصال ثم حاول مجددًا.', btn('إعادة المحاولة', 'refresh', () => load(), 'main'))));
-  if (rowsAll && !rowsAll.length && ready) return $('main').replaceChildren(head(s.t, s.hint), el('div', { className: 'card' }, empty(LOOK[k][0], 'لا يوجد محتوى في هذا القسم بعد.', ...add)));
+  if (rowsAll && !rowsAll.length) return $('main').replaceChildren(head(s.t, s.hint), el('div', { className: 'card' }, empty(LOOK[k][0], 'لا يوجد محتوى في هذا القسم بعد.', ...add)));
   $('main').replaceChildren(head(s.t, s.hint, ...(admin && (rowsAll || []).length ? [icon('download', 'تنزيل القائمة كجدول', () => sheet(k), '')] : []), ...add),
     failed[k] ? note('تعذّر تحميل هذا القسم. تحقق من الاتصال ثم اضغط زر التحديث أعلى الصفحة.') : '',
     toolCard(search, SIEVE, tabs, el('span', { className: 'total', id: 'total' })), el('div', { className: 'card listcard' }, box));
@@ -1278,7 +1290,7 @@ function gapForm(r, lacks, next) {
     el('div', { className: 'bar' }, go$, btn('فتح الصفحة كاملة', 'edit', () => go('#/c/providers/' + r.id))));
 }
 function drawGaps() {
-  if (!data.providers) return bones();
+  if (!ready) return bones();
   const v = gapView, rows = live().map(r => [r, gapsOf(r)]), lacking = rows.filter(x => x[1].length), whole = rows.length - lacking.length;
   const list = el('div', { className: 'cards' }), total = el('span', { className: 'total' });
   const of = id => id === 'logo' ? rows.filter(x => noLogo(x[0])) : id === 'all' ? lacking : lacking.filter(x => x[1].includes(id));
@@ -1906,6 +1918,7 @@ function reject(k, r, how) {
 }
 const reviewView = { q: '', f: {}, sort: '', down: false };
 function drawReview() {
+  if (!ready) return bones();
   const kinds = { posts: ['منشورات', queue(), postCard], edits: ['تعديلات الصفحات', edits, editCard], ads: ['طلبات الإعلانات', requests, adCard], reports: ['بلاغات', reported(), reportCard] };
   if (reviewTab !== 'all' && !kinds[reviewTab][1].length) reviewTab = 'all';
   const v = reviewView, typing = document.activeElement?.type === 'search' && $('main').contains(document.activeElement), pool = () => Object.entries(kinds).filter(([id]) => reviewTab === 'all' || id === reviewTab).flatMap(([id, [t, list, f]]) => list.map(x => { const [k, r] = Array.isArray(x) ? x : ['', x]; return { key: id + (x.id || (x[1] || {}).id), x, f, kind: k ? SECTIONS[k].t : t, who: person(r.owner_id || r.user_id || r.reporter_id).id ? person(r.owner_id || r.user_id || r.reporter_id).full_name : '', at: r.created_at || r.all?.[0]?.created_at || '', text: plainText(JSON.stringify(x)) }; })).filter(y => !v.q || plainText(v.q).trim().split(/\s+/).every(w => (y.text + ' ' + plainText(y.who || '')).includes(w)));
@@ -1942,6 +1955,7 @@ function memberForm(p) {
 let lifetimes = null; // null: قاعدة البيانات بلا مدد للمنشورات
 const DID = { home: 'الرئيسية', sections: 'الأقسام', town: 'البلد', religious: 'الصفحة الدينية', account: 'الحساب', page: 'صفحات الأنشطة', call: 'الاتصال', whatsapp: 'واتساب', quran: 'القرآن', radio: 'الراديو والألعاب', sports: 'الرياضة' };
 async function drawVisitors() {
+  if (!ready) return bones();
   const title = head('الزوار', 'من دخل التطبيق باسمه ورقمه من دون حساب. تُحذف بيانات كل زائر تلقائيًا بعد 30 يومًا من آخر زيارة، أو فور إنشائه حسابًا.');
   bones(); const { data: rows, error } = await db.rpc('admin_visitors'); if (now()[0] !== 'visitors') return;
   if (error) return $('main').replaceChildren(title, note('هذه الصفحة غير متاحة بعد. تعمل بعد تحديث قاعدة البيانات.'));
@@ -2152,8 +2166,8 @@ const factorsNow = async () => { const { data: d, error } = await db.auth.mfa.li
 // يعود بصواب حين يكون الدخول مكتملًا
 async function secondStep(session) {
   if (session?.user?.app_metadata?.role !== 'admin') return true;
-  const list = await factorsNow(); if (!list?.length) return true;
   const { data: l } = await db.auth.mfa.getAuthenticatorAssuranceLevel(); if (l?.currentLevel === 'aal2') return true;
+  const list = await factorsNow(); if (!list?.length) return true;
   return new Promise(done => {
     const bad = el('p', { className: 'otp-say', role: 'alert' }), end = ok => { form.remove(); $('loginForm').hidden = false; done(ok); };
     const pill = codePill(async code => {
@@ -2164,7 +2178,7 @@ async function secondStep(session) {
       el('div', { className: 'brand' }, el('img', { src: 'icon.png', alt: '' }), el('h1', {}, 'التحقق بخطوتين'), el('p', { className: 'hint' }, 'افتح تطبيق الرموز على هاتفك، واكتب الأرقام الستة الظاهرة أمام «دليل كفر سعد البلد».')),
       pill, bad, el('button', { type: 'button', className: 'btn', on: { click() { byCode(form, end); } } }, 'لا أستطيع الوصول إلى هاتفي'),
       el('button', { type: 'button', className: 'btn ghost', on: { async click() { await db.auth.signOut({ scope: 'local' }); end(false); } } }, 'الدخول بحساب آخر'));
-    $('loginForm').hidden = true; $('login').append(form); pill.start();
+    $('loginForm').hidden = true; document.documentElement.classList.remove('in'); $('login').append(form); pill.start();
   });
 }
 // ــــ الاسترجاع: رموز محفوظة، أو حساب Google الذي سجّله المدير ــــ
@@ -2199,6 +2213,7 @@ function forgot() {
 }
 // العودة من Google: كلمة مرور جديدة، ثم خروج من هذا الحساب والدخول بحساب المدير
 function afterGoogle(session) {
+  document.documentElement.classList.remove('in');
   const leave = async t => { await db.auth.signOut({ scope: 'local' }); history.replaceState(null, '', location.pathname); f.remove(); $('loginForm').hidden = false; if (t) toast(t); };
   const pass = passField(), bad = el('p', { className: 'otp-say', role: 'alert' }), go = el('button', { className: 'btn main' }, 'حفظ كلمة المرور الجديدة');
   const f = el('form', { on: { async submit(e) {
@@ -2232,6 +2247,7 @@ function setPassword() {
   d.classList.add('guardbox'); pass.input.focus();
 }
 async function drawSecurity() {
+  if (!ready) return bones();
   const title = head('حماية الحساب', 'رمز يتغير كل نصف دقيقة على هاتفك، يُطلب مع كلمة المرور عند الدخول من اللوحة أو التطبيق.');
   bones(); const [list, { data: spare }] = await Promise.all([factorsNow(), db.rpc('admin_recovery_state')]); if (now()[0] !== 'security') return;
   if (!list) return $('main').replaceChildren(title, note('تعذّر تحميل حالة الحماية. اضغط زر التحديث أعلى الصفحة.'));
@@ -2280,8 +2296,11 @@ function enter(session) {
   const name = session.user.email.replace(USERS, '');
   $('meName').textContent = name; $('meFace').textContent = name[0].toUpperCase(); $('meRole').textContent = 'مدير';
   $('out').title = 'تسجيل الخروج'; $('out').setAttribute('aria-label', $('out').title);
-  here = location.hash || '#/'; draw(); enter$(); load();
-  db.from('profiles').select('full_name').eq('id', session.user.id).maybeSingle().then(({ data: d }) => { if (!d) return; me = d; $('meName').textContent = d.full_name || name; $('meFace').textContent = ($('meName').textContent)[0]; if (now()[0] === 'home') draw(); });
+  // الاسم محفوظ من آخر مرة، فلا يتبدل أمام المدير عند كل فتح
+  const call = d => { me = d; $('meName').textContent = d.full_name || name; $('meFace').textContent = $('meName').textContent[0]; }, NAME = 'daleel-name-' + session.user.id;
+  try { const n = localStorage.getItem(NAME); if (n) call({ full_name: n }); } catch {}
+  named = db.from('profiles').select('full_name').eq('id', session.user.id).maybeSingle().then(({ data: d }) => { if (!d) return; call(d); try { localStorage.setItem(NAME, d.full_name || ''); } catch {} });
+  here = location.hash || '#/'; draw(); load();
 }
 for (const n of document.querySelectorAll('[data-ic]')) n.prepend(ic(n.dataset.ic));
 function theme(t) { document.documentElement.dataset.theme = t; $('theme').replaceChildren(ic(t === 'dark' ? 'sun' : 'moon')); $('theme').title = t === 'dark' ? 'المظهر الفاتح' : 'المظهر الداكن'; $('theme').setAttribute('aria-label', $('theme').title); }
@@ -2314,8 +2333,8 @@ addEventListener('keydown', e => {
 });
 // بعد غياب خمس دقائق تُحدَّث البيانات تلقائيًا
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ready && !editing && Date.now() - loadedAt > 3e5) load(); });
-if (!db) { $('loginError').textContent = 'تحتاج اللوحة إلى اتصال بالإنترنت. تحقق من الاتصال ثم أعد فتحها.'; $('loginError').hidden = false; }
-else db.auth.getSession().then(({ data: d }) => { if (new URLSearchParams(location.search).has('reset')) { if (d.session) afterGoogle(d.session); else { history.replaceState(null, '', location.pathname); forgot(); toast('لم يكتمل الدخول بحساب Google'); } return; } if (d.session) secondStep(d.session).then(ok => ok && enter(d.session)); });
+if (!db) { document.documentElement.classList.remove('in'); $('loginError').textContent = 'تحتاج اللوحة إلى اتصال بالإنترنت. تحقق من الاتصال ثم أعد فتحها.'; $('loginError').hidden = false; }
+else db.auth.getSession().then(({ data: d }) => { if (new URLSearchParams(location.search).has('reset')) { if (d.session) afterGoogle(d.session); else { history.replaceState(null, '', location.pathname); forgot(); toast('لم يكتمل الدخول بحساب Google'); } return; } if (d.session) return secondStep(d.session).then(ok => ok && enter(d.session)); }).finally(() => document.documentElement.classList.remove('in'));
 </script>
 </body>
 </html>

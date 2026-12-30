@@ -600,7 +600,11 @@ const SECTIONS = {
   categories: { t:'أقسام الدليل', one:'قسم', name:'name', order:'sort_order', noAdd:1, noDelete:1, hint:'الأقسام ثابتة في التطبيق، ويمكنك تغيير الاسم والترتيب أو إخفاء القسم.', sub:r=>[r.group_name, r.subtitle], f:[
     ['name','الاسم',,1], ['subtitle','الوصف القصير'], SORT, ON ] },
   provider_reviews: { with:'*,reply:review_replies(body)', t:'التقييمات', one:'تقييم', name:'author_name', noAdd:1, noEdit:1, sub:r=>[r.is_hidden && 'مخفي', r.rating + ' من 5', r.comment], f:[] },
-  service_requests: { with:'*,kind_row:service_kinds(name),replies:service_replies(is_on)', t:'طلبات الخدمة', one:'طلب خدمة', name:'details', noAdd:1, noEdit:1, secret:1, hint:'يصل الطلب مباشرة إلى أصحاب الصفحات من أهل المهنة، ولا يظهر رقم صاحبه إلا لمن يقبل الطلب. اربط الصفحات بأصحابها ليصلهم الإشعار.', sub:r=>[(r.kind_row || {}).name, r.phone, r.area], f:[] },
+  service_requests: { with:'*,kind_row:service_kinds(name),replies:service_replies(is_on)', t:'طلبات الخدمة', one:'طلب خدمة', name:'details', noAdd:1, noEdit:1, secret:1, pic:'photo_url', hint:'بعد موافقتك يصل الطلب إلى أهل المهنة أو الصيدليات، ولا يظهر رقم صاحبه إلا لمن يقبله. اربط الصفحات بأصحابها ليصلهم الإشعار.', sub:r=>[(r.kind_row || {}).name, r.phone, r.area], f:[] },
+  town_questions: { t:'أسئلة أهل البلد', one:'سؤال', name:'title', noAdd:1, hint:'يظهر السؤال للناس بعد موافقتك، ثم يرد عليه من يعرف الإجابة.', sub:r=>[r.details], f:[
+    ['title','السؤال',,1], ['details','التفاصيل','long'], ON ] },
+  town_answers: { with:'*,question:town_questions(title)', t:'ردود الأسئلة', one:'رد', name:'body', noAdd:1, noEdit:1, sub:r=>[r.is_hidden && 'مخفي', (r.question || {}).title], f:[] },
+  word_strikes: { t:'المخالفات', one:'إنذار', name:'said', noAdd:1, noEdit:1, secret:1, hint:'ألفاظ مُنع نشرها تلقائيًا، ومن كتبها وأين ومتى. حذف الإنذار يلغي أثره والإيقاف الناتج عنه.', sub:r=>[person(r.user_id).full_name], f:[] },
   blood_requests: { t:'نداء الدم', one:'نداء دم', name:'place', secret:1, hint:'بعد موافقتك يصل إشعار إلى المتبرعين المناسبين وحدهم، ويختفي النداء بعد ثلاثة أيام أو عندما ينهيه صاحبه.', sub:r=>[r.blood_type, r.phone, r.note], f:[
     ['blood_type','فصيلة المريض','select',1,Object.fromEntries(['O+','O-','A+','A-','B+','B-','AB+','AB-'].map(x=>[x,'\u200e'+x+'\u200e']))], ['place','المستشفى أو المكان',,1], PHONE, ['bags','عدد الأكياس','number',1], ['note','ملاحظة','long'], ON ] },
   blood_donors: { t:'المتبرعون بالدم', one:'متبرع', name:'name', noAdd:1, noEdit:1, secret:1, hint:'كل متبرع سجّل نفسه بموافقته، ولا تظهر أرقامهم إلا لمن سجّل الدخول.', sub:r=>[r.is_hidden && 'مخفي', r.blood_type, r.phone, r.area], f:[] },
@@ -621,7 +625,7 @@ function adLine(r) {
 // الأقسام التي ينشر فيها الأهالي
 const POSTS = ['providers', 'offers', 'market_listings', 'town_events', 'jobs', 'stories'];
 // ما يمر على المدير قبل ظهوره
-const WAITS = [...POSTS, 'blood_requests'];
+const WAITS = [...POSTS, 'blood_requests', 'service_requests', 'town_questions'];
 const NEW_FIELDS = ['logo_url', 'has_delivery', 'is_premium', 'placement', 'starts_at', 'ends_at', 'provider_id', 'opened_on'];
 let settings = null; // null: قاعدة البيانات بلا موافقات ولا مدد إعلانات
 const data = {}, failed = {};
@@ -640,7 +644,10 @@ const LOOK = {
   duty_pharmacies: ['moon', r => r.address, [['day', 'الليلة', dutyDay], ['phone', 'الهاتف', 'ltr'], ['hours', 'المواعيد']]],
   mosques: ['mosque', r => r.address, [['imam', 'الإمام'], ['keeper_id', 'المسؤول عن الخطبة', r => r.keeper_id ? person(r.keeper_id).full_name : 'لم يُحدَّد']]],
   friday_sermons: ['book', r => r.topic, [['mosque_id', 'المسجد', mosqueName], ['day', 'اليوم', r => dutyDay(r)]]],
-  service_requests: ['wrench', r => r.area, [['kind', 'الخدمة', r => (r.kind_row || {}).name], ['needed', 'متى', r => ({ today: 'اليوم', tomorrow: 'غدًا', week: 'خلال أسبوع' })[r.needed]], ['phone', 'الهاتف', 'ltr'], ['reached', 'وصل إلى', r => r.reached ? num(r.reached) + ' من أهل المهنة' : 'لا توجد صفحة مرتبطة بصاحبها'], ['replies', 'قبله', r => num((r.replies || []).filter(x => x.is_on).length)], ['created_at', 'أُرسل', 'ago']]],
+  service_requests: ['wrench', r => r.area, [['user_id', 'صاحب الطلب', r => person(r.user_id).full_name], ['kind', 'الخدمة', r => (r.kind_row || {}).name], ['needed', 'متى', r => ({ today: 'اليوم', tomorrow: 'غدًا', week: 'خلال أسبوع' })[r.needed]], ['phone', 'الهاتف', 'ltr'], ['reached', 'وصل إلى', r => r.reached ? num(r.reached) + ' من أهل المهنة' : 'لا توجد صفحة مرتبطة بصاحبها'], ['replies', 'قبله', r => num((r.replies || []).filter(x => x.is_on).length)], ['created_at', 'أُرسل', 'ago']]],
+  town_questions: ['chat', r => r.details, [['owner_id', 'صاحب السؤال', r => person(r.owner_id).full_name], ['answers', 'الردود', r => num((data.town_answers || []).filter(a => a.question_id === r.id).length)], ['created_at', 'أُرسل', 'ago']]],
+  town_answers: ['chat', r => (r.question || {}).title, [['owner_id', 'صاحب الرد', r => person(r.owner_id).full_name], ['created_at', 'أُرسل', 'ago']]],
+  word_strikes: ['ban', r => person(r.user_id).full_name, [['place', 'أين', r => (SECTIONS[r.place] || {}).t || ({ review_replies: 'الرد على تقييم', profiles: 'اسم الحساب', town_wishes: 'التنبيهات' })[r.place] || 'في التطبيق'], ['created_at', 'متى', 'ago']]],
   blood_requests: ['drop', r => r.note, [['blood_type', 'الفصيلة', 'ltr'], ['phone', 'الهاتف', 'ltr'], ['reached', 'وصل إلى', r => r.review_state === 'approved' ? donors(r.reached) : ''], ['created_at', 'أُرسل', 'ago']]],
   blood_donors: ['heart', r => r.area, [['blood_type', 'الفصيلة', 'ltr'], ['phone', 'الهاتف', 'ltr'], ['last_donated', 'آخر تبرع', r => r.last_donated ? day(r.last_donated) : 'غير مذكور'], ['created_at', 'انضم', 'ago']]],
   microbus_lines: ['bus', r => [r.from_stop, r.to_stop].filter(Boolean).join(' ← '), [['fare', 'الأجرة', r => num(r.fare) + ' جنيه'], ['first_time', 'أول سيارة'], ['last_time', 'آخر سيارة']]],
@@ -652,17 +659,17 @@ const LOOK = {
   profiles: ['user', r => r.email && r.email.replace(USERS, ''), [['phone', 'الهاتف', 'ltr'], ['gender', 'النوع', r => SEX[r.gender] || 'لم يُحدَّد'], ['area', 'المنطقة'], ['created_at', 'انضم', 'ago']]],
 };
 const donors = n => n === 0 ? 'لا يوجد متبرع مناسب' : n === 1 ? 'متبرع واحد' : n === 2 ? 'متبرعَين' : num(n) + (n < 11 ? ' متبرعين' : ' متبرعًا');
-const HUE = {mosques: 'h2', friday_sermons: 'h1', service_requests: 'h5', blood_requests: 'h3', providers: 'h1', offers: 'h3', jobs: 'h5', town_events: 'h4', town_news: 'h5', stories: 'h3', market_listings: 'h2', banners: 'h4', town_notifications: 'h3', duty_pharmacies: 'h2', blood_donors: 'h3', microbus_lines: 'h2', train_schedules: 'h5', town_contacts: 'h2', categories: 'h1', provider_reviews: 'h4', complaints: 'h3', profiles: 'h1'};
+const HUE = {mosques: 'h2', friday_sermons: 'h1', service_requests: 'h5', town_questions: 'h5', town_answers: 'h2', word_strikes: 'h3', blood_requests: 'h3', providers: 'h1', offers: 'h3', jobs: 'h5', town_events: 'h4', town_news: 'h5', stories: 'h3', market_listings: 'h2', banners: 'h4', town_notifications: 'h3', duty_pharmacies: 'h2', blood_donors: 'h3', microbus_lines: 'h2', train_schedules: 'h5', town_contacts: 'h2', categories: 'h1', provider_reviews: 'h4', complaints: 'h3', profiles: 'h1'};
 const chip = (k, name) => el('span', { className: 'chip ' + (HUE[k] || k) }, ic(name || LOOK[k][0]));
 // عنوان كل بطاقة مع أيقونتها
 const SEC = {
   'أحدث الإضافات': ['h1', 'clock'], 'أكبر أقسام الدليل': ['h2', 'grid'], 'يحتاج إلى إكمال': ['h4', 'list'], 'الأكثر مشاهدة': ['h3', 'trend'],
   'البيانات الأساسية': ['h1', 'card'], 'التواصل': ['h2', 'call'], 'حسابات التبرع': ['h4', 'coins'], 'المكان والمواعيد': ['h5', 'pin'], 'التفاصيل': ['h3', 'text'], 'عند الضغط على الإعلان': ['h2', 'link'], 'قائمة الطعام أو الأسعار': ['h4', 'coins'],
   'النشر': ['h1', 'sliders'], 'الصور': ['h3', 'image'], 'الصورة': ['h3', 'image'], 'المعاينة': ['h5', 'device'], 'معلومات': ['h2', 'info'],
-  'إصدار التطبيق': ['h5', 'device'], 'النسخة الاحتياطية': ['h2', 'download'], 'الأعضاء': ['h1', 'team'], 'إضافة عضو': ['h2', 'user'], 'ما فعله الفريق': ['h5', 'clock'], 'ما يحتاج إلى موافقتك': ['h1', 'list'], 'التعليقات والحسابات': ['h2', 'chat'], 'الصور المحفوظة': ['h5', 'images'], 'نجمة التوثيق والعروض المباشرة': ['h4', 'seal'],
+  'إصدار التطبيق': ['h5', 'device'], 'النسخة الاحتياطية': ['h2', 'download'], 'الأعضاء': ['h1', 'team'], 'إضافة عضو': ['h2', 'user'], 'ما فعله الفريق': ['h5', 'clock'], 'ما يحتاج إلى موافقتك': ['h1', 'list'], 'التعليقات والحسابات': ['h2', 'chat'], 'الصور المحفوظة': ['h5', 'images'], 'نجمة التوثيق والعروض المباشرة': ['h4', 'seal'], 'الثقة والإنذارات': ['h2', 'check'],
 };
 const h2 = (t, m = SEC[t] || (/^الكلمات الممنوعة/.test(t) && ['h3', 'ban'])) => m ? el('h2', { className: 'sec' }, el('span', { className: 'chip ' + m[0] }, ic(m[1])), t) : el('h2', {}, t);
-const GROUPS = [['المحتوى', ['providers', 'offers', 'market_listings', 'jobs', 'town_events', 'town_news', 'stories', 'banners']], ['خدمات البلد', ['town_notifications', 'friday_sermons', 'mosques', 'duty_pharmacies', 'microbus_lines', 'train_schedules', 'town_contacts', 'categories']], ['الأهالي', ['provider_reviews', 'service_requests', 'blood_requests', 'blood_donors', 'complaints', 'profiles']]];
+const GROUPS = [['المحتوى', ['providers', 'offers', 'market_listings', 'jobs', 'town_events', 'town_news', 'stories', 'banners']], ['خدمات البلد', ['town_notifications', 'friday_sermons', 'mosques', 'duty_pharmacies', 'microbus_lines', 'train_schedules', 'town_contacts', 'categories']], ['الأهالي', ['town_questions', 'town_answers', 'provider_reviews', 'word_strikes', 'service_requests', 'blood_requests', 'blood_donors', 'complaints', 'profiles']]];
 const USERS = '@daleel.kafrsaad'; // اسم المستخدم حساب بريده الداخلي على هذا العنوان
 const NOWHERE = [31.3556, 31.6858]; // ما تكتبه قاعدة البيانات حين لا يُحدَّد مكان
 const placed = r => r.lat != null && !(+r.lat === NOWHERE[0] && +r.lng === NOWHERE[1]);
@@ -674,11 +681,11 @@ const LACKS = {
 
 const isOff = r => r.is_active === false || r.is_hidden === true || r.status === 'hidden' || r.status === 'sold';
 const waits = r => r.review_state === 'pending' || r.status === 'pending' || r.status === 'قيد المراجعة';
-const showing = (k, on) => ['provider_reviews', 'blood_donors'].includes(k) ? { is_hidden: !on } : k === 'providers' ? { status: on ? 'approved' : 'hidden' } : k === 'market_listings' ? { status: on ? 'active' : 'hidden' } : { is_active: on };
-const canHide = k => !['complaints', 'profiles'].includes(k);
+const showing = (k, on) => ['provider_reviews', 'town_answers', 'blood_donors'].includes(k) ? { is_hidden: !on } : k === 'providers' ? { status: on ? 'approved' : 'hidden' } : k === 'market_listings' ? { status: on ? 'active' : 'hidden' } : { is_active: on };
+const canHide = k => !['complaints', 'profiles', 'word_strikes'].includes(k);
 const approve = k => ({ ...showing(k, true), ...(settings ? { review_state: 'approved', review_note: null } : {}) });
 let requests = [], reports = [], words = [], edits = [];
-let team = null, log = [], trust = null; // null: ملف الفريق لم يُشغَّل بعد على قاعدة البيانات
+let team = null, log = [], trust = null, trusted = []; // null: ملف الفريق لم يُشغَّل بعد على قاعدة البيانات
 const queue = () => WAITS.flatMap(k => (data[k] || []).filter(waits).map(r => [k, r])).sort((a, b) => String(a[1].created_at).localeCompare(String(b[1].created_at)));
 const reported = () => Object.values(reports.reduce((m, x) => { const k = x.kind + x.target_id; (m[k] ||= { kind: x.kind, id: x.target_id, all: [] }).all.push(x); return m; }, {}));
 const waiting = () => queue().length + edits.length + requests.length + reported().length;
@@ -687,7 +694,11 @@ const person = id => (data.profiles || []).find(p => p.id === id) || { id, full_
 function state(k, r) {
   if (k === 'profiles') { const m = (team || []).find(m => m.user_id === r.id); return r.is_banned ? ['bad', 'موقوف'] : r.role === 'admin' ? ['good', 'مدير'] : m ? ['good', ROLES[m.role]] : ['', 'عضو']; }
   if (k === 'complaints') return [r.status === 'تم الحل' ? 'good' : 'warn', r.status];
-  if (k === 'service_requests') return r.is_active && new Date(r.ends_at) > new Date() ? ['good', 'قائم'] : ['', 'انتهى'];
+  if (k === 'word_strikes') {
+    const on = (data.word_strikes || []).filter(x => x.user_id === r.user_id && Date.now() - new Date(x.created_at) < 30 * 864e5), last = Math.max(0, ...on.map(x => +new Date(x.created_at)));
+    return on.length >= ((trust || {}).strikes || 3) && last + ((trust || {}).mute_days || 1) * 864e5 > Date.now() ? ['bad', 'النشر متوقف مؤقتًا'] : ['warn', 'إنذار'];
+  }
+  if (k === 'service_requests' && r.review_state === 'approved') return r.is_active && new Date(r.ends_at) > new Date() ? ['good', 'قائم'] : ['', 'انتهى'];
   return r.review_state === 'rejected' ? ['bad', 'مرفوض'] : waits(r) ? ['warn', 'بانتظار موافقتك'] : r.status === 'sold' ? ['', 'تم البيع'] : isOff(r) ? ['', 'مخفي'] : r.ends_at && new Date(r.ends_at) < new Date() ? ['', 'انتهى'] : ['good', 'ظاهر'];
 }
 const pill = ([c, t]) => el('span', { className: 'pill ' + c }, t);
@@ -714,6 +725,7 @@ async function load(only) {
       db.from('content_reports').select('*').eq('state', 'pending').order('created_at'), db.from('blocked_words').select('word').order('word'),
       db.from('team_members').select('*').order('created_at'), db.from('team_log').select('*').order('created_at', { ascending: false }).limit(100),
       db.from('app_settings').select('value').eq('key', 'trust').maybeSingle()]);
+    const tp = await db.from('trusted_people').select('user_id'); trusted = (tp.data || []).map(x => x.user_id);
     const er = await db.from('app_errors').select('*').order('last_at', { ascending: false }).limit(300); errors = er.error ? null : er.data;
     const ms = await db.from('missed_searches').select('*').order('times', { ascending: false }).order('last_at', { ascending: false }).limit(1000); missed = ms.error ? null : ms.data;
     const vr = await db.from('app_settings').select('value').eq('key', 'app_version').maybeSingle(); appVersion = vr.data ? vr.data.value : null;
@@ -844,7 +856,7 @@ function drawList(k) {
   let at = null;
   const typing = document.activeElement?.type === 'search' && $('main').contains(document.activeElement);
   const box = el('div'), refresh = () => { v.page = 0; v.sel.clear(); table(k, box); };
-  const TABS = k === 'provider_reviews' ? [['all', 'الكل'], ['on', 'الظاهر'], ['off', 'المخفي']] : k === 'profiles' ? [['all', 'الكل'], ['team', 'فريق الإدارة'], ['ban', 'الموقوف']] : k === 'complaints' ? [['all', 'الكل'], ['wait', 'قيد المراجعة'], ['sent', 'تم التوجيه'], ['done', 'تم الحل']]
+  const TABS = k === 'word_strikes' ? [['all', 'الكل']] : k === 'provider_reviews' || k === 'town_answers' ? [['all', 'الكل'], ['on', 'الظاهر'], ['off', 'المخفي']] : k === 'profiles' ? [['all', 'الكل'], ['team', 'فريق الإدارة'], ['ban', 'الموقوف']] : k === 'complaints' ? [['all', 'الكل'], ['wait', 'قيد المراجعة'], ['sent', 'تم التوجيه'], ['done', 'تم الحل']]
     : [['all', 'الكل'], ...(WAITS.includes(k) ? [['wait', 'بانتظار موافقتك']] : []), ['on', 'الظاهر'], ['off', 'المخفي']];
   const tabs = el('div', { className: 'tabs', role: 'group', 'aria-label': 'تصفية' }, TABS.map(([id, t]) => el('button', { type: 'button', 'aria-pressed': String(v.tab === id), on: { click(e) { v.tab = id; for (const b of tabs.children) b.setAttribute?.('aria-pressed', String(b === e.currentTarget)); at = glide(tabs, e.currentTarget, at); refresh(); } } }, t, el('small', {}, num((rowsAll || []).filter(r => inTab(r, id)).length)))));
   let wait; const search = el('input', { type: 'search', placeholder: 'ابحث بالاسم أو الهاتف أو أي كلمة', value: v.q, 'aria-label': 'بحث', on: { input() { clearTimeout(wait); wait = setTimeout(() => { v.q = search.value; refresh(); }, 120); } } });
@@ -885,7 +897,7 @@ function table(k, box) {
       el('td', { className: 'st' }, pill(state(k, r))), admin && el('td', { className: 'acts' }, el('div', {}, acts(k, r))));
     return tr;
   };
-  box.replaceChildren(shown.length ? el('div', { className: 'wrap' }, el('table', {}, el('thead', {}, el('tr', {}, pickable && el('th', {}, master), th('_', s.pic ? 'الاسم' : { provider_reviews: 'صاحب التقييم', friday_sermons: 'الخطيب', blood_requests: 'المكان', service_requests: 'المطلوب' }[k] || 'الاسم'), cols.map(([key, t], i) => key === 'pages' ? el('th', {}, t) : th(key, t, (i > 1 ? 'opt' : i ? 'o1' : '') + (cols.length > 3 && i === cols.length - 1 ? ' x' : ''))), el('th', { scope: 'col' }, 'الحالة'), admin && el('th', {}))), el('tbody', {}, shown.map(row))))
+  box.replaceChildren(shown.length ? el('div', { className: 'wrap' }, el('table', {}, el('thead', {}, el('tr', {}, pickable && el('th', {}, master), th('_', s.pic ? 'الاسم' : { provider_reviews: 'صاحب التقييم', friday_sermons: 'الخطيب', blood_requests: 'المكان', service_requests: 'المطلوب', town_questions: 'السؤال', town_answers: 'الرد', word_strikes: 'ما كُتب' }[k] || 'الاسم'), cols.map(([key, t], i) => key === 'pages' ? el('th', {}, t) : th(key, t, (i > 1 ? 'opt' : i ? 'o1' : '') + (cols.length > 3 && i === cols.length - 1 ? ' x' : ''))), el('th', { scope: 'col' }, 'الحالة'), admin && el('th', {}))), el('tbody', {}, shown.map(row))))
     : empty(v.q ? 'search' : name, v.q || v.tab !== 'all' || v.cat || v.lack ? 'لا توجد نتائج مطابقة.' : 'لا يوجد محتوى في هذا القسم بعد.'),
     pages > 1 ? el('div', { className: 'foot' }, el('span', {}, `من ${num(v.page * SIZE + 1)} إلى ${num(v.page * SIZE + shown.length)}، والإجمالي ${num(list.length)}`),
       btn('السابق', 'back', () => turnPage(-1), 'small', { disabled: !v.page }), el('b', {}, `${v.page + 1} / ${pages}`), btn('التالي', 'fwd', () => turnPage(1), 'small', { disabled: v.page >= pages - 1 })) : '');
@@ -908,6 +920,7 @@ function acts(k, r, wide) {
   if (!s.noEdit) more.push(['تعديل', 'edit', () => go(`#/c/${k}/${r.id}`)]);
   if (k === 'providers' && team && r.status === 'approved') more.push([r.is_verified ? 'سحب نجمة التوثيق' : 'منح نجمة التوثيق', 'seal', () => verify(r)]);
   if (k === 'provider_reviews' && r.reply) more.push(['حذف رد صاحب النشاط', 'chat', async () => { if (!await ask('هل تريد حذف رد صاحب النشاط؟', r.reply.body, 'حذف الرد')) return; const { data: out, error } = await db.from('review_replies').delete().eq('review_id', r.id).select('review_id'); toast(error || !out.length ? 'تعذّر الحذف' : 'تم حذف الرد'); load(k); }, 'bad']);
+  if (k === 'service_requests') { const on = trusted.includes(r.user_id); more.push([on ? 'مراجعة طلبات صاحبه أولًا' : 'نشر طلبات صاحبه دون مراجعة', on ? 'list' : 'check', async () => { const { error } = await db.rpc('trust_person', { p_user: r.user_id, p_on: !on }); toast(error ? 'تعذّر إتمام الطلب' : on ? 'ستُراجَع طلباته قبل نشرها' : 'ستُنشر طلباته دون مراجعة'); load(); }]); }
   if (!s.noAdd) more.push(['إنشاء نسخة', 'plus', () => go(`#/c/${k}/new/${r.id}`)]);
   if (k === 'profiles' && admin) for (const g of ['m', 'f']) if (r.gender !== g) more.push([(r.gender ? 'تغيير النوع إلى ' : 'تحديد النوع: ') + SEX[g], 'user', () => setSex(r, g)]);
   if (k === 'profiles' && r.role !== 'admin') { if (team) more.push([team.some(m => m.user_id === r.id) ? 'تعديل الصلاحيات' : 'ضم إلى الفريق', 'team', () => memberForm(r)]); more.push([r.is_banned ? 'إعادة تفعيل الحساب' : 'إيقاف الحساب', 'ban', () => ban(r), r.is_banned ? '' : 'bad']); }
@@ -1448,8 +1461,9 @@ function postCard([k, r]) {
   const s = SECTIONS[k];
   const facts = s.f.filter(([key,, type]) => !['image', 'images', 'bool', 'place', 'menu', 'moment'].includes(type) && key !== s.name && key !== 'status' && r[key]).map(([key, label, type,, opts]) => factLine(label.split(' (')[0], key === 'category_id' ? r.category_name || r[key] : type === 'provider' ? ((data.providers || []).find(p => p.id === r[key]) || {}).name : type === 'profile' ? person(r[key]).full_name : (opts || {})[r[key]] || r[key], type === 'long' || key === 'topic'));
   const menu = menuOf(r.menu_sections).flatMap(m => m.items.map(i => `${i.name}: ${i.price || 'بدون سعر'}`));
+  if (s.noEdit) facts.push(...LOOK[k][2].filter(([key]) => !['reached', 'replies', 'created_at'].includes(key)).map(([key, t, f]) => factLine(t, typeof f === 'function' ? f(r) : r[key])), factLine('المنطقة', r.area));
   return card(sidePic(s.pic && r[s.pic], LOOK[k][0]), s.one, r.created_at, r[s.name] || 'بدون اسم', [safe(r.logo_url) && el('img', { src: safe(r.logo_url), alt: 'الصورة الشخصية', className: 'logo' }), el('div', { className: 'facts' }, facts, menu.length ? factLine('قائمة الأسعار', menu.join('\n'), true) : '')],
-    btn('موافقة', 'check', () => save(k, r.id, approve(k), 'تمت الموافقة، وظهر للجمهور'), 'good'), btn('تعديل', 'edit', () => go(`#/c/${k}/${r.id}`)), btn('رفض', 'x', () => reject(k, r), 'bad'));
+    btn('موافقة', 'check', () => save(k, r.id, approve(k), 'تمت الموافقة، وظهر للجمهور'), 'good'), !s.noEdit && btn('تعديل', 'edit', () => go(`#/c/${k}/${r.id}`)), btn('رفض', 'x', () => reject(k, r), 'bad'));
 }
 // تعديل على صفحة ظاهرة: القديم بجانب الجديد، والصفحة كما هي حتى الموافقة
 function editCard(e) {
@@ -1481,7 +1495,7 @@ function editRequest(a) {
 }
 // بلاغات الأهالي، مجمّعة لكل منشور
 function reportCard(x) {
-  const s = SECTIONS[x.kind], r = (data[x.kind] || []).find(t => t.id === x.id), ids = x.all.map(t => t.id), review = x.kind === 'provider_reviews';
+  const s = SECTIONS[x.kind], r = (data[x.kind] || []).find(t => t.id === x.id), ids = x.all.map(t => t.id), review = ['provider_reviews', 'town_answers'].includes(x.kind);
   const close = t => change('content_reports', ids, { state: 'done' }, t);
   const show = on => save(x.kind, x.id, review ? { is_hidden: !on } : on ? approve(x.kind) : { ...showing(x.kind, false), review_state: 'rejected', review_note: 'أُخفي بعد مراجعة بلاغات الأهالي' });
   return card(sidePic(r && s.pic && r[s.pic], LOOK[x.kind][0]), `بلاغ عن ${s.one} (${x.all.length})`, x.all[0].created_at, r ? r[s.name] || 'بدون اسم' : 'حُذف هذا المنشور', el('div', { className: 'facts' }, r && factLine('المحتوى', r.comment || r.body || r.details || r.description, true), factLine('السبب', [...new Set(x.all.map(t => t.reason))].join('، '), true)),
@@ -1493,8 +1507,8 @@ function reject(k, r, how) {
   const d = modal(el('form', { on: { async submit(e) {
     e.preventDefault();
     if (how ? await how(why.value.trim()) : await save(k, r.id, { ...showing(k, false), ...(settings ? { review_state: 'rejected', review_note: why.value.trim() } : {}) }, 'تم الرفض')) d.close();
-  } } }, h2('سبب الرفض'), el('p', { className: 'hint' }, k === 'blood_requests' ? 'يصل هذا السبب إلى صاحب النداء.' : 'يظهر هذا السبب لصاحب المنشور في صفحة «منشوراتي».'),
-    el('div', { className: 'chips' }, (k === 'blood_requests' ? ['تعذّر التواصل على الرقم المكتوب', 'البيانات ناقصة أو غير صحيحة', 'توفّر الدم بالفعل'] : ['الصورة غير واضحة أو غير مناسبة', 'البيانات ناقصة أو غير صحيحة', 'مضاف من قبل في الدليل', 'محتوى غير مناسب']).map(t => btn(t, '', () => { why.value = t; }, 'small'))),
+  } } }, h2('سبب الرفض'), el('p', { className: 'hint' }, k === 'blood_requests' ? 'يصل هذا السبب إلى صاحب النداء.' : k === 'service_requests' ? 'يصل هذا السبب إلى صاحب الطلب.' : k === 'town_questions' ? 'يصل هذا السبب إلى صاحب السؤال.' : 'يظهر هذا السبب لصاحب المنشور في صفحة «منشوراتي».'),
+    el('div', { className: 'chips' }, (k === 'blood_requests' ? ['تعذّر التواصل على الرقم المكتوب', 'البيانات ناقصة أو غير صحيحة', 'توفّر الدم بالفعل'] : k === 'service_requests' ? ['اكتب المطلوب بوضوح أكثر', 'رقم الهاتف غير صحيح', 'الطلب غير حقيقي'] : k === 'town_questions' ? ['اكتب السؤال بوضوح أكثر', 'طُرح هذا السؤال من قبل', 'لا يخص البلد وأهلها', 'محتوى غير مناسب'] : ['الصورة غير واضحة أو غير مناسبة', 'البيانات ناقصة أو غير صحيحة', 'مضاف من قبل في الدليل', 'محتوى غير مناسب']).map(t => btn(t, '', () => { why.value = t; }, 'small'))),
     why, el('div', { className: 'bar' }, el('button', { className: 'btn bad' }, 'تأكيد الرفض'), btn('رجوع', '', () => d.close()))));
 }
 function drawReview() {
@@ -1510,7 +1524,7 @@ function drawReview() {
 
 // ــــ فريق الإدارة: لكل شخص صلاحياته وحده، وقاعدة البيانات هي التي تطبقها ــــ
 const ROLES = { supervisor: 'مشرف', monitor: 'مراقب' };
-const DUTIES = { pages: 'الأنشطة: الموافقة على المتاجر والصفحات وتعديلاتها، وإخفاؤها، وإزالة صورها', posts: 'العروض والسوق والمناسبات والوظائف: الموافقة والإخفاء', stories: 'القصص: الموافقة والإزالة', comments: 'التعليقات: إخفاء المخالف منها', reports: 'البلاغات: مراجعتها وإغلاقها', ads: 'الإعلانات: الموافقة على طلبات الإعلانات', verify: 'التوثيق: منح نجمة التوثيق وسحبها' };
+const DUTIES = { pages: 'الأنشطة: الموافقة على المتاجر والصفحات وتعديلاتها، وإخفاؤها، وإزالة صورها', posts: 'العروض والسوق والمناسبات والوظائف وطلبات الخدمة والأسئلة: الموافقة والإخفاء', stories: 'القصص: الموافقة والإزالة', comments: 'التعليقات: إخفاء المخالف من التعليقات والردود، ورؤية المخالفات', reports: 'البلاغات: مراجعتها وإغلاقها', ads: 'الإعلانات: الموافقة على طلبات الإعلانات', verify: 'التوثيق: منح نجمة التوثيق وسحبها' };
 const START = { supervisor: ['pages', 'posts', 'stories', 'comments', 'reports'], monitor: ['stories', 'comments', 'reports'] };
 function memberForm(p) {
   const old = (team || []).find(m => m.user_id === p.id), boxes = {};
@@ -1554,7 +1568,7 @@ function drawTeam() {
   const title = head('فريق الإدارة', 'يعمل المشرف والمراقب من داخل التطبيق، في صفحة «إدارة الدليل» من حسابه. ما يزيله أحدهم يختفي عن الناس، ويبقى عندك ويمكنك إظهاره.');
   if (!ready) return bones();
   if (!team) return $('main').replaceChildren(title, note('تعذّر تحميل بيانات الفريق. اضغط زر التحديث أعلى الصفحة.'));
-  const face = p => el('span', { className: 'avatar' }, (p.full_name || '؟').trim()[0]), KIND = { ...Object.fromEntries(POSTS.map(k => [k, SECTIONS[k].one])), blood_requests: 'نداء دم', provider_reviews: 'تعليق', ad_requests: 'طلب إعلان', content_reports: '' };
+  const face = p => el('span', { className: 'avatar' }, (p.full_name || '؟').trim()[0]), KIND = { ...Object.fromEntries(POSTS.map(k => [k, SECTIONS[k].one])), blood_requests: 'نداء دم', service_requests: 'طلب خدمة', town_questions: 'سؤال', town_answers: 'رد', provider_reviews: 'تعليق', ad_requests: 'طلب إعلان', content_reports: '' };
   const found = el('div'), search = el('input', { type: 'search', placeholder: 'اكتب اسم الشخص أو بريده أو هاتفه', 'aria-label': 'بحث عن عضو', on: { input() {
     const q = plainText(search.value).trim(), hits = q.length < 2 ? [] : (data.profiles || []).filter(p => p.role !== 'admin' && !team.some(m => m.user_id === p.id) && plainText([p.full_name, p.email, p.phone].join(' ')).includes(q)).slice(0, 8);
     found.replaceChildren(...hits.map(p => el('div', { className: 'item' }, face(p), el('div', {}, el('b', {}, p.full_name || 'بدون اسم'), el('small', {}, [p.email, p.phone].filter(Boolean).join(' • '))), btn('ضم إلى الفريق', 'plus', () => memberForm(p), 'good small'))));
@@ -1599,7 +1613,7 @@ function drawSettings() {
   let busy = false;
   const submit = async e => {
     e.preventDefault(); if (busy) return; if (!dirty) return toast('لا توجد تعديلات لحفظها'); busy = true; saving(true);
-    const limits = Object.fromEntries([...form.querySelectorAll('[name]')].map(i => [i.name, Math.max(1, Math.round(+i.value))])), done = [];
+    const limits = { ...trust, ...Object.fromEntries([...form.querySelectorAll('[name]')].map(i => [i.name, Math.max(1, Math.round(+i.value))])) }, done = [];
     if (JSON.stringify(next) !== JSON.stringify(settings)) { const ok = await put('review', next); done.push(ok); if (ok) settings = next; }
     if (JSON.stringify(limits) !== JSON.stringify(trust)) { const ok = await put('trust', limits); done.push(ok); if (ok) trust = limits; }
     for (const i of form.querySelectorAll('[data-kind]')) { const x = lifetimes.find(l => l.kind === i.dataset.kind), days = Math.min(365, Math.max(1, Math.round(+i.value))); if (days === x.days) continue; const { data: d, error } = await db.from('post_lifetimes').update({ days }).eq('kind', x.kind).select('kind'); const ok = !error && d.length > 0; done.push(ok); if (ok) x.days = days; }
@@ -1623,6 +1637,8 @@ function drawSettings() {
     el('div', { className: 'stack' },
       el('section', { className: 'card pad' }, h2('نجمة التوثيق والعروض المباشرة'), el('p', { className: 'hint' }, 'تحصل الصفحة على النجمة منك، أو تلقائيًا عند بلوغ التقييمات والقلوب معًا. وتظهر عروض الصفحة الموثّقة مباشرة عند بلوغ عدد المنشورات أو القلوب.'),
         el('div', { className: 'form' }, n('stars', 'النجمة: عدد تقييمات 5 نجوم', 150, 'star'), n('likes', 'النجمة: عدد القلوب', 100, 'heart'), n('posts', 'العرض المباشر: عدد المنشورات', 10, 'offer'), n('post_likes', 'العرض المباشر: أو عدد القلوب', 50, 'heart'))),
+      el('section', { className: 'card pad' }, h2('الثقة والإنذارات'), el('p', { className: 'hint' }, 'بعد عدد من الطلبات التي وافقت عليها تُنشر طلبات صاحبها مباشرة، ويعود إلى المراجعة عند رفض طلب أو بلاغ صحيح. ويتوقف النشر مؤقتًا من حساب من تكررت ألفاظه غير اللائقة.'),
+        el('div', { className: 'form' }, n('requests', 'طلبات الخدمة قبل النشر المباشر', 3, 'check'), n('strikes', 'الإنذارات قبل إيقاف النشر', 3, 'warn'), n('mute_days', 'مدة إيقاف النشر بالأيام', 1, 'timer'))),
       el('section', { className: 'card pad' }, h2('الصور المحفوظة'), room, btn('عرض الصور وأصحابها', 'images', storeroom)), release)), spans || '', guard,
     dock('تراجع', () => { dirty = false; draw(); }, true));
   $('main').replaceChildren(form); paint();

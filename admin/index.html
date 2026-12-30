@@ -680,7 +680,7 @@ const LACKS = {
 };
 
 const isOff = r => r.is_active === false || r.is_hidden === true || r.status === 'hidden' || r.status === 'sold';
-const waits = r => r.review_state === 'pending' || r.status === 'pending' || r.status === 'قيد المراجعة';
+const waits = r => !(r.needed && !r.is_active) && (r.review_state === 'pending' || r.status === 'pending' || r.status === 'قيد المراجعة'); // طلب خدمة أنهاه صاحبه لا ينتظر أحدًا
 const showing = (k, on) => ['provider_reviews', 'town_answers', 'blood_donors'].includes(k) ? { is_hidden: !on } : k === 'providers' ? { status: on ? 'approved' : 'hidden' } : k === 'market_listings' ? { status: on ? 'active' : 'hidden' } : { is_active: on };
 const canHide = k => !['complaints', 'profiles', 'word_strikes'].includes(k);
 const approve = k => ({ ...showing(k, true), ...(settings ? { review_state: 'approved', review_note: null } : {}) });
@@ -1495,6 +1495,8 @@ function editRequest(a) {
 }
 // بلاغات الأهالي، مجمّعة لكل منشور
 function reportCard(x) {
+  if (x.kind === 'players') return card(sidePic(null, 'user'), `بلاغ عن لاعب (${x.all.length})`, x.all[0].created_at, x.all[0].reason.split(':')[0], el('div', { className: 'facts' }, factLine('السبب', [...new Set(x.all.map(t => t.reason.split(':').slice(1).join(':').trim()))].join('، '), true)),
+    btn('إغلاق البلاغ', 'check', () => change('content_reports', x.all.map(t => t.id), { state: 'done' }, 'أُغلق البلاغ'), 'good'));
   const s = SECTIONS[x.kind], r = (data[x.kind] || []).find(t => t.id === x.id), ids = x.all.map(t => t.id), review = ['provider_reviews', 'town_answers'].includes(x.kind);
   const close = t => change('content_reports', ids, { state: 'done' }, t);
   const show = on => save(x.kind, x.id, review ? { is_hidden: !on } : on ? approve(x.kind) : { ...showing(x.kind, false), review_state: 'rejected', review_note: 'أُخفي بعد مراجعة بلاغات الأهالي' });

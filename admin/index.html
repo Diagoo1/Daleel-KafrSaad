@@ -531,43 +531,43 @@ body:has(.dock) #toast{bottom:98px}
 @media(min-width:941px){body:has(#app:not([hidden]))>#toast{left:calc(50% - 145px)}}
 
 /* ــــ الإطار: قائمة على خلفية ملونة، والصفحة المفتوحة متصلة بها بانحناءة، ويُقرأ بعد كل ما سبقه ــــ */
-:root{--rail:274px;--rim:14px;--spring:cubic-bezier(.16,1,.3,1);--frame:linear-gradient(172deg,#6256d8,#483da8 48%,#2c2568);--deep:#483da8;--face:#fff;--up:0 1px 2px #2c25681a,0 8px 18px -10px #2c256842}
-:root[data-theme=dark]{--frame:linear-gradient(172deg,#38327a,#25214f 48%,#191732);--deep:#25214f;--face:#2a2d3b;--up:0 0 0 .5px #ffffff12,0 8px 18px -10px #000a}
+:root{--rail:264px;--rim:20px;--outer:32px;--spring:cubic-bezier(.16,1,.3,1);--frame:linear-gradient(180deg,#6256d8,#483da8 48vh,#2c2568 100vh);--deep:#483da8;--face:#fff;--up:0 1px 2px #2c25681a,0 8px 18px -10px #2c256842}
+:root[data-theme=dark]{--frame:linear-gradient(180deg,#38327a,#25214f 48vh,#191732 100vh);--deep:#25214f;--face:#2a2d3b;--up:0 0 0 .5px #ffffff12,0 8px 18px -10px #000a}
 @media(min-width:941px){
-html:has(#app:not([hidden])){background:var(--deep)}
+/* التدرج نفسه خلف الصفحة كلها وتحت شريط التمرير، فلا يظهر عمود بلون آخر */
+html:has(#app:not([hidden])){background:var(--deep) var(--frame) fixed}html:has(#app:not([hidden])) body{background:none}.page{background:var(--bg)}
 /* كل جزء يتحرك بنفسه، فلا يُعاد حساب الصفحة كلها في كل لقطة */
-#app{--fold:.42s cubic-bezier(.32,.72,0,1)}#app.slim{--rail:88px}.folding .page{transition:margin var(--fold)}.folding .side{transition:width var(--fold)}.folding::before{transition:border-width var(--fold),border-radius var(--fold)}.folding .bulk{transition:left var(--fold)}
-.page{margin-inline-start:var(--rail);padding:var(--rim) 0 var(--rim) var(--rim)}
+#app{--fold:.42s cubic-bezier(.32,.72,0,1)}#app.slim{--rail:84px}.folding .page{transition:margin var(--fold)}.folding .side{transition:width var(--fold)}.folding::before{transition:border-width var(--fold),border-radius var(--fold)}.folding .bulk{transition:left var(--fold)}
+.page{margin-inline-start:calc(var(--rail) + var(--outer));padding:var(--rim) 0 var(--rim) var(--outer)}
 /* إطار ثابت فوق الصفحة، ومنتصفه مفتوح بحواف منحنية تمر الصفحة تحتها */
-#app::before{content:"";position:fixed;z-index:26;inset:-30px -400px -30px -30px;pointer-events:none;border:solid transparent;border-width:calc(30px + var(--rim));border-right-width:calc(400px + var(--rail));border-radius:calc(60px + var(--rim)) calc(430px + var(--rail)) calc(430px + var(--rail)) calc(60px + var(--rim))/calc(60px + var(--rim));background:var(--frame) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0) border-box;-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0) border-box}
-.side{width:calc(var(--rail) + 1px);inset-block:var(--rim);background:none}
-.top{top:var(--rim)}.savebar{top:calc(66px + var(--rim))}.editor aside{top:calc(138px + var(--rim))}.dock{bottom:calc(18px + var(--rim))}.bulk{bottom:calc(20px + var(--rim));left:calc(50% - var(--rail)/2)}
-.side nav{padding:26px 0 26px 0}
+#app::before{content:"";position:fixed;z-index:26;inset:-32px -400px -32px -32px;pointer-events:none;border:solid transparent;border-width:calc(32px + var(--rim)) calc(400px + var(--rail) + var(--outer)) calc(32px + var(--rim)) calc(32px + var(--outer));border-radius:calc(62px + var(--outer)) calc(430px + var(--rail) + var(--outer)) calc(430px + var(--rail) + var(--outer)) calc(62px + var(--outer))/calc(62px + var(--rim));background:var(--frame) 0 32px/100% 100vh no-repeat border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0) border-box;-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0) border-box}
+/* القائمة تدخل في الصفحة 4 بكسلات، والقوس يبدأ من حافة الصفحة نفسها. المقاسات هنا من مضاعفات 4 لتقع على بكسلات كاملة عند تكبير 125% و150% */
+.side{width:calc(var(--rail) + 4px);inset-block:var(--rim);inset-inline-start:var(--outer);background:none}
+.top{top:var(--rim)}.savebar{top:calc(66px + var(--rim))}.editor aside{top:calc(138px + var(--rim))}.dock{bottom:calc(18px + var(--rim))}.bulk{bottom:calc(20px + var(--rim));left:calc(50% - var(--rail)/2 - var(--outer)/2)}
+.side nav{padding:32px 0 28px}
 #burger{display:none}
 }
 .side{box-shadow:none;color:#fff;overflow:hidden}
-.side .brand{padding:12px 18px 6px;min-height:62px;white-space:nowrap}.side .brand img{width:46px;height:46px;border-radius:50%;padding:0;box-shadow:0 0 0 2px #ffffff59,0 0 0 7px #ffffff17,0 12px 24px -10px #0009}.side .brand b{font-size:16px}.side .brand small{color:#ffffffc7}
-.side nav{scrollbar-width:none!important;-webkit-mask:linear-gradient(#000 calc(100% - 26px),transparent);mask:linear-gradient(#000 calc(100% - 26px),transparent)}.side nav::-webkit-scrollbar{display:none}
-.side nav a,.side .exit{margin:3px 14px 3px 20px;min-height:44px;padding:4px 16px;gap:12px;border:solid transparent;border-width:2px 0;border-radius:99px;color:#fff}
+.side .brand{padding:8px 10px 0;height:56px;min-height:0;box-sizing:border-box;flex:none;gap:12px;white-space:nowrap}.side .brand img{width:44px;height:44px;border-radius:50%;padding:0;box-shadow:0 0 0 2px #ffffff59,0 0 0 7px #ffffff17,0 12px 24px -10px #0009}.side .brand b{font-size:16px}.side .brand small{color:#ffffffc7}
+.side nav{scrollbar-width:none!important;-webkit-mask:linear-gradient(transparent,#000 10px calc(100% - 26px),transparent);mask:linear-gradient(transparent,#000 10px calc(100% - 26px),transparent)}.side nav::-webkit-scrollbar{display:none}
+.side nav a,.side .exit{margin:4px 0 0 24px;min-height:48px;padding:4px 22px 4px 12px;gap:12px;border:0;border-radius:99px;color:#fff}
 .side nav a svg,.side .exit svg{color:#ffffffd9;width:21px;height:21px}
-.side nav a:hover:not([aria-current=page]),.side .exit:hover{background:#ffffff1c padding-box}.side nav a:hover:not([aria-current=page]) svg{color:#fff}
+.side nav a:hover:not([aria-current=page]),.side .exit:hover{background:#ffffff24}.side nav a:hover:not([aria-current=page]) svg{color:#fff}
 .side nav a[aria-current=page],.side nav a[aria-current=page]:hover{color:var(--text);background:none}.side nav a[aria-current=page] svg{color:var(--accent)}
 .side nav .count,.side nav .count.h4{background:#ffffff26;color:#fff}.side nav [aria-current=page] .count{background:var(--accent-soft);color:var(--accent)}
-.side nav .grp{color:#ffffffbd;margin:12px 14px 2px 20px;width:calc(100% - 34px);padding-inline:16px;white-space:nowrap}.side nav .grp:hover{color:#fff}
+.side nav .grp{color:#ffffffbd;margin:16px 0 4px 24px;width:calc(100% - 24px);min-height:36px;padding:4px 22px 4px 12px;white-space:nowrap}.side nav .grp:hover{color:#fff}
 .side :focus-visible{outline-color:#fff}.side nav a[aria-current=page]:focus-visible{outline-color:var(--accent);outline-offset:-4px}
-/* العلامة: كبسولة تمتد حتى حافة الصفحة وتلتحم بها بانحناءتين */
-.side nav .glide{background:none;border-radius:0}
-.side nav .glide::before{content:"";position:absolute;inset:0 0 0 -21px;background:var(--bg);border-radius:0 99px 99px 0}
-/* شكل واحد: القوسان والكبسولة معًا، فلا فاصل بينها على أي تكبير. القائمة تدخل في الصفحة بكسلًا واحدًا (rail + 1px) */
-@media(min-width:941px){.side nav .glide{width:calc(100% - 34px)!important}.side nav .glide::before{display:none}
-.side nav .glide::after{content:"";position:absolute;inset:-30px 0 -30px -21px;background:var(--bg);clip-path:shape(from 0 0,hline to 1px,arc to 31px 30px of 30px ccw,hline to calc(100% - 22px),arc to calc(100% - 22px) calc(100% - 30px) of 22px cw,hline to 31px,arc to 1px 100% of 30px ccw,hline to 0,close)}}
-.side .exit{display:flex;align-items:center;background:none;font:inherit;cursor:pointer;margin-block:6px 8px;white-space:nowrap;transition:background .2s}
+/* العلامة جزء من العنصر المختار نفسه، فلا تسبقه ولا تتأخر عنه. المقاسات من التصميم الأساسي: قوس 30 وكبسولة كاملة الاستدارة */
+.side nav{isolation:isolate}.side nav a[aria-current=page]{overflow:visible;z-index:0}
+.cap{position:absolute;z-index:-1;inset:0;border-radius:99px;background:var(--bg);pointer-events:none}
+@media(min-width:941px){.cap{inset:-32px 0 -32px -24px;border-radius:0;clip-path:shape(from 0 0,hline to 4px,vline to 2px,arc to 34px 32px of 30px ccw,hline to calc(100% - 24px),arc to calc(100% - 24px) calc(100% - 32px) of 24px cw,hline to 34px,arc to 4px calc(100% - 2px) of 30px ccw,vline to 100%,hline to 0,close)}}
+.side .exit{display:flex;align-items:center;background:none;font:inherit;cursor:pointer;margin-block:6px 0;white-space:nowrap;transition:background .2s}
 /* القائمة المطوية: الأيقونات وحدها، والاسم يظهر بجانب المؤشر */
 @media(min-width:941px){
 /* الأيقونة في مكانها نفسه في الحالتين، والاسم يخفت والقائمة تضيق حوله */
 .side :is(.brand>*,nav a>svg,.exit svg,.grp svg){flex-shrink:0}.side .brand b,.side nav a span,.side .exit span,.side nav .grp span{transition:opacity .2s .1s}
-.slim .side :is(.brand b,.brand small,nav a span,.exit span,.grp span){opacity:0;transition-delay:0s}.side nav a span,.side nav .grp span{min-width:0;overflow:hidden}:is(.slim,.folding) .side nav a span{text-overflow:clip}.side nav a,.side .exit{overflow:hidden}.slim .side nav a{overflow:visible;position:relative}
-.slim .side nav .grp{padding-inline:14px;gap:0}.slim .side nav .grp span{flex:1 1 0}
+.slim .side :is(.brand b,.brand small,nav a span,.exit span,.grp span){opacity:0;transition-delay:0s}.side nav a span,.side nav .grp span{min-width:0;overflow:hidden}:is(.slim,.folding) .side nav a span{text-overflow:clip}.side nav a:not([aria-current=page]),.side .exit{overflow:hidden}.slim .side nav a{overflow:visible!important}
+.slim .side nav .grp{padding-inline:19px;gap:0}.slim .side nav .grp span{flex:1 1 0}
 .folding .side nav .count{animation:fade .24s .16s both}
 .slim .side nav .count{position:absolute;top:2px;left:-3px;min-width:18px!important;padding:0 5px;font-size:10.5px;line-height:17px;background:#8f85f0;color:#fff}.slim .side nav .count:not(.h4){display:none}.slim .side nav .count.h4{background:#ffd98a;color:#4a3300}
 }
@@ -580,7 +580,7 @@ html:has(#app:not([hidden])){background:var(--deep)}
 .find{flex:0 1 300px;order:2}.top>.gap{order:1}.top>:is(#refresh,.theme,#meBtn){order:3}
 .top #meBtn{background:var(--accent-soft);color:var(--accent);font-size:17px}
 #account{inset:auto;top:72px;left:28px;margin:0;border:0;color:var(--text);width:250px;transform-origin:20% 0}#account .who{display:grid;padding:10px 16px 8px;line-height:1.5}#account small{color:var(--muted)}
-@media(min-width:941px){#account{top:86px;left:42px}}
+@media(min-width:941px){#account{top:calc(72px + var(--rim));left:calc(28px + var(--outer))}}
 /* النوافذ: عنوان بأيقونته وزر إغلاق، تصعد بهدوء وتنزل أسرع، وخلفها ضباب خفيف */
 dialog{padding:22px 26px 26px;transform:translateY(16px) scale(.97);transition:opacity .22s ease-in,transform .24s ease-in,overlay .24s allow-discrete,display .24s allow-discrete;box-shadow:0 40px 100px -24px #0a0a2299}
 dialog[open]{transition:opacity .3s,transform .5s var(--spring),overlay .5s allow-discrete,display .5s allow-discrete}@starting-style{dialog[open]{opacity:0;transform:translateY(34px) scale(.94)}}
@@ -622,10 +622,11 @@ html:has(.login:not([hidden])){scrollbar-gutter:auto}.door>.login{scrollbar-widt
 .door .login form{padding:26px 20px}.door .login .brand img{width:62px;height:62px}.door>.theme,.door:has(#loginForm[hidden])>.theme{top:16px;left:16px;right:auto}
 }
 /* الشاشة المتوسطة: اسم الصفحة كامل، ومجموعته تُترك */
+@media(max-width:1279px){:root{--outer:24px}}
 @media(max-width:1240px){#app:not(.slim) .where :is(small,i){display:none}.where{flex:none}.find{flex:0 1 260px}}
 /* الهاتف: القائمة درج بالخلفية نفسها */
 @media(max-width:940px){
-.side{background:var(--frame);width:min(290px,84vw);inset-block:0}.side nav{padding:18px 0 24px}.side nav .glide::before{inset:0;border-radius:99px}.veil{backdrop-filter:blur(3px)}
+.side{background:var(--frame);width:min(290px,84vw);inset-block:0}.side nav{padding:18px 0 24px}.side nav a,.side .exit{margin:4px 14px 0 20px;padding:4px 16px}.veil{backdrop-filter:blur(3px)}
 .top{gap:8px;padding:10px 14px}.top .gap{display:block}#slim{display:none}
 #account{top:64px;left:14px}
 }
@@ -710,7 +711,7 @@ td.acts .btn.icon{width:38px!important;min-width:38px!important;height:38px!impo
 @media(max-width:780px){.stat,a.stat{min-height:74px;gap:0 10px;padding:9px 10px!important}.stat .chip{width:46px!important;height:46px!important}.stat .chip svg{width:20px;height:20px}.stat b{font-size:23px!important}.stat>div span:not(.chip){font-size:13px}.stat .sum small{font-size:11.5px}.foot{justify-content:center;padding:14px}.foot .pager{margin-inline:auto}}
 @media(max-width:600px){.toolset .btn.extra{display:none}.foot label{display:none}}
 /* شريط تمرير الصفحة جزء من الإطار الملون */
-@media(min-width:941px){html.framed>body::-webkit-scrollbar-track{margin:0;background:var(--frame)}html.framed>body::-webkit-scrollbar-thumb{background-color:#ffffff5c}html.framed>body::-webkit-scrollbar-thumb:hover{background-color:#ffffff94}}
+@media(min-width:941px){html.framed>body{overflow-y:scroll}html.framed>body::-webkit-scrollbar{width:16px}html.framed>body::-webkit-scrollbar-thumb{border-width:5px}html.framed>body::-webkit-scrollbar-track{margin:0;background:var(--frame)}html.framed>body::-webkit-scrollbar-thumb{background-color:#ffffff5c}html.framed>body::-webkit-scrollbar-thumb:hover{background-color:#ffffff94}}
 .cols .card.pad>.tabs{margin-bottom:10px;gap:2px}.cols .card.pad>.tabs button{padding-inline:11px}.cols .card.pad>.tabs small{margin-inline-start:5px}
 [data-theme=dark] .card.drive{background:linear-gradient(120deg,color-mix(in srgb,#7e72e6 34%,var(--card)),color-mix(in srgb,#7e72e6 10%,var(--card)) 75%)}[data-theme=dark] .drive::before{background-image:radial-gradient(closest-side,#7e72e640,transparent)}[data-theme=dark] .drive .btn{background:color-mix(in srgb,#7e72e6 42%,var(--card))}[data-theme=dark] .drive .btn:hover{background:color-mix(in srgb,#7e72e6 58%,var(--card))}
 /* كارتان مميزان متجاوران بارتفاع واحد: الكلام أعلى، والطريق أسفل على خط واحد */
@@ -731,10 +732,11 @@ a.stat:hover{background:color-mix(in srgb,var(--h) 19%,var(--card))!important;tr
 .tabs .glide,[data-theme=dark] .tabs .glide{background:color-mix(in srgb,var(--accent) 24%,var(--card))}.tabs button[aria-pressed=true] small{background:var(--card)}
 .cols .card.pad>.tabs{gap:6px}
 /* أقسام القائمة: عنوان واضح يليه خط خافت، وسهم في دائرة يدور، والروابط تنطوي بنعومة */
-.side nav .grp{color:#fff;font-weight:700;font-size:14px;margin-top:16px}.side nav .grp span{display:flex;align-items:center;gap:12px}.side nav .grp span::after{content:"";flex:1;height:1px;margin-inline-end:12px;background:linear-gradient(to left,#ffffff4d,#ffffff0d)}
+.side nav .grp{color:#fff;font-weight:700;font-size:14px}.side nav .grp span{display:flex;align-items:center;gap:12px}.side nav .grp span::after{content:"";flex:1;height:1px;margin-inline-end:12px;background:linear-gradient(to left,#ffffff4d,#ffffff0d)}
 .side nav .grp svg{width:26px;height:26px;padding:7px;border-radius:50%;background:#ffffff1f;transition:transform .42s var(--spring),background .2s}.side nav .grp:hover svg{background:#ffffff3d}
-.kin a{height:44px}.kin.moving a{transition:height .4s cubic-bezier(.32,.72,0,1),min-height .4s cubic-bezier(.32,.72,0,1),margin .4s cubic-bezier(.32,.72,0,1),padding .4s cubic-bezier(.32,.72,0,1),border-width .4s cubic-bezier(.32,.72,0,1),opacity .26s,visibility .4s,background .2s,color .2s}.kin.moving a{overflow:hidden}
-.kin.shut a:not([aria-current=page]){height:0;min-height:0;margin-block:0;padding-block:0;border-block-width:0;opacity:0;visibility:hidden}
+/* المجموعة تُطوى كالستارة: الصفوف ثابتة بمقاسها، والمساحة وحدها تضيق فوقها */
+.drape{display:grid;grid-template-rows:1fr}.drape>div{min-height:0;overflow:hidden}.kin.shut .drape{grid-template-rows:0fr}.kin.shut .drape>div{visibility:hidden;opacity:0}
+.kin.moving .drape{transition:grid-template-rows .36s cubic-bezier(.4,0,.2,1)}.kin.moving .drape>div{transition:visibility .36s,opacity .28s}
 #refresh svg{transition:transform .5s var(--spring)}#refresh:hover svg{transform:rotate(180deg)}
 .side nav{overflow-anchor:none}
 /* المفاتيح: بلا إطار عند الضغط، ومن يستخدم لوحة المفاتيح وحده يراه */
@@ -760,6 +762,10 @@ th button:hover{background:color-mix(in srgb,var(--accent) 20%,transparent)}
 @media(max-width:420px){.guard .row{grid-template-columns:minmax(0,1fr)}}
 input.picking{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 55%,transparent)}
 @media(max-width:700px){.item.long+.item.long{margin-top:16px}}
+/* مع النافذة المفتوحة يعتم مكان الشريط مثل باقي الصفحة */
+@media(min-width:941px){html.framed:has(dialog:modal)>body::-webkit-scrollbar-track{background:linear-gradient(#12122a80,#12122a80),var(--frame)}html.framed:has(dialog:modal)>body::-webkit-scrollbar-thumb{background-color:#ffffff24}}
+.deck h1{flex-wrap:wrap;row-gap:2px}
+@media(max-width:1240px){.savebar.head.deck{flex-wrap:wrap!important}.deck>div:nth-child(2){flex:1 1 60%!important}.deck .acts{flex:1 1 100%!important;flex-wrap:wrap}.deck .acts>.btn:not(.icon){flex:1}}
 </style>
 </head>
 <body>
@@ -1240,24 +1246,22 @@ let navAt = null;
 let navFor = '', SHUT = new Set(); try { SHUT = new Set(JSON.parse(localStorage.getItem('daleel-shut') || '[]')); } catch {}
 // الطي حركة على العناصر نفسها دون إعادة رسم القائمة، والعلامة تلاحق مكان الصفحة المفتوحة في كل لقطة
 function foldKin(head, shut) {
-  const nav = $('nav'), kin = head.nextElementSibling, end = performance.now() + 460; head.ariaExpanded = String(!shut); kin.classList.add('moving'); kin.classList.toggle('shut', shut);
-  requestAnimationFrame(function step() {
-    const g = nav.querySelector('.glide'), cur = nav.querySelector('[aria-current=page]');
-    if (g && cur && navAt) { g.getAnimations().forEach(a => a.cancel()); navAt.y += cur.getBoundingClientRect().top - g.getBoundingClientRect().top; g.style.transform = `translate(${navAt.x}px,${navAt.y}px)`; }
-    performance.now() < end ? requestAnimationFrame(step) : kin.classList.remove('moving');
-  });
+  const kin = head.nextElementSibling; head.ariaExpanded = String(!shut); kin.classList.add('moving'); kin.classList.toggle('shut', shut);
+  clearTimeout(kin.rest); kin.rest = setTimeout(() => kin.classList.remove('moving'), 420);
 }
 function drawNav() {
   const [page, k] = now(), n = waiting();
   const a = (href, name, text, on, count, hot, hue = 'h1') => el('a', { href, 'aria-current': on ? 'page' : 'false' }, ic(name), el('span', {}, text), count ? el('small', { className: 'count ' + (hot ? 'h4' : hue) }, num(count)) : '');
   const nav = $('nav'), y = nav.scrollTop;
   // كل مجموعة تُطوى بالضغط على عنوانها ويُحفظ ذلك، والصفحة المفتوحة تبقى ظاهرة ولو طُويت مجموعتها
-  const group = (t, links) => { const shut = SHUT.has(t); return [el('button', { type: 'button', className: 'grp', ariaExpanded: String(!shut), on: { click() { SHUT.has(t) ? SHUT.delete(t) : SHUT.add(t); try { localStorage.setItem('daleel-shut', JSON.stringify([...SHUT])); } catch {} foldKin(this, SHUT.has(t)); } } }, el('span', {}, t), ic('down')), el('div', { className: 'kin' + (shut ? ' shut' : '') }, ...links)]; };
+  const kin = links => { const i = links.findIndex(x => x.getAttribute('aria-current') === 'page'), fold = xs => xs.length ? el('div', { className: 'drape' }, el('div', {}, ...xs)) : ''; return i < 0 ? [fold(links)] : [fold(links.slice(0, i)), links[i], fold(links.slice(i + 1))]; };
+  const group = (t, links) => { const shut = SHUT.has(t); return [el('button', { type: 'button', className: 'grp', ariaExpanded: String(!shut), on: { click() { SHUT.has(t) ? SHUT.delete(t) : SHUT.add(t); try { localStorage.setItem('daleel-shut', JSON.stringify([...SHUT])); } catch {} foldKin(this, SHUT.has(t)); } } }, el('span', {}, t), ic('down')), el('div', { className: 'kin' + (shut ? ' shut' : '') }, ...kin(links))]; };
   nav.replaceChildren(a('#/', 'home', 'الرئيسية', page === 'home'), a('#/review', 'inbox', 'بانتظار موافقتك', page === 'review', n, true),
     a('#/gaps', 'list', 'نواقص الصفحات', page === 'gaps', live().filter(r => gapsOf(r).length).length, false, 'h4'),
     ...GROUPS.flatMap(([t, keys]) => { const show = keys.filter(x => admin || !SECTIONS[x].secret); return show.length ? group(t, show.map(x => a('#/c/' + x, LOOK[x][0], SECTIONS[x].t, page === 'c' && k === x, (data[x] || []).length, false, HUE[x]))) : []; }),
     ...(admin ? group('الإدارة', [a('#/team', 'team', 'فريق الإدارة', page === 'team', (team || []).length), a('#/visitors', 'users', 'الزوار', page === 'visitors'), a('#/sections', 'sliders', 'أقسام التطبيق', page === 'sections'), a('#/maintenance', 'wrench', 'رسالة الصيانة', page === 'maintenance'), a('#/games', 'spark', 'الألعاب', page === 'games'), a('#/ramadan', 'moon', 'ركن رمضان', page === 'ramadan'), a('#/guesses', 'trend', 'توقعات المباريات', page === 'guesses', lateGuesses().length, true), a('#/searches', 'search', 'بحثوا ولم يجدوا', page === 'searches', freshMissed().length, false, 'h5'), a('#/asked', 'chat', 'أسئلة المساعد', page === 'asked', freshAsked().length, false, 'h5'), a('#/errors', 'warn', 'سجل الأعطال', page === 'errors', freshErrors().length, true), a('#/settings', 'gear', 'الإعدادات', page === 'settings'), a('#/security', 'lock', 'حماية الحساب', page === 'security')]) : []));
-  const cur = nav.querySelector('[aria-current=page]'); nav.scrollTop = y; navAt = glide(nav, cur, navAt);
+  const cur = nav.querySelector('[aria-current=page]'); nav.scrollTop = y;
+  if (cur) { const cap = el('i', { className: 'cap' }), was = navAt; cur.prepend(cap); navAt = cur.offsetHeight ? cur.offsetTop : null; if (was !== null && navAt !== null && was !== navAt) move(cap, [{ transform: `translateY(${was - navAt}px)` }, { transform: 'none' }], 260); }
   // من وصل من البحث أو من رابط يرى مكانه في القائمة
   if (cur && navFor !== page + k && (cur.offsetTop < nav.scrollTop || cur.offsetTop + cur.offsetHeight > nav.scrollTop + nav.clientHeight)) nav.scrollTop = cur.offsetTop - nav.clientHeight / 2;
   navFor = page + k;
@@ -2073,8 +2077,6 @@ function fitSection(boxes, r) {
   let isSlim = false; try { isSlim = localStorage.getItem('daleel-slim') === '1'; } catch {}
   setSlim(isSlim);
   let rest; slim.addEventListener('click', () => { app.classList.add('folding'); clearTimeout(rest); rest = setTimeout(() => app.classList.remove('folding'), 480); setSlim(isSlim = !isSlim); try { localStorage.setItem('daleel-slim', isSlim ? '1' : '0'); } catch {} });
-  // العلامة تتبع عرض القائمة من shell.css، ويعاد قياسها إذا ظهرت القائمة بعد إخفاء
-  new ResizeObserver(() => { if (!app.classList.contains('folding')) navAt = glide(nav, nav.querySelector('[aria-current=page]')); }).observe(nav);
 
   const draw0 = drawNav;
   drawNav = () => {

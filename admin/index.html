@@ -565,7 +565,7 @@ html:has(#app:not([hidden])){background:var(--deep) var(--frame) fixed}html:has(
 .folding .side nav .count{animation:fade .24s .16s both}
 .slim .side nav .count{position:absolute;top:2px;left:-3px;min-width:18px!important;padding:0 5px;font-size:10.5px;line-height:17px;background:#8f85f0;color:#fff}.slim .side nav .count:not(.h4){display:none}.slim .side nav .count.h4{background:#ffd98a;color:#4a3300}
 }
-.tip{position:fixed;z-index:70;right:calc(var(--at) + 6px);translate:0 -50%;padding:7px 18px;border-radius:99px;background:#23253a;color:#fff;font-size:14px;white-space:nowrap;pointer-events:none;box-shadow:0 14px 34px -10px #000a;animation:tip .2s var(--spring)}@keyframes tip{from{opacity:0;transform:translateX(12px)}}
+.tip{position:fixed;z-index:70;right:calc(var(--at) + 6px);translate:0 -50%;padding:7px 18px;border-radius:99px;background:#23253a;color:#fff;font-size:14px;white-space:nowrap;pointer-events:none;box-shadow:0 14px 34px -10px #000a;animation:tip .2s var(--spring);transition:top .2s var(--spring)}@keyframes tip{from{opacity:0;transform:translateX(12px)}}
 /* الشريط العلوي: كل زر قرص مرفوع، والمكان الحالي في كبسولة */
 .top{padding:12px 28px;gap:12px}
 .top .btn.icon,.where,.find{background:var(--face);box-shadow:var(--up)!important;color:var(--text)}.top .btn.icon svg{width:19px;height:19px}
@@ -930,6 +930,11 @@ function glide(box, on, was) {
   const a = on.getBoundingClientRect(), b = g.getBoundingClientRect(); at.x = Math.round(a.left - b.left); at.y = Math.round(a.top - b.top); // القياس من الشاشة نفسها، فلا يزيحه شريط التمرير
   g.style.transform = `translate(${at.x}px,${at.y}px)`;
   if (was && !still.matches && (was.x !== at.x || was.y !== at.y)) g.animate([{ transform: `translate(${was.x}px,${was.y}px)`, width: was.w + 'px', height: was.h + 'px' }, { transform: `translate(${at.x}px,${at.y}px)`, width: at.w + 'px', height: at.h + 'px' }], { duration: 460, easing: 'cubic-bezier(.22,1.12,.36,1)' });
+  // إن تغيّر عرض الصفحة أو الأعداد تبقى العلامة تحت المختار
+  let ox = on.offsetLeft, oy = on.offsetTop; box.eye?.disconnect(); box.eye = new ResizeObserver(() => {
+    if (!on.offsetWidth) return; at.x += on.offsetLeft - ox; at.y += on.offsetTop - oy; ox = on.offsetLeft; oy = on.offsetTop; at.w = on.offsetWidth; at.h = on.offsetHeight;
+    g.style.cssText = `width:${at.w}px;height:${at.h}px;transform:translate(${at.x}px,${at.y}px)`;
+  }); for (const n of [box, ...box.querySelectorAll('button')]) box.eye.observe(n);
   return at;
 }
 // العنصر الباقي ينزلق إلى مكانه الجديد، والجديد وحده يظهر بهدوء، فلا يرتعش ما لم يتغير
@@ -2317,11 +2322,13 @@ function lineIdeas(area, k, key) {
   };
 
   // القائمة المطوية تقول الاسم بجانب المؤشر
-  let tip = null; const hush = () => { tip?.remove(); tip = null; };
+  let tip = null, of = null, bye; const hush = () => { clearTimeout(bye); tip?.remove(); tip = of = null; };
   const tell = e => {
-    const n = e.target.closest?.('#nav a, #nav .grp, #out'); hush(); if (!n || !app.classList.contains('slim') || innerWidth < 941) return;
-    const b = n.getBoundingClientRect(); tip = el('div', { className: 'tip', 'aria-hidden': 'true' }, n.querySelector('span').textContent);
-    tip.style.top = b.top + b.height / 2 + 'px'; tip.style.setProperty('--at', document.documentElement.clientWidth - b.left + 'px'); document.body.append(tip);
+    const n = e.target.closest?.('#nav a, #nav .grp, #out'); if (!app.classList.contains('slim') || innerWidth < 941) return hush();
+    // المربع نفسه ينتقل بين الأسماء، ولا يختفي في الفراغ الصغير بينها
+    clearTimeout(bye); if (!n) { bye = setTimeout(hush, 140); return; } if (n === of && tip) return;
+    const b = n.getBoundingClientRect(); of = n; if (!tip) document.body.append(tip = el('div', { className: 'tip', 'aria-hidden': 'true' }));
+    tip.textContent = n.querySelector('span').textContent; tip.style.top = b.top + b.height / 2 + 'px'; tip.style.setProperty('--at', document.documentElement.clientWidth - b.left + 'px');
   };
   for (const t of ['pointerover', 'focusin']) document.querySelector('.side').addEventListener(t, tell);
   for (const t of ['pointerleave', 'focusout', 'click']) document.querySelector('.side').addEventListener(t, hush);

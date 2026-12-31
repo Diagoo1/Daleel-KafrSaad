@@ -587,7 +587,7 @@ const icon = (name, label, click, cls = 'ghost small') => btn('', name, click, '
 const safe = u => /^https?:\/\//i.test(u || '') ? u : '';
 const num = n => Number(n || 0).toLocaleString('en');
 const LANG = 'ar-EG-u-nu-latn';
-const day = v => new Date(v).toLocaleDateString(LANG, { day: 'numeric', month: 'long', year: 'numeric' });
+const day = v => new Date(v).toLocaleDateString(LANG, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Cairo' });
 function ago(v) {
   const s = (new Date(v) - Date.now()) / 1000, f = new Intl.RelativeTimeFormat(LANG, { numeric: 'auto' }), a = Math.abs(s);
   return s > 0 || a < 60 ? 'الآن' : a < 3600 ? f.format(Math.round(s / 60), 'minute') : a < 86400 ? f.format(Math.round(s / 3600), 'hour') : a < 7 * 86400 ? f.format(Math.round(s / 86400), 'day') : day(v);
@@ -709,7 +709,7 @@ const SECTIONS = {
     ['owner_id','صاحب الصفحة (اختر حسابه ليتمكن من إدارتها)','profile'],
     ['status','الحالة','select',1,{approved:'ظاهر في التطبيق',pending:'بانتظار موافقتك',hidden:'مخفي'}], ['is_verified','نجمة التوثيق','bool'], ['is_featured','مميز ويظهر أولًا','bool'] ] },
   offers: { t:'العروض', one:'عرض', name:'title', pic:'cover_url', sub:r=>[r.provider_name, r.new_price, r.valid_until], f:[
-    ['title','العرض',,1], ['provider_id','النشاط (يظهر العرض في قسمه)','provider'], ['provider_name','صاحب العرض',,1], PHONE, WA, ['old_price','السعر قبل الخصم'], ['new_price','السعر بعد الخصم'], ['discount_badge','شارة الخصم (تظهر الشارة على صورة العرض عند تفعيلها وكتابة النسبة)','sale'], ['discount_style','شكل شارة الخصم','patch'], ['valid_until','سارٍ حتى'],
+    ['title','العرض',,1], ['provider_id','النشاط (يظهر العرض في قسمه)','provider'], ['provider_name','صاحب العرض',,1], PHONE, WA, ['old_price','السعر قبل الخصم'], ['new_price','السعر بعد الخصم'], ['discount_badge','شارة الخصم (تظهر الشارة على صورة العرض عند تفعيلها وكتابة النسبة)','sale'], ['discount_style','شكل شارة الخصم','patch'], ['ends_at','آخر يوم للعرض (يختفي وحده بعده، ويبقى بلا نهاية إذا تُرك فارغًا)','dayEnd'],
     ['description','التفاصيل','long'], ['card_url','صورة البطاقة (عرضها ضعف ارتفاعها، 1200 × 600. تظهر في قائمة العروض)','image',0,2], ['cover_url','صورة العرض (بأي مقاس. تظهر كاملة داخل العرض)','image'], ON ] },
   jobs: { t:'الوظائف', one:'وظيفة', name:'title', sub:r=>[r.type, r.employer, r.salary], f:[
     ['type','النوع','select',1,{'وظيفة شاغرة':'وظيفة شاغرة','باحث عن عمل':'باحث عن عمل'}], ['title','المسمى',,1], ['employer','الجهة أو الاسم',,1], PHONE, AREA, ['salary','الراتب'], ['shift','الدوام'], ['details','التفاصيل','long'], ['ends_at','آخر يوم للظهور (المدة المعتادة لنوعه إذا تُرك فارغًا)','dayEnd'], ON ] },
@@ -1164,6 +1164,29 @@ function sheet(k) {
 }
 // الافتتاح: «قريبًا» بلا موعد، ثم عدّ تنازلي، ثم «تم الافتتاح» متى حان الموعد
 const isOpening = r => /افتتاح/.test(r.type || ''), opened = r => !!r.starts_at && new Date(r.starts_at) <= new Date();
+// دعوة صاحب الصفحة إلى إدارتها: رسالة واتساب جاهزة يرسلها المدير بنفسه، والربط يبقى بيده وحده
+let invited = {}; try { invited = JSON.parse(localStorage.getItem('daleel-invited') || '{}'); } catch {} // shortcut: محفوظ على هذا الجهاز فقط، يُنقل إلى قاعدة البيانات إذا شارك الفريق في الدعوات
+const invitePhone = r => [r.whatsapp, r.phone].map(x => latin(x || '').replace(/[^\d]/g, '').replace(/^(00)?20(?=1\d{9}$)/, '0')).find(x => /^01\d{9}$/.test(x));
+const inviteText = r => `السلام عليكم ورحمة الله،
+معكم إدارة تطبيق «دليل كفر سعد البلد».
+
+صفحة «${r.name}» ظاهرة لأهل البلد في التطبيق:
+https://diagoo1.github.io/Daleel-KafrSaad/p/?${r.id}
+
+ويمكنكم إدارتها بأنفسكم مجانًا: تعديل المواعيد والأسعار، ونشر العروض، والرد على تقييمات الناس.
+1. حمّلوا التطبيق: https://diagoo1.github.io/Daleel-KafrSaad/app/
+2. أنشئوا حسابًا من صفحة «حسابي».
+3. أرسلوا إلينا هنا الاسم الذي سجلتم به، ولا ترسلوا كلمة المرور إلى أحد.
+
+وبعدها نربط الصفحة بحسابكم. وإن كان في بيانات الصفحة خطأ فأخبرونا لنصححه.`;
+function invite(r) {
+  const at = invited[r.id], text = el('textarea', { value: inviteText(r), rows: 12, 'aria-label': 'نص الدعوة' });
+  const d = modal(h2('دعوة صاحب الصفحة'), el('p', { className: 'hint' }, at ? `فتحت له الدعوة ${ago(at)}. يمكنك إرسالها مرة أخرى.` : 'تُفتح الرسالة في واتساب جاهزة، ولا تُرسل إلا بضغطك هناك.'), el('div', { className: 'f' }, text),
+    el('div', { className: 'bar' }, btn('فتح واتساب', 'wa', () => {
+      open(`https://wa.me/2${invitePhone(r)}?text=${encodeURIComponent(text.value)}`, '_blank', 'noopener');
+      invited[r.id] = new Date().toISOString(); try { localStorage.setItem('daleel-invited', JSON.stringify(invited)); } catch {} d.close(); if (!editing) redraw();
+    }, 'main'), btn('رجوع', '', () => d.close())));
+}
 function acts(k, r, wide) {
   const s = SECTIONS[k], out = [], more = [];
   if (WAITS.includes(k) && waits(r)) { const b = (t, i, f, c) => wide ? btn(t, i, f, c) : icon(i, t, f, c + ' small'); out.push(b('موافقة', 'check', () => save(k, r.id, approve(k), 'تمت الموافقة، وظهر للجمهور'), 'good'), b('رفض', 'x', () => reject(k, r), 'bad')); }
@@ -1173,6 +1196,7 @@ function acts(k, r, wide) {
     if (!opened(r)) more.push(['تم الافتتاح', 'check', () => save(k, r.id, { starts_at: new Date().toISOString() }, 'ظهرت علامة «تم الافتتاح» للناس')]);
     if (r.starts_at) more.push(['إعادته إلى «قريبًا»', 'clock', () => save(k, r.id, { starts_at: null }, 'يظهر الآن «قريبًا»')]);
   }
+  if (k === 'providers' && r.status === 'approved' && !r.owner_id && invitePhone(r)) more.push(['دعوة صاحب الصفحة', 'wa', () => invite(r)]);
   if (k === 'providers' && team && r.status === 'approved') more.push([r.is_verified ? 'سحب نجمة التوثيق' : 'منح نجمة التوثيق', 'seal', () => verify(r)]);
   if (k === 'provider_reviews' && r.reply) more.push(['حذف رد صاحب النشاط', 'chat', async () => { if (!await ask('هل تريد حذف رد صاحب النشاط؟', r.reply.body, 'حذف الرد')) return; const { data: out, error } = await db.from('review_replies').delete().eq('review_id', r.id).select('review_id'); toast(error || !out.length ? 'تعذّر الحذف' : 'تم حذف الرد'); load(k); }, 'bad']);
   if (k === 'service_requests') { const on = trusted.includes(r.user_id); more.push([on ? 'مراجعة طلبات صاحبه أولًا' : 'نشر طلبات صاحبه دون مراجعة', on ? 'list' : 'check', async () => { const { error } = await db.rpc('trust_person', { p_user: r.user_id, p_on: !on }); toast(error ? 'تعذّر إتمام الطلب' : on ? 'ستُراجَع طلباته قبل نشرها' : 'ستُنشر طلباته دون مراجعة'); load(); }]); }
@@ -1256,8 +1280,8 @@ const same = key => r => r[key] || '';
 const blood = r => r.blood_type ? `\u200e${r.blood_type}\u200e` : ''; // العلامة بعد الحرف داخل سطر عربي
 const FACETS = {
   providers: [['cat', 'القسم', catName], ['area', 'المنطقة', same('area')], ['lacks', 'ما ينقصه', r => [...gapsOf(r), ...(noLogo(r) ? ['logo'] : [])].map(g => GAPS[g][1])], ['star', 'نجمة التوثيق', yes(r => r.is_verified, 'موثّق', 'غير موثّق')], ['top', 'التمييز', yes(r => r.is_featured, 'مميز', 'غير مميز')],
-    ['own', 'صاحب الصفحة', yes(r => r.owner_id, 'مرتبطة بصاحبها', 'غير مرتبطة')], ['send', 'التوصيل', yes(r => r.has_delivery, 'يتوفر توصيل', 'بلا توصيل')], ['rate', 'التقييم', r => !r.reviews_count ? 'بلا تقييم' : r.rating >= 4.5 ? '4.5 فأكثر' : r.rating >= 3 ? 'من 3 إلى 4.4' : 'أقل من 3']],
-  offers: [['shop', 'صاحب العرض', same('provider_name')], ['cat', 'القسم', same('category_name')]],
+    ['own', 'صاحب الصفحة', yes(r => r.owner_id, 'مرتبطة بصاحبها', 'غير مرتبطة')], ['ask', 'دعوة صاحبها', r => r.owner_id || !invitePhone(r) ? '' : invited[r.id] ? 'أُرسلت إليه دعوة' : 'لم يُدعَ بعد'], ['send', 'التوصيل', yes(r => r.has_delivery, 'يتوفر توصيل', 'بلا توصيل')], ['rate', 'التقييم', r => !r.reviews_count ? 'بلا تقييم' : r.rating >= 4.5 ? '4.5 فأكثر' : r.rating >= 3 ? 'من 3 إلى 4.4' : 'أقل من 3']],
+  offers: [['shop', 'صاحب العرض', same('provider_name')], ['cat', 'القسم', same('category_name')], ['ends', 'المدة', ends]],
   jobs: [['type', 'النوع', same('type')], ['area', 'المنطقة', same('area')], ['ends', 'المدة', ends]],
   town_events: [['type', 'النوع', same('type')], ['time', 'الموعد', r => !r.starts_at ? 'بلا موعد محدد' : new Date(r.starts_at) > new Date() ? 'لم يحن بعد' : 'مضى']],
   town_news: [['type', 'التصنيف', same('category')]],
@@ -1825,6 +1849,7 @@ function editor(k, r, { back = '#/c/' + k, how, fresh } = {}) {
   for (const [key, label, type = 'text', must, opts] of s.f) {
     if (!settings && NEW_FIELDS.includes(key)) continue;
     if (key === 'ends_at' && k !== 'banners' && !lifetimes) continue;
+    if (key === 'ends_at' && k === 'offers' && !(data[k]?.length && key in data[k][0])) continue;
     // أعمدة لم تُضف إلى قاعدة البيانات بعد: لا تظهر، فلا يتعطل الحفظ
     if (k === 'town_contacts' && data[k]?.length && !(key in data[k][0])) continue;
     if (type === 'many' && r?.category_id !== 'teachers') continue;
@@ -1856,7 +1881,7 @@ function editor(k, r, { back = '#/c/' + k, how, fresh } = {}) {
     else if (type === 'area') { const list = AREAS.map(a => [a, a]); if (old && old !== 'كفر سعد البلد' && !AREAS.includes(old)) list.push([old, old]); input = combo(id, list, old === 'كفر سعد البلد' ? null : old, 'غير محددة'); }
     else if (type === 'select') { const list = Object.entries(opts); if (old && !list.some(o => o[0] === old)) list.push([old, old]); input = key === 'gender' ? combo(id, list, old, 'لم يُحدَّد', true) : combo(id, list, old || list[0][0], '', true); }
     else if (type === 'moment') input = el('input', { id, type: 'datetime-local', value: old ? cairo(old) : '' });
-    else if (['date', 'day', 'dayEnd'].includes(type)) input = el('input', { id, type: 'date', value: !old ? '' : type === 'date' ? old : new Date(old).toLocaleDateString('en-CA') });
+    else if (['date', 'day', 'dayEnd'].includes(type)) input = el('input', { id, type: 'date', value: !old ? '' : type === 'date' ? old : cairo(old).slice(0, 10) });
     else input = el('input', { id, type: type === 'number' ? 'number' : 'text', step: 'any', min: type === 'number' ? 0 : undefined, inputMode: type === 'phone' || type === 'wa' ? 'tel' : type === 'url' ? 'url' : undefined, dir: ['phone', 'wa', 'url', 'place'].includes(type) ? 'ltr' : 'auto',
       value: type === 'place' ? (r && placed(r) ? `${r.lat}, ${r.lng}` : '') : old ?? (key === 'sort_order' ? (data[k] || []).length + 1 : '') });
     if (type === 'place') { extra = el('a', { className: 'hint', target: '_blank', rel: 'noopener', hidden: true }, 'عرض المكان على الخريطة'); const see = () => { const p = place(input.value); extra.hidden = !p; if (p) extra.href = `https://www.google.com/maps?q=${p.lat},${p.lng}`; }; input.addEventListener('input', see); see(); }
@@ -1882,8 +1907,8 @@ function editor(k, r, { back = '#/c/' + k, how, fresh } = {}) {
       else if (type === 'date') out[key] = v || null;
       else if (type === 'number') { if (v !== '' && !(Number(v) >= 0)) throw Error('اكتب رقمًا صحيحًا'); out[key] = v === '' ? 0 : Number(v); }
       else if (type === 'moment') { if (!v && input.dataset.how === 'date') throw Error('اختر يوم الافتتاح وساعته'); out[key] = v ? fromCairo(v) : null; }
-      else if (type === 'day') out[key] = v ? new Date(v + 'T00:00:00').toISOString() : null;
-      else if (type === 'dayEnd') { out[key] = v ? new Date(v + 'T23:59:59').toISOString() : null; if (v && out.starts_at && out.starts_at > out[key]) throw Error('يجب أن يكون آخر يوم بعد تاريخ البداية'); }
+      else if (type === 'day') out[key] = v ? fromCairo(v + 'T00:00') : null;
+      else if (type === 'dayEnd') { out[key] = v ? fromCairo(v + 'T23:59') : null; if (v && out.starts_at && out.starts_at > out[key]) throw Error('يجب أن يكون آخر يوم بعد تاريخ البداية'); }
       else if (['provider', 'profile', 'categoryOrNone', 'patch'].includes(type)) out[key] = v || null;
       else if (type === 'phone') out[key] = latin(v);
       else if (type === 'wa') { const w = (latin(v) || out.phone || '').replace(/[^\d]/g, ''); out[key] = /^01\d{9}$/.test(w) ? '2' + w : w; }

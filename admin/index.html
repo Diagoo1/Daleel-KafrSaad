@@ -884,7 +884,7 @@ async function load(only) {
     const [g, e, a, b, w, t, l, s, tp, er, ms, vr, bk, lt] = await Promise.all([one('games'),
       db.from('provider_edits').select('*,page:providers(*)').eq('state', 'pending').order('created_at'),
       db.from('ad_requests').select('*,page:providers(name,cover_url),who:profiles(full_name,phone)').eq('state', 'pending').order('created_at'),
-      db.from('content_reports').select('*').eq('state', 'pending').order('created_at'), db.from('blocked_words').select('word').order('word'),
+      db.from('content_reports').select('*').eq('state', 'pending').order('created_at'), everyWord(),
       db.from('team_members').select('*').order('created_at'), db.from('team_log').select('*').order('created_at', { ascending: false }).limit(100), one('trust'),
       db.from('trusted_people').select('user_id'), db.from('app_errors').select('*').order('last_at', { ascending: false }).limit(300),
       db.from('missed_searches').select('*').order('times', { ascending: false }).order('last_at', { ascending: false }).limit(1000),
@@ -931,6 +931,34 @@ async function ban(r) {
 const SEX = { m: 'ذكر', f: 'أنثى' };
 // البريد هو ما يدخل به صاحبه، فله خطوتان: كتابته، ثم مراجعة القديم والجديد
 const mailNow = t => el('p', { className: 'mails' }, el('span', { className: 'hint' }, 'البريد الحالي'), el('bdi', { dir: 'ltr' }, t));
+// قائمة الكلمات أطول مما ترسله القاعدة في مرة واحدة
+async function everyWord() {
+  const all = [];
+  for (let at = 0; ; at += 1000) {
+    const r = await db.from('blocked_words').select('word').order('word').range(at, at + 999);
+    if (r.error) return { data: all, error: r.error };
+    all.push(...r.data); if (r.data.length < 1000) return { data: all, error: null };
+  }
+}
+// قصص هذا الحساب: ما بلغه، وقرار المدير فيه
+async function storyForm(r) {
+  const { data: x, error } = await db.rpc('admin_story_trust', { p_user: r.id });
+  if (error || !x) return toast('تعذّر فتح هذه الخطوة. حاول مجددًا.');
+  const WHY = { hand: 'تظهر قصصه مباشرة، بقرار منك.', star: 'تظهر قصصه مباشرة، لأن له صفحة موثّقة.', known: 'تظهر قصصه مباشرة، لأنه حساب معروف.' };
+  const row = (i, t, v, ok) => el('div', { className: 'item' }, chip(ok ? 'h2' : 'h3', i), el('div', {}, el('b', {}, t)), el('span', { className: 'count' }, v));
+  const pick = el('select', { id: 'storyState' }, [['auto', 'حسب القواعد في الإعدادات'], ['always', 'نشر مباشر دائمًا'], ['never', 'مراجعة دائمًا']].map(([v, t]) => el('option', { value: v, selected: v === x.state }, t)));
+  const bad = el('p', { className: 'err', role: 'alert' });
+  const d = modal(el('form', { on: { async submit(e) {
+    e.preventDefault(); bad.textContent = '';
+    const { error } = await db.rpc('admin_story_trust', { p_user: r.id, p_state: pick.value });
+    if (error) return void (bad.textContent = error.code === 'P0001' ? error.message : 'تعذّر الحفظ. حاول مجددًا.');
+    d.close(); toast('تم الحفظ');
+  } } }, h2('قصص ' + (r.full_name || 'بدون اسم')), el('p', { className: 'hint' }, WHY[x.why] || 'تنتظر قصصه موافقتك.'),
+    row('seal', 'صفحة موثّقة', x.star ? 'نعم' : 'لا', x.star), row('check', 'منشورات مقبولة', `${num(x.posts)} من ${num(x.need.posts)}`, x.posts >= x.need.posts),
+    row('clock', 'أيام فتح التطبيق', `${num(x.days)} من ${num(x.need.days)}`, x.days >= x.need.days), row('heart', 'تفاعلاته', `${num(x.acts)} من ${num(x.need.acts)}`, x.acts >= x.need.acts),
+    x.refused && el('p', { className: 'hint' }, 'رُفضت له قصة أو سُجّل عليه لفظ غير لائق خلال آخر 30 يومًا.'),
+    el('div', { className: 'f', style: 'margin-top:14px' }, el('label', { htmlFor: 'storyState' }, 'نشر قصصه'), pick, bad), el('div', { className: 'bar' }, el('button', { className: 'btn main' }, 'حفظ'), btn('رجوع', '', () => d.close()))));
+}
 async function emailForm(r) {
   const [kind, last] = await Promise.all([db.rpc('admin_login_kind', { p_user: r.id }), db.from('account_log').select('*').eq('user_id', r.id).order('created_at', { ascending: false }).limit(1)]);
   if (kind.error) return toast('تعذّر فتح هذه الخطوة. حاول مجددًا.');
@@ -1149,7 +1177,7 @@ function acts(k, r, wide) {
   if (k === 'provider_reviews' && r.reply) more.push(['حذف رد صاحب النشاط', 'chat', async () => { if (!await ask('هل تريد حذف رد صاحب النشاط؟', r.reply.body, 'حذف الرد')) return; const { data: out, error } = await db.from('review_replies').delete().eq('review_id', r.id).select('review_id'); toast(error || !out.length ? 'تعذّر الحذف' : 'تم حذف الرد'); load(k); }, 'bad']);
   if (k === 'service_requests') { const on = trusted.includes(r.user_id); more.push([on ? 'مراجعة طلبات صاحبه أولًا' : 'نشر طلبات صاحبه دون مراجعة', on ? 'list' : 'check', async () => { const { error } = await db.rpc('trust_person', { p_user: r.user_id, p_on: !on }); toast(error ? 'تعذّر إتمام الطلب' : on ? 'ستُراجَع طلباته قبل نشرها' : 'ستُنشر طلباته دون مراجعة'); load(); }]); }
   if (!s.noAdd) more.push(['إنشاء نسخة', 'plus', () => go(`#/c/${k}/new/${r.id}`)]);
-  if (k === 'profiles' && r.role !== 'admin') { if (team) more.push([team.some(m => m.user_id === r.id) ? 'تعديل الصلاحيات' : 'ضم إلى الفريق', 'team', () => memberForm(r)]); more.push(['تغيير البريد', 'edit', () => emailForm(r)]); more.push([r.is_banned ? 'إعادة تفعيل الحساب' : 'إيقاف الحساب', 'ban', () => ban(r), r.is_banned ? '' : 'bad']); if (r.is_banned) more.push(['حذف الحساب', 'trash', () => eraseForm(r), 'bad']); }
+  if (k === 'profiles' && r.role !== 'admin') { if (team) more.push([team.some(m => m.user_id === r.id) ? 'تعديل الصلاحيات' : 'ضم إلى الفريق', 'team', () => memberForm(r)]); more.push(['نشر القصص', 'check', () => storyForm(r)], ['تغيير البريد', 'edit', () => emailForm(r)]); more.push([r.is_banned ? 'إعادة تفعيل الحساب' : 'إيقاف الحساب', 'ban', () => ban(r), r.is_banned ? '' : 'bad']); if (r.is_banned) more.push(['حذف الحساب', 'trash', () => eraseForm(r), 'bad']); }
   if (!s.noDelete) more.push(['حذف', 'trash', () => drop(k, [r]), 'bad']);
   if (more.length) out.push(icon('more', 'خيارات أخرى', e => pop(e.currentTarget, more)));
   return out;
@@ -2067,9 +2095,9 @@ function drawSettings() {
   const show = on => { clearTimeout(veilTimer); guard.classList.toggle('seen', on); eye.replaceChildren(ic(on ? 'hide' : 'eye'), el('span', {}, on ? 'حجب الكلمات' : 'إظهار الكلمات')); if (on) veilTimer = setTimeout(() => show(false), 20000); };
   const eye = btn('إظهار الكلمات', 'eye', () => show(!guard.classList.contains('seen')), 'eye');
   const paint = () => {
-    const q = plainText(typed.value).trim(), all = [...added, ...words], hits = all.filter(w => plainText(w).includes(q));
-    chips.replaceChildren(...(hits.length ? hits.map(w => { const word = el('i', { title: 'اضغط لقراءتها', on: { click() { word.classList.add('show'); setTimeout(() => word.classList.remove('show'), 2500); } } }, w); return el('span', { className: gone.has(w) ? 'gone' : added.has(w) ? 'new' : '' }, word, el('button', { type: 'button', title: gone.has(w) ? 'تراجع عن الحذف' : 'حذف', 'aria-label': gone.has(w) ? 'تراجع عن الحذف' : 'حذف', on: { click() { if (added.has(w)) added.delete(w); else gone.has(w) ? gone.delete(w) : gone.add(w); touch(); paint(); } } }, ic(gone.has(w) ? 'refresh' : 'x'))); }) : [el('p', { className: 'hint' }, 'ليست في القائمة. اضغط «إضافة» لمنعها.')]));
-    tally.replaceChildren(el('span', {}, 'الإجمالي: ' + num(all.length)), ...(added.size ? [el('span', {}, 'ستُضاف: ' + num(added.size))] : []), ...(gone.size ? [el('span', {}, 'ستُحذف: ' + num(gone.size))] : []));
+    const q = plainText(typed.value).trim(), all = [...added, ...words], hits = all.filter(w => plainText(w).includes(q)), shown = hits.slice(0, 200);
+    chips.replaceChildren(...(hits.length ? shown.map(w => { const word = el('i', { title: 'اضغط لقراءتها', on: { click() { word.classList.add('show'); setTimeout(() => word.classList.remove('show'), 2500); } } }, w); return el('span', { className: gone.has(w) ? 'gone' : added.has(w) ? 'new' : '' }, word, el('button', { type: 'button', title: gone.has(w) ? 'تراجع عن الحذف' : 'حذف', 'aria-label': gone.has(w) ? 'تراجع عن الحذف' : 'حذف', on: { click() { if (added.has(w)) added.delete(w); else gone.has(w) ? gone.delete(w) : gone.add(w); touch(); paint(); } } }, ic(gone.has(w) ? 'refresh' : 'x'))); }) : [el('p', { className: 'hint' }, 'ليست في القائمة. اضغط «إضافة» لمنعها.')]));
+    tally.replaceChildren(el('span', {}, 'الإجمالي: ' + num(all.length)), ...(hits.length > shown.length ? [el('span', {}, 'يظهر منها ' + num(shown.length) + '، وابحث لترى غيرها')] : []), ...(added.size ? [el('span', {}, 'ستُضاف: ' + num(added.size))] : []), ...(gone.size ? [el('span', {}, 'ستُحذف: ' + num(gone.size))] : []));
   };
   // كلمة واحدة، أو عدة كلمات تفصل بينها فاصلة؛ والمتشابه في الكتابة يُحسب مرة واحدة
   const add = () => {
@@ -2080,7 +2108,7 @@ function drawSettings() {
     typed.value = ''; touch(); paint(); typed.focus(); if (list.length > 1) toast('الكلمات الجاهزة للحفظ: ' + num(n));
   };
   typed.addEventListener('input', e => { e.stopPropagation(); paint(); }); typed.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
-  const guard = el('section', { className: 'card pad guard' }, h2('الكلمات الممنوعة'), el('p', { className: 'hint' }, 'لا يُقبل أي تعليق أو منشور يحتوي على إحدى هذه الكلمات. لإضافة عدة كلمات معًا افصل بينها بفاصلة. تبقى الكلمات محجوبة عمّن بجانبك: اضغط على كلمة لتقرأها وحدها، أو أظهرها كلها لعشرين ثانية.'),
+  const guard = el('section', { className: 'card pad guard' }, h2('الكلمات الممنوعة'), el('p', { className: 'hint' }, 'لا يُقبل أي تعليق أو منشور يحتوي على إحدى هذه الكلمات، ويصلك إشعار بكل نص مرفوض، وتقرؤه في «المخالفات». لإضافة عدة كلمات معًا افصل بينها بفاصلة. تبقى الكلمات محجوبة عمّن بجانبك: اضغط على كلمة لتقرأها وحدها، أو أظهرها كلها لعشرين ثانية.'),
     el('div', { className: 'row' }, el('div', { className: 'searchbox' }, ic('search'), typed), btn('إضافة', 'plus', add, 'main'), eye), chips, tally);
   const put = async (key, value) => { const { data: out, error } = await db.from('app_settings').update({ value }).eq('key', key).select('key'); return !error && out.length > 0; };
   let busy = false;
@@ -2110,6 +2138,10 @@ function drawSettings() {
     el('div', { className: 'stack' },
       el('section', { className: 'card pad' }, h2('نجمة التوثيق والعروض المباشرة'), el('p', { className: 'hint' }, 'تحصل الصفحة على النجمة منك، أو تلقائيًا عند بلوغ التقييمات والقلوب معًا. وتظهر عروض الصفحة الموثّقة مباشرة عند بلوغ عدد المنشورات أو القلوب.'),
         el('div', { className: 'form' }, n('stars', 'النجمة: عدد تقييمات 5 نجوم', 150, 'star'), n('likes', 'النجمة: عدد القلوب', 100, 'heart'), n('posts', 'العرض المباشر: عدد المنشورات', 10, 'offer'), n('post_likes', 'العرض المباشر: أو عدد القلوب', 50, 'heart'))),
+      el('section', { className: 'card pad' }, h2('القصص المباشرة'), el('p', { className: 'hint' }, 'من يستحقها تظهر قصته فورًا دون موافقتك. القصة المرفوضة أو اللفظ غير اللائق يعيدان صاحبهما إلى المراجعة 30 يومًا. ولتحديد حساب بعينه افتح قائمته في «المستخدمون».'),
+        tog('لأصحاب الصفحات الموثّقة', 'من ترتبط بحسابه صفحة عليها نجمة التوثيق.', settings.stories_star !== false, on => ({ ...next, stories_star: on }), 'h4', 'seal'),
+        tog('للحسابات المعروفة', 'من بلغ الأعداد الثلاثة التالية معًا.', settings.stories_known !== false, on => ({ ...next, stories_known: on }), 'h2', 'user'),
+        el('div', { className: 'form' }, n('story_posts', 'منشورات وافقت عليها', 3, 'check'), n('story_days', 'أيام فتح التطبيق خلال 30 يومًا', 7, 'clock'), n('story_acts', 'تفاعلاته: تقييم أو قلب أو رد', 5, 'heart'))),
       el('section', { className: 'card pad' }, h2('الثقة والإنذارات'), el('p', { className: 'hint' }, 'بعد عدد من الطلبات التي وافقت عليها تُنشر طلبات صاحبها مباشرة، ويعود إلى المراجعة عند رفض طلب أو بلاغ صحيح. ويتوقف النشر مؤقتًا من حساب من تكررت ألفاظه غير اللائقة.'),
         el('div', { className: 'form' }, n('requests', 'طلبات الخدمة قبل النشر المباشر', 3, 'check'), n('strikes', 'الإنذارات قبل إيقاف النشر', 3, 'warn'), n('mute_days', 'مدة إيقاف النشر بالأيام', 1, 'timer'))),
       el('section', { className: 'card pad' }, h2('الصور المحفوظة'), room, btn('عرض الصور وأصحابها', 'images', storeroom)), release)), spans || '', guard,

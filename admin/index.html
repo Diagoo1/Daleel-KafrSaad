@@ -756,6 +756,8 @@ input:not([type=checkbox],[type=radio],[type=file]),select{border-radius:99px}te
 #main .bar:not(.drive .bar,.review .bar){display:flex;flex-wrap:wrap;justify-content:flex-start;gap:12px;margin-top:24px}#main .bar:not(.drive .bar,.review .bar)>.btn{min-height:46px;min-width:150px;justify-content:center}#main .bar:not(.drive .bar,.review .bar):has(>.btn~.btn)>.btn{flex:1 1 0;max-width:240px}
 @media(max-width:1180px){#main .bar:not(.drive .bar,.review .bar):has(>.btn~.btn)>.btn{max-width:none}}@media(max-width:700px){#main .bar:not(.drive .bar,.review .bar)>.btn{flex:1 1 0;min-width:0}}
 .review .bar .btn{flex:1 1 0!important}
+/* ثلاثة أزرار لا يتسع لها عرض الهاتف في سطر */
+@media(max-width:700px){.gapform .bar>.btn{padding-inline:10px!important;max-width:none!important}.gapform .bar>.btn:first-child:nth-last-child(3){flex-basis:100%!important}}
 th button:hover{background:color-mix(in srgb,var(--accent) 20%,transparent)}
 /* مكان الأيقونة ثابت يمينًا مهما كان اتجاه المكتوب (أرقام أو خانة فارغة) */
 .in-ic :is(input,select,textarea):not([type=checkbox]){padding-right:46px;padding-left:17px}.in-ic .combo input{padding-left:40px}.in-ic:has(.steps) input{padding-left:92px}input[dir=auto],textarea[dir=auto]{text-align:right}
@@ -1423,12 +1425,14 @@ https://diagoo1.github.io/Daleel-KafrSaad/p/?${r.id}
 3. أرسلوا إلينا هنا الاسم الذي سجلتم به، ولا ترسلوا كلمة المرور إلى أحد.
 
 وبعدها نربط الصفحة بحسابكم. وإن كان في بيانات الصفحة خطأ فأخبرونا لنصححه.`;
-function invite(r) {
-  const at = invited[r.id], text = el('textarea', { value: inviteText(r), rows: 12, 'aria-label': 'نص الدعوة' });
-  const d = modal(h2('دعوة صاحب الصفحة'), el('p', { className: 'hint' }, at ? `فتحت له الدعوة ${ago(at)}. يمكنك إرسالها مرة أخرى.` : 'تُفتح الرسالة في واتساب جاهزة، ولا تُرسل إلا بضغطك هناك.'), el('div', { className: 'f' }, text),
+const invite = r => waLetter(r, 'دعوة صاحب الصفحة', inviteText(r), invited, 'daleel-invited', 'فتحت له الدعوة', () => { if (!editing) redraw(); });
+// رسالة جاهزة تُفتح في واتساب، ويُحفظ وقت فتحها
+function waLetter(r, title, body, sent, key, was, then) {
+  const at = sent[r.id], text = el('textarea', { value: body, rows: 12, 'aria-label': 'نص الرسالة' });
+  const d = modal(h2(title), el('p', { className: 'hint' }, at ? `${was} ${ago(at)}. يمكنك إرسالها مرة أخرى.` : 'تُفتح الرسالة في واتساب جاهزة، ولا تُرسل إلا بضغطك هناك.'), el('div', { className: 'f' }, text),
     el('div', { className: 'bar' }, btn('فتح واتساب', 'wa', () => {
       open(`https://wa.me/2${invitePhone(r)}?text=${encodeURIComponent(text.value)}`, '_blank', 'noopener');
-      invited[r.id] = new Date().toISOString(); try { localStorage.setItem('daleel-invited', JSON.stringify(invited)); } catch {} d.close(); if (!editing) redraw();
+      sent[r.id] = new Date().toISOString(); try { localStorage.setItem(key, JSON.stringify(sent)); } catch {} d.close(); then();
     }, 'main'), btn('رجوع', '', () => d.close())));
 }
 function acts(k, r, wide) {
@@ -1602,6 +1606,25 @@ const GAPS = {
 // الصورة الشخصية تحسّن الصفحة، ولا تُحسب نقصًا: الغلاف يكفي
 const gapsOf = r => Object.keys(GAPS).filter(g => g !== 'logo' && GAPS[g][2](r)), noLogo = GAPS.logo[2];
 const live = () => (data.providers || []).filter(r => r.status === 'approved');
+// طلب الناقص من صاحب النشاط: رسالة واتساب فيها ما ينقص صفحته وحده، يرسلها المدير بنفسه
+let wanted = {}; try { wanted = JSON.parse(localStorage.getItem('daleel-wanted') || '{}'); } catch {} // shortcut: محفوظ على هذا الجهاز فقط، يُنقل إلى قاعدة البيانات إذا شارك الفريق في الطلب
+const WANTS = {
+  phone: 'رقم الهاتف الذي يتصل به الناس.',
+  address: 'العنوان: اسم الشارع وأقرب علامة معروفة.',
+  place: 'المكان على الخريطة: أرسلوا «الموقع» من واتساب وأنتم في المكان.',
+  hours: 'مواعيد العمل: وقت الفتح ووقت الإغلاق ويوم الإجازة.',
+  logo: 'صورة أو شعار للنشاط.',
+};
+const wantText = (r, lacks) => `السلام عليكم ورحمة الله،
+معكم إدارة تطبيق «دليل كفر سعد البلد».
+
+صفحة «${r.name}» ظاهرة لأهل البلد في التطبيق:
+https://diagoo1.github.io/Daleel-KafrSaad/p/?${r.id}
+
+ونحتاج منكم إلى ما يأتي لتكتمل الصفحة ويصل إليكم الناس بسهولة:
+${Object.keys(WANTS).filter(g => lacks.includes(g)).map((g, i) => `${i + 1}. ${WANTS[g]}`).join('\n')}
+
+أرسلوه إلينا هنا ونضيفه مجانًا. وإن كان في بيانات الصفحة خطأ فأخبرونا لنصححه.`;
 const gapView = { tab: 'all', q: '', page: 0, open: '', f: {}, sort: '', down: true };
 let gapSeen = ''; // البطاقة المفتوحة الآن على الشاشة
 const clock12 = t => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'ص' : 'م'}`; };
@@ -1640,7 +1663,7 @@ function gapForm(r, lacks, next) {
     lacks.includes('phone') && f('g_phone', 'رقم الهاتف', phone), lacks.includes('address') && f('g_address', 'العنوان', address),
     lacks.includes('place') && f('g_place', 'المكان على الخريطة', spot, el('a', { href: 'https://www.google.com/maps/search/' + encodeURIComponent(r.name + ' كفر سعد البلد دمياط'), target: '_blank', rel: 'noopener' }, 'ابحث عنه في خرائط جوجل، ثم الصق الإحداثيات أو الرابط الكامل')),
     lacks.includes('hours') && hours, logo && el('div', { className: 'f wide' }, el('b', {}, 'الصورة الشخصية'), logo)),
-    el('div', { className: 'bar' }, go$, btn('فتح الصفحة كاملة', 'edit', () => go('#/c/providers/' + r.id))));
+    el('div', { className: 'bar' }, go$, invitePhone(r) && btn('اطلب الناقص', 'wa', () => waLetter(r, 'طلب الناقص من صاحب النشاط', wantText(r, lacks), wanted, 'daleel-wanted', 'فتحت له الطلب', () => { if (!dirty) redraw(); })), btn('فتح الصفحة كاملة', 'edit', () => go('#/c/providers/' + r.id))));
 }
 function drawGaps() {
   if (!ready) return bones();
@@ -1654,13 +1677,13 @@ function drawGaps() {
     const hits = pool().filter(s.keep).sort(v.sort ? byKey(v, r => v.sort === 'lacks' ? gapsOf(r).length : r[v.sort]) : (a, b) => (b.views_count || 0) - (a.views_count || 0));
     const pages = Math.max(1, Math.ceil(hits.length / (v.size || SIZE))); v.page = Math.min(v.page, pages - 1);
     const shown = hits.slice(v.page * (v.size || SIZE), (v.page + 1) * (v.size || SIZE)), turnTo = n => { if (dirty) return toast('احفظ ما كتبته أولًا'); v.page += n; v.open = ''; paint(); scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' }); };
-    list.replaceChildren(...(shown.length ? shown.map((r, i) => { const g = gapsOf(r), on = v.open === r.id, card = fold('gap', [thumb(r.logo_url || r.cover_url, 'store'), el('div', {}, el('b', {}, r.name), el('small', {}, `${r.category_name} • ${num(r.views_count)} مشاهدة`)), el('span', { className: 'gaptags' }, g.map(x => el('span', { className: 'pill warn' }, GAPS[x][0])))],
+    list.replaceChildren(...(shown.length ? shown.map((r, i) => { const g = gapsOf(r), on = v.open === r.id, card = fold('gap', [thumb(r.logo_url || r.cover_url, 'store'), el('div', {}, el('b', {}, r.name), el('small', {}, `${r.category_name} • ${num(r.views_count)} مشاهدة${wanted[r.id] ? ` • طُلب الناقص ${ago(wanted[r.id])}` : ''}`)), el('span', { className: 'gaptags' }, g.map(x => el('span', { className: 'pill warn' }, GAPS[x][0])))],
       () => gapForm(r, noLogo(r) ? [...g, 'logo'] : g, shown[i + 1]?.id), { on: on && gapSeen === r.id, may: leave, turned: to => { for (const c of list.children) if (c !== card && c.classList.contains('on')) c.turn(false); v.open = gapSeen = to ? r.id : ''; } });
       if (on && gapSeen !== r.id) requestAnimationFrame(() => { gapSeen = r.id; card.turn(true); }); return card; }) : [el('div', { className: 'card' }, empty('check', v.q || v.tab !== 'all' || s.on() ? 'لا توجد نتائج مطابقة.' : 'كل الصفحات مكتملة.'))]),
       hits.length ? el('div', { className: 'card' }, listFoot(v, hits.length, pages, turnTo, again)) : '');
   };
   const again = async () => { if (!await leave()) return; v.page = 0; v.open = gapSeen = ''; paint(); };
-  const facets = FACETS.providers.filter(([id]) => ['cat', 'area', 'star', 'own'].includes(id)).concat([['n', 'عدد النواقص', r => ['', 'نقص واحد', 'نقصان'][gapsOf(r).length] ?? '3 فأكثر'], ['age', 'تاريخ الإضافة', age('created_at'), AGES]]);
+  const facets = FACETS.providers.filter(([id]) => ['cat', 'area', 'star', 'own'].includes(id)).concat([['n', 'عدد النواقص', r => ['', 'نقص واحد', 'نقصان'][gapsOf(r).length] ?? '3 فأكثر'], ['want', 'طلب الناقص', r => !invitePhone(r) ? 'بلا رقم واتساب' : wanted[r.id] ? 'طُلب منه' : 'لم يُطلب منه بعد', ['لم يُطلب منه بعد', 'طُلب منه', 'بلا رقم واتساب']], ['age', 'تاريخ الإضافة', age('created_at'), AGES]]);
   const s = sieve('gap', v, facets, [['views_count:1', 'الأكثر مشاهدة'], ['views_count:0', 'الأقل مشاهدة'], ['lacks:1', 'الأكثر نواقص'], ['lacks:0', 'الأقرب إلى الاكتمال'], ['created_at:1', 'الأحدث أولًا'], ['name:0', 'أبجديًا']], pool, again);
   const tabs = pick([['all', 'الكل'], ...Object.entries(GAPS).map(([id, x]) => [id, x[1]])].map(([id, t]) => [id, t, of(id).length]), v.tab, id => { if (dirty) { toast('احفظ ما كتبته أولًا'); return false; } v.tab = id; again(); });
   $('main').replaceChildren(head('نواقص الصفحات', 'اضغط على أي نشاط لإكمال ما ينقصه من هنا. ولا يُطلب مكان ولا مواعيد ممن يعمل متنقلًا أو من بيته.'),

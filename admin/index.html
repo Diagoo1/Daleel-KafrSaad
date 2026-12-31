@@ -23,7 +23,7 @@ h1,h2,h3,p{margin:0;line-height:1.45}h1{font-size:24px}h2{font-size:17px}h3{font
 [hidden]{display:none!important}a{color:inherit;text-decoration:none}
 svg{width:1.35em;height:1.35em;fill:currentColor;flex:none;display:block}
 button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px}
+:focus-visible{outline:2px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:2px}
 h1:focus{outline:0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:0;border-radius:12px;min-height:42px;padding:7px 18px;background:var(--soft);color:var(--text);text-align:center;transition:background .18s,transform .18s var(--ease),opacity .18s;white-space:nowrap}
 .btn:hover{background:var(--soft2)}.btn:active{transform:scale(.97)}.btn:disabled{opacity:.45;cursor:default;transform:none}
@@ -32,7 +32,7 @@ h1:focus{outline:0}
 .btn.icon{width:42px;padding:0}.btn.ghost{background:transparent;color:var(--muted)}.btn.ghost:hover{background:var(--soft);color:var(--text)}
 .btn.small{min-height:36px;padding:4px 14px;font-size:14px}.btn.small.icon{width:36px;padding:0}
 input,select,textarea{width:100%;border:0;border-radius:12px;background:var(--soft);padding:9px 14px;min-height:44px;transition:box-shadow .18s,background .18s}
-input:focus,select:focus,textarea:focus{outline:0;box-shadow:0 0 0 2px var(--accent)}
+input:focus,select:focus,textarea:focus{outline:0;box-shadow:var(--halo)}
 textarea{min-height:120px;resize:vertical;line-height:1.8;field-sizing:content;max-height:60vh}
 select{appearance:none;padding-inline-end:36px;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(-45deg,transparent 50%,var(--muted) 50%);background-size:6px 6px;background-position:16px 55%,22px 55%;background-repeat:no-repeat;cursor:pointer}
 select option{background:var(--card);color:var(--text)}
@@ -112,10 +112,10 @@ td.acts>div{display:flex;gap:4px;justify-content:flex-end}
 .savebar{position:sticky;top:64px;z-index:15;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px);padding:8px 0;margin-bottom:12px}
 .savebar .acts,.head .acts{display:flex;gap:8px}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:14px}.wide{grid-column:1/-1}
-.f{display:grid;gap:6px;align-content:start;min-width:0}.f>label,.f>b{font-size:14.5px}.f .hint{font-size:13px}.f .req{color:var(--bad)}.f .err{color:var(--bad);font-size:13.5px}.f.wrong :is(input,textarea,select){box-shadow:0 0 0 2px var(--bad)}
+.f{display:grid;gap:6px;align-content:start;min-width:0}.f>label,.f>b{font-size:14.5px}.f .hint{font-size:13px}.f .req{color:var(--bad)}.f .err{color:var(--bad);font-size:13.5px}.f.wrong :is(input,textarea,select){box-shadow:0 0 0 1.5px color-mix(in srgb,var(--bad) 60%,transparent)}
 .tog{display:flex;align-items:center;gap:12px;cursor:pointer;padding:5px 0}.tog span{flex:1}.tog small{display:block;color:var(--muted);font-size:13px}
 .drop{position:relative;border-radius:16px;background:var(--soft);min-height:170px;display:grid;place-items:center;overflow:hidden;text-align:center;color:var(--muted);transition:background .18s;cursor:pointer}.drop:hover,.drop.over{background:var(--accent-soft);color:var(--accent)}
-.drop img{width:100%;height:220px;object-fit:contain;display:block}.drop input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}.drop .ask{display:grid;justify-items:center;gap:6px;padding:20px}.drop .ask svg{width:34px;height:34px}.drop:focus-within{box-shadow:0 0 0 2px var(--accent)}
+.drop img{width:100%;height:220px;object-fit:contain;display:block}.drop input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}.drop .ask{display:grid;justify-items:center;gap:6px;padding:20px}.drop .ask svg{width:34px;height:34px}.drop:focus-within{box-shadow:var(--halo)}
 .picacts{display:flex;gap:8px}
 .combo{position:relative}.combo .list{position:absolute;inset-inline:0;top:calc(100% + 6px);background:var(--card);box-shadow:var(--float);border-radius:14px;padding:6px;max-height:270px;overflow-y:auto;z-index:20}.combo .list button{display:block;width:100%;text-align:start;border:0;background:none;border-radius:9px;padding:7px 12px;cursor:pointer}.combo .list button:hover,.combo .list button.on{background:var(--accent-soft);color:var(--accent)}.combo .list p{padding:10px 12px;color:var(--muted)}
 .info{display:grid;gap:9px;margin-top:10px}.info div{display:flex;justify-content:space-between;gap:12px}.info span{color:var(--muted)}
@@ -196,7 +196,7 @@ td.who{min-width:270px}
 .stat{background:linear-gradient(135deg,color-mix(in srgb,var(--h) 11%,var(--card)),var(--card) 72%);box-shadow:var(--shade)}.stat::after{display:none}
 .stat .chip,.chip{background:color-mix(in srgb,var(--h,var(--accent)) 17%,var(--card));color:var(--h,var(--accent))}
 .stat .chip svg{transition:transform .5s var(--ease)}a.stat:hover{transform:translateY(-3px)}a.stat:hover .chip svg{transform:scale(1.1)}.stat>div span{color:var(--muted)}
-.bars i::before{background:var(--fill);animation:none}.enter .bars i::before{animation:grow 1.1s .25s var(--ease) backwards}
+.bars i::before{background:var(--fill);animation:none}
 .switch:checked,[data-theme=dark] .switch:checked{background:var(--fill)}.box:checked,.box:indeterminate{background:var(--fill)}
 tbody tr.sel{background:color-mix(in srgb,var(--accent-soft) 60%,var(--card))}
 .btn,.side nav a,.item,.tabs button,tbody tr,.pop button,.combo .list button{transition:background .32s,color .32s,transform .35s var(--ease),opacity .3s,filter .3s}
@@ -204,11 +204,6 @@ input,select,textarea{transition:box-shadow .3s,background .3s}.switch,.switch::
 .side nav{position:relative}.side nav a{position:relative;z-index:1}.side nav a[aria-current=page]{background:none}.tabs{position:relative}.tabs button{position:relative;z-index:1}.tabs button[aria-pressed=true]{background:none;box-shadow:none}
 .glide{position:absolute;z-index:0;border-radius:99px;background:var(--accent-soft);left:0;top:0;pointer-events:none}.tabs .glide{background:var(--card);box-shadow:0 1px 4px rgba(20,22,45,.08)}
 @keyframes in{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}
-.enter .head{animation:fade .5s var(--ease) backwards}
-.enter :is(.stat,.quick .btn,.card:not(.stat),.tabs){animation:in .62s var(--ease) backwards}
-.enter .stats>:nth-child(2){animation-delay:.05s}.enter .stats>:nth-child(3){animation-delay:.1s}.enter .stats>:nth-child(4){animation-delay:.15s}
-.enter .quick .btn{animation-delay:.14s}.enter .cols>*>.card,.enter .cols>.card{animation-delay:.18s}.enter .cols>:nth-child(2) .card{animation-delay:.24s}.enter .editor aside .card{animation-delay:.08s}.enter .reviews .card:nth-child(n+2){animation-delay:.08s}
-.enter .card .tabs{animation:none}.enter tbody tr{animation:fade .55s .1s backwards}
 .bulk{animation-duration:.45s}.bulk.still{animation:none}#toast{animation-duration:.42s}.pop{animation-duration:.26s}
 dialog,dialog[open]{animation:none}dialog{opacity:0;transform:translateY(12px) scale(.985);transition:opacity .3s,transform .36s var(--ease),overlay .36s allow-discrete,display .36s allow-discrete}dialog[open]{opacity:1;transform:none}@starting-style{dialog[open]{opacity:0;transform:translateY(12px) scale(.985)}}
 dialog::backdrop{opacity:0;transition:opacity .34s,overlay .34s allow-discrete,display .34s allow-discrete}dialog[open]::backdrop{opacity:1}@starting-style{dialog[open]::backdrop{opacity:0}}
@@ -412,8 +407,8 @@ main{max-width:2100px}
 .toolcard{position:relative;z-index:3}.toolcard+.reviews{margin-top:14px}.toolcard:has(.combo.on){z-index:24}.toolcard .tools .searchbox{grid-column:1}.listcard{margin-top:14px}
 .toolset{display:flex;gap:10px;align-items:center}.toolset>.btn{min-height:44px;gap:8px}.toolset>.btn.on{background:var(--accent-soft);color:var(--accent)}.toolset .count{min-width:24px;padding:0 7px}
 .sorter{position:relative;width:206px}.sorter>svg{position:absolute;z-index:2;inset-inline-start:15px;top:13px;width:18px;height:18px;color:var(--muted);pointer-events:none}.sorter .combo input{padding-inline-start:42px}
-.sievebox{grid-column:1/-1;margin-top:-4px}.sievebox[hidden],.picked[hidden]{display:none}.sieve{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;padding:8px 0 4px}.combo .list button .count{flex:none}
-.picked{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}.mark{display:inline-flex;align-items:center;gap:9px;border:0;border-radius:99px;min-height:36px;padding:3px 15px;background:var(--accent-soft);color:var(--accent);cursor:pointer;font-size:14px;transition:background .3s;animation:in .4s var(--ease) backwards}.mark svg{width:11px;height:11px}.mark:hover{background:var(--hover)}.mark.all{background:none;color:var(--muted)}
+.sievebox[hidden],.picked[hidden]{display:none}.sieve{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;padding:0 0 18px}.combo .list button .count{flex:none}
+.picked{display:flex;flex-wrap:wrap;gap:0 8px}.picked .mark{margin-bottom:12px}.mark{display:inline-flex;align-items:center;gap:9px;border:0;border-radius:99px;min-height:36px;padding:3px 15px;background:var(--accent-soft);color:var(--accent);cursor:pointer;font-size:14px;transition:background .3s}.mark svg{width:11px;height:11px}.mark:hover{background:var(--hover)}.mark.all{background:none;color:var(--muted)}
 .cards{display:grid;gap:12px;margin-top:14px}.cards>.btn{justify-self:center}.cards>.foot{padding:12px 20px}
 .fold{padding:6px;border-radius:26px;transition:background .42s var(--ease)}.fold>.item{width:100%;border:0;background:none;text-align:start;font:inherit;color:inherit;cursor:pointer;margin:0;padding:12px 14px;border-radius:20px}.fold>.item:hover{background:var(--hover)}.fold>.item>svg{width:18px;height:18px;flex:none;color:var(--muted);transition:transform .42s var(--ease),color .3s}
 .fold.on{background:color-mix(in srgb,var(--accent) 6%,var(--card))}.fold.on>.item>svg{transform:rotate(180deg);color:var(--accent)}.fold .inside{padding:10px 14px 18px}
@@ -454,7 +449,6 @@ td{padding-block:6px;font-variant-numeric:tabular-nums}.wrap table{border-spacin
 @supports selector(::-webkit-scrollbar){html,.side nav,.combo .list,.wrap,dialog,.lib{scrollbar-width:auto!important;scrollbar-color:auto!important}::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-button{display:none}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--soft2);border-radius:99px;border:3px solid transparent;background-clip:content-box}::-webkit-scrollbar-thumb:hover{background-color:var(--muted)}}
 /* الحركة: هادئة وأقصر، لأن الصفحات تُفتح عشرات المرات في اليوم */
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
-.enter .head{animation-duration:.3s}.enter :is(.stat,.quick .btn,.card:not(.stat),.tabs){animation-duration:.42s}.enter .card .tabs{animation:none}.enter :is(.quick .btn,.cols>*>.card,.cols>.card){animation-delay:.06s}.enter .cols>:nth-child(2) .card{animation-delay:.1s}.enter tbody tr{animation:fade .32s .04s backwards}
 .btn,.side nav a,.item,.tabs button,.pop button,.combo .list button{transition-duration:.2s,.2s,.28s,.2s,.2s}.btn:active{transform:scale(.97)}
 @media(max-width:700px){.stat .chip,.head h1 .chip,.sec .chip{width:38px;height:38px;border-radius:13px}tbody tr{padding:9px 6px;margin-bottom:0}td .btn.small.icon{width:32px;min-height:36px}td,td:first-child,td:last-child{padding:2px 3px}}
 .form+.btn{margin-top:20px}
@@ -476,7 +470,6 @@ td{padding-block:6px;font-variant-numeric:tabular-nums}.wrap table{border-spacin
 dialog::-webkit-scrollbar-track{margin-block:24px}
 /* الفتح: هيكل ثابت ثم محتوى يظهر مرة واحدة داخل بطاقاته، والبطاقات نفسها لا تختفي */
 .bone.tall{height:38px;margin:12px 0;border-radius:12px}
-.reveal .card:not(.stat)>*{animation:fade .3s ease-out}
 .in #loginForm{display:none}.in .login::before{content:"";width:68px;height:68px;margin:auto;border-radius:32%;background:url(icon.png) center/cover;animation:fade .4s .5s backwards}
 /* ــــ المقياس: مسافة واحدة بين البطاقات، وحافة واحدة داخلها، وارتفاع واحد لكل نوع ــــ */
 :root{--gap:18px;--edge:24px;--row:62px}
@@ -531,20 +524,20 @@ body:has(.dock) #toast{bottom:98px}
 @media(min-width:941px){body:has(#app:not([hidden]))>#toast{left:calc(50% - 145px)}}
 
 /* ــــ الإطار: قائمة على خلفية ملونة، والصفحة المفتوحة متصلة بها بانحناءة، ويُقرأ بعد كل ما سبقه ــــ */
-:root{--rail:264px;--rim:20px;--outer:28px;--edge:calc(var(--outer) - 16px);--spring:cubic-bezier(.16,1,.3,1);--frame:linear-gradient(180deg,#6256d8,#483da8 48vh,#2c2568 100vh);--deep:#483da8;--face:#fff;--up:0 1px 2px #2c25681a,0 8px 18px -10px #2c256842}
+:root{--rail:264px;--rim:20px;--outer:28px;--inset:calc(var(--outer) - 16px);--spring:cubic-bezier(.16,1,.3,1);--frame:linear-gradient(180deg,#6256d8,#483da8 48vh,#2c2568 100vh);--deep:#483da8;--face:#fff;--up:0 1px 2px #2c25681a,0 8px 18px -10px #2c256842}
 :root[data-theme=dark]{--frame:linear-gradient(180deg,#38327a,#25214f 48vh,#191732 100vh);--deep:#25214f;--face:#2a2d3b;--up:0 0 0 .5px #ffffff12,0 8px 18px -10px #000a}
 @media(min-width:941px){
 /* التدرج نفسه خلف الصفحة كلها وتحت شريط التمرير، فلا يظهر عمود بلون آخر */
 html:has(#app:not([hidden])){background:var(--deep) var(--frame) fixed}html:has(#app:not([hidden])) body{background:none}.page{background:var(--bg)}
 /* كل جزء يتحرك بنفسه، فلا يُعاد حساب الصفحة كلها في كل لقطة */
 #app{--fold:.42s cubic-bezier(.32,.72,0,1)}#app.slim{--rail:84px}.folding .page{transition:margin var(--fold)}.folding .side{transition:width var(--fold)}.folding::before{transition:border-width var(--fold),border-radius var(--fold)}.folding .bulk{transition:left var(--fold)}
-.page{margin-inline-start:calc(var(--rail) + var(--edge));padding:var(--rim) 0 var(--rim) var(--outer)}
+.page{margin-inline-start:calc(var(--rail) + var(--inset));padding:var(--rim) 0 var(--rim) var(--outer)}
 /* إطار ثابت فوق الصفحة، ومنتصفه مفتوح بحواف منحنية تمر الصفحة تحتها */
-#app::before{content:"";position:fixed;z-index:26;inset:-32px -400px -32px -32px;pointer-events:none;border:solid transparent;border-width:calc(32px + var(--rim)) calc(400px + var(--rail) + var(--edge)) calc(32px + var(--rim)) calc(32px + var(--outer));border-radius:calc(62px + var(--outer)) calc(430px + var(--rail) + var(--edge)) calc(430px + var(--rail) + var(--edge)) calc(62px + var(--outer))/calc(62px + var(--rim));background:var(--frame) 0 32px/100% 100vh no-repeat border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0) border-box;-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0) border-box}
-/* --edge: يمين القائمة، وشريط التمرير (16) يكمله فيساوي يسار الصفحة */
+#app::before{content:"";position:fixed;z-index:26;inset:-32px -400px -32px -32px;pointer-events:none;border:solid transparent;border-width:calc(32px + var(--rim)) calc(400px + var(--rail) + var(--inset)) calc(32px + var(--rim)) calc(32px + var(--outer));border-radius:calc(62px + var(--outer)) calc(430px + var(--rail) + var(--inset)) calc(430px + var(--rail) + var(--inset)) calc(62px + var(--outer))/calc(62px + var(--rim));background:var(--frame) 0 32px/100% 100vh no-repeat border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0) border-box;-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0) border-box}
+/* --inset: يمين القائمة، وشريط التمرير (16) يكمله فيساوي يسار الصفحة */
 /* القائمة تدخل في الصفحة 4 بكسلات، والقوس يبدأ من حافة الصفحة نفسها. المقاسات هنا من مضاعفات 4 لتقع على بكسلات كاملة عند تكبير 125% و150% */
-.side{width:calc(var(--rail) + 4px);inset-block:var(--rim);inset-inline-start:var(--edge);background:none}
-.top{top:var(--rim)}.savebar{top:calc(66px + var(--rim))}.editor aside{top:calc(138px + var(--rim))}.dock{bottom:calc(18px + var(--rim))}.bulk{bottom:calc(20px + var(--rim));left:calc(50% - var(--rail)/2 - var(--edge)/2)}
+.side{width:calc(var(--rail) + 4px);inset-block:var(--rim);inset-inline-start:var(--inset);background:none}
+.top{top:var(--rim)}.savebar{top:calc(66px + var(--rim))}.editor aside{top:calc(138px + var(--rim))}.dock{bottom:calc(18px + var(--rim))}.bulk{bottom:calc(20px + var(--rim));left:calc(50% - var(--rail)/2 - var(--inset)/2)}
 .side nav{padding:32px 0 28px}
 #burger{display:none}
 }
@@ -767,12 +760,21 @@ th button:hover{background:color-mix(in srgb,var(--accent) 20%,transparent)}
 /* مكان الأيقونة ثابت يمينًا مهما كان اتجاه المكتوب (أرقام أو خانة فارغة) */
 .in-ic :is(input,select,textarea):not([type=checkbox]){padding-right:46px;padding-left:17px}.in-ic .combo input{padding-left:40px}.in-ic:has(.steps) input{padding-left:92px}input[dir=auto],textarea[dir=auto]{text-align:right}
 @media(max-width:420px){.guard .row{grid-template-columns:minmax(0,1fr)}}
-input.picking{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 55%,transparent)}
+input.picking{box-shadow:var(--halo)}
 @media(max-width:700px){.item.long+.item.long{margin-top:16px}}
 /* مع النافذة المفتوحة يعتم مكان الشريط مثل باقي الصفحة */
 @media(min-width:941px){html.framed:has(dialog:modal)>body::-webkit-scrollbar-track{background:linear-gradient(#12122a80,#12122a80),var(--frame)}html.framed:has(dialog:modal)>body::-webkit-scrollbar-thumb{background-color:#ffffff24}}
 .deck h1{flex-wrap:wrap;row-gap:2px}
 @media(max-width:1240px){.savebar.head.deck{flex-wrap:wrap!important}.deck>div:nth-child(2){flex:1 1 60%!important}.deck .acts{flex:1 1 100%!important;flex-wrap:wrap}.deck .acts>.btn:not(.icon){flex:1}}
+/* إطار الكتابة: خط رفيع وظل خفيف، في كل خانة */
+:root{--halo:0 0 0 1px color-mix(in srgb,var(--accent) 34%,transparent),0 6px 18px -8px color-mix(in srgb,var(--accent) 46%,transparent)}
+/* أسفل أدوات القائمة: التصفية وما اختير منها، خارج الشبكة فلا تظهر مسافة قبل حركتها */
+.lower{padding-inline:var(--edge)}@media(max-width:700px){.lower{padding-inline:14px}}
+/* أيقونة الخانة تبقى فوق قائمتها المفتوحة */
+:is(.sorter,.in-ic):has(.combo.on)>svg{z-index:23}
+/* الانتقال بين الصفحات */
+.page{position:relative}.leaving{position:absolute;z-index:1;overflow:clip;pointer-events:none}.leaving *{animation:none!important}.swap>main{isolation:isolate}
+.bones{display:flex;align-items:center;gap:14px;padding:13px 20px}.bones>div{flex:1;display:grid;gap:9px}.bones .bone{display:block;margin:0;height:12px;flex:none}.bones>.bone:first-child{width:48px;height:48px;border-radius:16px}.bones>.bone:last-child{width:84px;height:26px;border-radius:99px}
 </style>
 </head>
 <body>
@@ -857,8 +859,24 @@ document.addEventListener('invalid', e => {
 // الحركة: هادئة دائمًا، وتتوقف لمن أوقفها في جهازه
 const still = matchMedia('(prefers-reduced-motion:reduce)');
 const EASE = 'cubic-bezier(.22,.7,.2,1)', move = (n, frames, duration) => still.matches || n.animate(frames, { duration, easing: EASE });
-let enterTimer;
-function enter$() { const m = $('main'); clearTimeout(enterTimer); m.classList.remove('enter'); void m.offsetWidth; m.classList.add('enter'); enterTimer = setTimeout(() => m.classList.remove('enter'), 1500); }
+// الانتقال: الصفحة القديمة تبقى فوق الجديدة وتتلاشى، فلا تفرغ الشاشة بينهما. ومثله حين يحل المحتوى محل هيكل التحميل
+let moving = false, landing = 0;
+{
+  const m = $('main'), put = m.replaceChildren.bind(m);
+  m.replaceChildren = (...n) => {
+    const go = moving, old = m.firstChild && (go || m.querySelector('.bone')) && !still.matches; moving = false;
+    if (!old) { put(...n); if (go) land(); return; }
+    m.parentNode.querySelector('.leaving')?.remove();
+    const a = m.getBoundingClientRect(), pad = getComputedStyle(m).padding, g = el('div', { className: 'leaving', inert: true, 'aria-hidden': 'true' });
+    g.append(...m.childNodes); put(...n); if (go) land(); m.after(g);
+    const fit = () => { g.style.cssText = `padding:${pad};left:${m.offsetLeft}px;width:${a.width}px;height:${Math.max(0, innerHeight - a.top)}px;top:${m.offsetTop + a.top - m.getBoundingClientRect().top}px`; };
+    fit(); queueMicrotask(fit); m.parentNode.classList.add('swap');
+    g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: go ? 240 : 320, easing: 'ease-in-out', fill: 'forwards' }).finished.catch(() => {}).then(() => { g.remove(); if (!m.parentNode.querySelector('.leaving')) m.parentNode.classList.remove('swap'); });
+  };
+  const land = () => { scrollTo(0, 0); m.querySelector('h1')?.focus({ preventScroll: true }); };
+}
+// ينتظر البيانات والصفحة السابقة ظاهرة، ولا يظهر هيكل التحميل إلا إن طال الانتظار
+const soon = async job => { const at = here, quiet = calm, t = setTimeout(() => { if (here === at && !quiet) bones(); }, 220); try { return await job; } finally { clearTimeout(t); } };
 // جزء يفتح بارتفاعه وشفافيته ويُغلق بهما، ولو تغيّر الرأي في منتصف الحركة عاد من مكانه
 function slide(n, on, end = () => {}) {
   const from = n.slide ? n.getBoundingClientRect().height : on ? 0 : n.offsetHeight, dim = n.slide ? +getComputedStyle(n).opacity : on ? 0 : 1; n.slide?.cancel(); n.inert = !on;
@@ -892,7 +910,7 @@ function glide(box, on, was) {
 const PLACES = {};
 function settle(id, box, items) { // items: [[المفتاح، العنصر]]
   const old = PLACES[id], top = box.getBoundingClientRect().top, h = box.offsetHeight, at = new Map(items.map(([k, n]) => [k, n.getBoundingClientRect().top - top]));
-  PLACES[id] = { at, h }; if (!old || still.matches || /\b(enter|sliding)\b/.test($('main').className)) return;
+  PLACES[id] = { at, h }; if (!old || still.matches || $('main').classList.contains('sliding')) return;
   let i = 0; for (const [k, n] of items) {
     if (old.at.has(k)) { const d = old.at.get(k) - at.get(k); if (Math.abs(d) > 1) n.animate([{ transform: `translateY(${Math.max(-260, Math.min(260, d))}px)` }, { transform: 'none' }], { duration: 480, easing: EASE }); }
     else n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 460, delay: Math.min(i++, 12) * 22, easing: 'ease-out', fill: 'backwards' });
@@ -918,17 +936,19 @@ function counter(id, n) {
 // قائمة صغيرة تحت الزر
 let closePop = () => {};
 function pop(anchor, items) {
+  if (closePop.of === anchor) return closePop();
   closePop();
   const p = el('div', { className: 'pop', role: 'menu' }, items.map(([text, name, f, cls]) => el('button', { type: 'button', role: 'menuitem', className: cls || '', on: { click() { closePop(); f(); } } }, ic(name), text)));
   document.body.append(p);
   const a = anchor.getBoundingClientRect(), h = p.offsetHeight, w = p.offsetWidth;
   p.style.left = Math.min(innerWidth - w - 8, Math.max(8, a.left)) + 'px';
   p.style.top = (a.bottom + h + 8 > innerHeight ? Math.max(8, a.top - h - 4) : a.bottom + 4) + 'px';
-  const out = e => { if (!p.contains(e.target)) closePop(); }, key = e => {
+  const out = e => { if (!p.contains(e.target) && !anchor.contains(e.target)) closePop(); }, key = e => {
     if (e.key === 'Escape') { closePop(); anchor.focus(); }
     if (/Arrow(Up|Down)/.test(e.key)) { e.preventDefault(); const b = [...p.children], i = b.indexOf(document.activeElement); b[(i + (e.key === 'ArrowDown' ? 1 : -1) + b.length) % b.length].focus(); }
   };
   closePop = () => { p.classList.add('bye'); p.inert = true; setTimeout(() => p.remove(), 280); document.removeEventListener('pointerdown', out, true); document.removeEventListener('keydown', key); removeEventListener('scroll', closePop, true); closePop = () => {}; };
+  closePop.of = anchor;
   document.addEventListener('pointerdown', out, true); document.addEventListener('keydown', key); addEventListener('scroll', closePop, true);
   p.firstChild.focus({ preventScroll: true });
 }
@@ -1139,7 +1159,6 @@ let calm = false;
 function redraw() {
   const m = $('main'), waited = !!m.querySelector('.bone');
   calm = !waited; try { draw(); } finally { calm = false; }
-  if (waited && !m.querySelector('.bone')) { m.classList.add('reveal'); setTimeout(() => m.classList.remove('reveal'), 600); }
 }
 async function save(k, id, patch, done) {
   const q = id ? db.from(k).update(patch).eq('id', id) : db.from(k).insert(patch);
@@ -1232,6 +1251,7 @@ let admin = false, me = null, ready = false, editing = false, dirty = false, ask
 const VIEW = {}; // ما اخترته في كل قسم: البحث والترتيب ورقم الصفحة
 const view = k => VIEW[k] ||= { q: '', tab: 'all', f: {}, sort: '', down: true, page: 0, lack: '', sel: new Set() };
 const now = () => { const p = here.replace(/^#\/?/, '').split('/').map(decodeURIComponent); return [p[0] || 'home', p[1], p[2], p[3]]; };
+let BACK = [];
 function go(h) { if (location.hash === h) travel(); else location.hash = h; }
 async function travel() {
   if (location.hash === here && dirty) return;
@@ -1242,9 +1262,12 @@ async function travel() {
   }
   const moved = here !== location.hash;
   if (moved && !here.startsWith('#/security')) document.querySelectorAll('dialog[open]').forEach(d => d.close()); // رموز الاسترجاع تظهر مرة واحدة، فلا تُغلق وحدها
+  // الرجوع من صفحة عنصر يعيدك إلى مكانك في القائمة نفسها
+  const inner = now()[2]; if (moved && !inner) BACK = [here, scrollY];
+  const y = inner && BACK[0] === location.hash ? BACK[1] : 0;
   here = location.hash; document.body.classList.remove('nav-open'); closePop();
   if (moved) for (const x in PLACES) delete PLACES[x];
-  if (moved) $('main').classList.add('enter'); draw(); if (moved) { enter$(); scrollTo(0, 0); $('main').querySelector('h1')?.focus({ preventScroll: true }); }
+  moving = moved; draw(); if (y && !moving) scrollTo(0, y);
 }
 addEventListener('hashchange', travel);
 addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
@@ -1301,7 +1324,9 @@ function draw() {
   }
   drawHome();
 }
-const bones = () => calm || $('main').replaceChildren(now()[2] ? '' : head($('nav').querySelector('[aria-current=page] span')?.textContent || '', '\u00a0'), el('div', { className: 'card' }, Array.from({ length: 8 }, (_, i) => el('div', { className: 'bone', style: `width:${88 - i % 3 * 17}%` }))));
+const bones = () => calm || $('main').replaceChildren(now()[2] ? '' : head($('nav').querySelector('[aria-current=page] span')?.textContent || '', '\u00a0'), el('div', { className: 'card' }, boneRows()));
+// هيكل التحميل بشكل القائمة نفسها: صورة واسم وسطر تحته وحالة
+const boneRows = () => Array.from({ length: 8 }, (_, i) => el('div', { className: 'bones', 'aria-hidden': 'true' }, el('i', { className: 'bone' }), el('div', {}, el('i', { className: 'bone', style: `width:${46 - i % 3 * 9}%` }), el('i', { className: 'bone', style: `width:${28 - i % 4 * 4}%` })), el('i', { className: 'bone' })));
 const pageIcon = () => { const [p, k] = now(); return p === 'c' ? chip(k) : p === 'review' ? chip('h4', 'inbox') : p === 'gaps' ? chip('h4', 'list') : p === 'searches' ? chip('h5', 'search') : p === 'asked' ? chip('h5', 'chat') : p === 'maintenance' ? chip('h1', 'wrench') : p === 'errors' ? chip('h3', 'warn') : p === 'team' ? chip('h1', 'team') : p === 'guesses' ? chip('h1', 'trend') : p === 'ramadan' ? chip('h4', 'moon') : p === 'visitors' ? chip('h5', 'users') : p === 'games' ? chip('h5', 'spark') : p === 'sections' ? chip('h1', 'sliders') : p === 'settings' ? chip('h1', 'gear') : p === 'security' ? chip('h2', 'lock') : ''; };
 const head = (title, hint, ...acts) => el('div', { className: 'head' }, el('div', {}, el('h1', { tabIndex: -1 }, pageIcon(), title), hint && el('p', { className: 'hint' }, hint)), acts.length ? el('div', { className: 'acts' }, ...acts) : '');
 // التنبيه الذي يطلب التحديث يحمل زره معه، فلا يبحث عنه أحد أعلى الصفحة
@@ -1361,7 +1386,7 @@ function drawList(k) {
   $('main').replaceChildren(head(s.t, s.hint, ...add),
     failed[k] ? note('تعذّر تحميل هذا القسم. تحقق من الاتصال ثم اضغط زر التحديث أعلى الصفحة.') : '',
     toolCard(search, SIEVE, tabs, ''), el('div', { className: 'card listcard' }, box));
-  if (!rowsAll && !failed[k]) box.append(...Array.from({ length: 8 }, (_, i) => el('div', { className: 'bone', style: `width:${90 - i % 3 * 14}%` }))); else table(k, box);
+  if (!rowsAll && !failed[k]) box.append(...boneRows()); else table(k, box);
   at = glide(tabs, tabs.querySelector('[aria-pressed=true]'));
   if (typing) search.querySelector('input').focus();
 }
@@ -1580,11 +1605,12 @@ function sieve(id, v, facets, sorts, pool, changed) {
   const more = el('button', { type: 'button', className: 'btn', 'aria-expanded': String(!!v.more), on: { click() { v.more = !v.more; more.setAttribute('aria-expanded', String(v.more)); if (v.more) { if (panel.hidden) fill(); panel.hidden = false; } slide(panel, v.more, () => { panel.hidden = !v.more; }); } } }, ic('filter'), el('span', {}, 'تصفية'), count);
   const order = el('div', { className: 'sorter' });
   const sortNow = () => { const c = combo(id + '_sort', sorts, v.sort ? `${v.sort}:${v.down ? 1 : 0}` : '', 'الترتيب المعتاد', true); c.querySelector('input').setAttribute('aria-label', 'الترتيب'); c.addEventListener('input', e => { e.stopPropagation(); const [a, b] = c.value.split(':'); v.sort = a || ''; v.down = b === '1'; changed(); }); order.replaceChildren(ic('sort'), c); };
-  const marks = () => {
+  let marked; const marks = () => {
     const on = facets.filter(([key]) => v.f[key]); count.textContent = on.length ? num(on.length) : ''; count.hidden = !on.length; more.classList.toggle('on', !!on.length);
     const drop = (t, tip, f) => el('button', { type: 'button', className: 'mark', title: tip, 'aria-label': `${tip}: ${t}`, on: { click: f } }, t, ic('x'));
-    picked.replaceChildren(...on.map(([key, label]) => drop(`${label}: ${v.f[key]}`, 'إزالة هذه التصفية', () => { delete v.f[key]; fill(); done(); })), ...(v.lack ? [drop(LACKS[v.lack][1], 'إزالة هذه التصفية', () => { v.lack = ''; done(); })] : []), on.length + !!v.lack > 1 ? el('button', { type: 'button', className: 'mark all', on: { click: clear } }, 'إزالة الكل') : '');
-    picked.hidden = !on.length && !v.lack;
+    const any = !!on.length || !!v.lack, was = marked; marked = any;
+    if (any) picked.replaceChildren(...on.map(([key, label]) => drop(`${label}: ${v.f[key]}`, 'إزالة هذه التصفية', () => { delete v.f[key]; fill(); done(); })), ...(v.lack ? [drop(LACKS[v.lack][1], 'إزالة هذه التصفية', () => { v.lack = ''; done(); })] : []), on.length + !!v.lack > 1 ? el('button', { type: 'button', className: 'mark all', on: { click: clear } }, 'إزالة الكل') : '');
+    if (was === undefined) picked.hidden = !any; else if (was !== any) { picked.hidden = false; slide(picked, any, () => { picked.hidden = !marked; }); }
   };
   const done = () => { marks(); changed(); }, clear = () => { v.f = {}; v.lack = ''; fill(); done(); };
   if (v.more) fill(); marks(); sortNow();
@@ -1596,7 +1622,7 @@ const finds = (q, text) => { const t = plainText(text); return plainText(q).trim
 const searchBox = (v, tip, changed) => { let wait; const i = el('input', { type: 'search', placeholder: tip, value: v.q, 'aria-label': 'بحث', on: { input(e) { e.stopPropagation(); clearTimeout(wait); wait = setTimeout(() => { v.q = i.value; changed(); }, 120); } } }); return el('div', { className: 'searchbox' }, ic('search'), i); };
 const pick = (tabs, now, set) => { let at = null; const box = el('div', { className: 'tabs', role: 'group', 'aria-label': 'تصفية' }, tabs.map(([id, t, n]) => el('button', { type: 'button', 'aria-pressed': String(now === id), on: { click(e) { if (set(id) === false) return; for (const b of box.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b === e.currentTarget)); at = glide(box, e.currentTarget, at); } } }, t, n != null && el('small', {}, num(n))))); box.start = () => { at = glide(box, box.querySelector('[aria-pressed=true]')); }; return box; };
 // كارت الأدوات كاملًا أعلى أي قائمة
-const toolCard = (search, s, tabs, total) => el('div', { className: 'card toolcard' }, el('div', { className: 'tools' }, search, s.bar, s.panel, el('div', { className: 'under' }, tabs, total), s.picked));
+const toolCard = (search, s, tabs, total) => el('div', { className: 'card toolcard' }, el('div', { className: 'tools' }, search, s.bar, el('div', { className: 'under' }, tabs, total)), el('div', { className: 'lower' }, s.panel, s.picked));
 // ــــ نواقص الصفحات: ما ينقص كل نشاط ظاهر، والأكثر زيارة أولًا، ويُكمَّل من المكان نفسه ــــ
 // من يعمل متنقلًا أو من بيته أو عبر الإنترنت لا يُطلب منه مكان ولا مواعيد محل
 const ROAMING = new Set(['crafts', 'teachers', 'rides', 'delivery', 'pickup_truck', 'microbus', 'online_pages', 'home_food', 'handmade', 'home_nursing', 'complaints', 'emergency']);
@@ -2190,7 +2216,7 @@ function calendar(input) {
   p.style.left = Math.max(8, Math.min(a.right - w, innerWidth - w - 8)) + 'px'; p.style.top = Math.max(8, Math.min(up ? a.top - h - 8 : a.bottom + 8, innerHeight - h - 8)) + 'px'; p.dataset.up = String(up);
   if (hasDay) grid.querySelector('[tabindex="0"]').focus({ preventScroll: true });
   const away = e => { if (!p.contains(e.target)) p.hidePopover(); }; addEventListener('scroll', away, true);
-  p.addEventListener('toggle', e => { if (e.newState !== 'closed') return; removeEventListener('scroll', away, true); input.shut = Date.now(); setTimeout(() => p.remove(), 300); });
+  p.addEventListener('beforetoggle', e => { if (e.newState !== 'closed') return; removeEventListener('scroll', away, true); input.shut = Date.now(); setTimeout(() => p.remove(), 300); });
 }
 {
   const fine = matchMedia('(pointer:fine)'), dates = 'input:is([type=date],[type=datetime-local],[type=time]):not(:disabled,:read-only)';
@@ -2240,7 +2266,7 @@ function chooseCols(anchor, k, again) {
   const p = el('div', { className: 'pop shows', role: 'group', 'aria-label': 'الأعمدة الظاهرة' }, LOOK[k][2].map(c => el('label', {}, el('input', { type: 'checkbox', className: 'box', checked: !(OFF[k] || []).includes(c[1]), on: { change(e) { OFF[k] = (OFF[k] || []).filter(t => t !== c[1]).concat(e.target.checked ? [] : [c[1]]); try { localStorage.setItem('daleel-cols', JSON.stringify(OFF)); } catch {} again(); } } }), c[1])));
   p.popover = 'auto'; document.body.append(p); p.showPopover(); anchor.setAttribute('aria-expanded', 'true');
   const a = anchor.getBoundingClientRect(); p.style.left = Math.max(8, Math.min(a.right - p.offsetWidth, innerWidth - p.offsetWidth - 8)) + 'px'; p.style.top = Math.min(a.bottom + 8, innerHeight - p.offsetHeight - 8) + 'px'; p.querySelector('input').focus();
-  p.addEventListener('toggle', e => { if (e.newState === 'closed') { anchor.shut = Date.now(); anchor.setAttribute('aria-expanded', 'false'); setTimeout(() => p.remove(), 300); } });
+  p.addEventListener('beforetoggle', e => { if (e.newState === 'closed') { anchor.shut = Date.now(); anchor.setAttribute('aria-expanded', 'false'); setTimeout(() => p.remove(), 300); } });
 }
 // لا تبقى نافذة صغيرة مفتوحة بعد الانتقال إلى صفحة أخرى، ولون شريط التمرير يتبع الإطار حين تظهر اللوحة
 addEventListener('hashchange', () => { for (const p of document.querySelectorAll('.pop:popover-open')) p.hidePopover(); });
@@ -2690,7 +2716,7 @@ const DID = { home: 'الرئيسية', sections: 'الأقسام', town: 'ال�
 async function drawVisitors() {
   if (!ready) return bones();
   const title = head('الزوار', 'من دخل التطبيق باسمه ورقمه من دون حساب. تُحذف بيانات كل زائر تلقائيًا بعد 30 يومًا من آخر زيارة، أو فور إنشائه حسابًا.');
-  bones(); const { data: rows, error } = await db.rpc('admin_visitors'); if (now()[0] !== 'visitors') return;
+  const { data: rows, error } = await soon(db.rpc('admin_visitors')); if (now()[0] !== 'visitors') return;
   if (error) return $('main').replaceChildren(title, note(error.code === 'PGRST202' ? 'هذه الصفحة غير متاحة بعد. تعمل بعد تحديث قاعدة البيانات.' : 'تعذّر تحميل الزوار. اضغط زر التحديث أعلى الصفحة.'));
   const since = d => rows.filter(r => Date.now() - new Date(r.last_at) < d * 864e5).length, sum = {};
   for (const r of rows) for (const [k, v] of Object.entries(r.did || {})) sum[k] = (sum[k] || 0) + v;
@@ -2990,7 +3016,7 @@ function setPassword() {
 async function drawSecurity() {
   if (!ready) return bones();
   const title = head('حماية الحساب', 'رمز يتغير كل نصف دقيقة على هاتفك، يُطلب مع كلمة المرور عند الدخول من اللوحة أو التطبيق.');
-  bones(); const [list, { data: spare }] = await Promise.all([factorsNow(), db.rpc('admin_recovery_state')]); if (now()[0] !== 'security') return;
+  const [list, { data: spare }] = await soon(Promise.all([factorsNow(), db.rpc('admin_recovery_state')])); if (now()[0] !== 'security') return;
   if (!list) return $('main').replaceChildren(title, note('تعذّر تحميل حالة الحماية. اضغط زر التحديث أعلى الصفحة.'));
   const remove = async f => {
     if (!await ask('هل تريد إزالة هذا الهاتف؟', list.length > 1 ? 'لن تُقبل رموزه بعد الآن، ويبقى الهاتف الآخر.' : 'سيعود الدخول بكلمة المرور وحدها، ومن يعرفها يستطيع التحكم في التطبيق كله.', 'إزالة')) return;
